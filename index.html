@@ -41,7 +41,7 @@ small{color:var(--m);display:block;font-size:12px}
 .k b:not(.red):not(.grn){color:var(--t)}
 .red{color:var(--r)}.grn{color:var(--ok)}.hide{display:none}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.54</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.56</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -316,12 +316,12 @@ function stockPanel(){
     <label>Meter</label><input id="soM" type="number" inputmode="decimal" step="0.01">
     <div class="g"><div><label>Date</label><input type="date" id="soD" value="${today()}"></div><div><label>காரணம்</label><select id="soR"><option>Damage</option><option>Return</option><option>Adjustment</option><option>Other</option></select></div></div>
     <button onclick="stockOutSave()">Save</button> <button class="s" onclick="sOut=null;render()">Cancel</button>
-    <div style="margin-top:12px"><b style="font-size:14px">சமீபத்திய Stock பதிவுகள்</b>${mv.map(m=>`<div class="row"><div>${fd(m.date)}<small>${E(m.type==='Stock Out'?'➖ Stock Out'+(m.note?' • '+m.note:''):'➕ Stock In')}</small></div><div>${N(m.meter)} m <button class="d" onclick="smDel('${ek(m.id)}')">🗑️</button></div></div>`).join('')||'<small>பதிவுகள் இல்லை</small>'}</div></div>`}
+    <div style="margin-top:12px"><b style="font-size:14px">சமீபத்திய Stock பதிவுகள்</b>${mv.map(m=>`<div class="row"><div>${fd(m.date)}<small>${E(m.type==='Stock Out'?'➖ Stock Out'+(m.note?' • '+m.note:''):'➕ Stock In'+(m.bill?' • Bill '+m.bill:''))}</small></div><div>${N(m.meter)} m <button class="d" onclick="smDel('${ek(m.id)}')">🗑️</button></div></div>`).join('')||'<small>பதிவுகள் இல்லை</small>'}</div></div>`}
   return '';
 }
 function vStock(){
   const it=sortedItems();
-  return `${stockPanel()}<div class="card"><b>➕ Item / Stock</b>
+  return `${pbPanel()}${pbCard()}${stockPanel()}<div class="card"><b>➕ Item / Stock</b>
   <label>Item Name (புதியது அல்லது ஏற்கனவே உள்ளது)</label><input id="sName" list="sl" autocomplete="off"><datalist id="sl">${it.map(i=>`<option value="${E(i.name)}">`).join('')}</datalist>
   <div class="g"><div><label>Purchase / Meter ₹</label><input id="sRate" type="number" inputmode="decimal"></div><div><label>Stock In (Meter)</label><input id="sQty" type="number" inputmode="decimal"></div></div>
   <label>Low stock alert (Meter, விருப்பம்)</label><input id="sMin" type="number" inputmode="decimal">
@@ -1463,6 +1463,199 @@ function carxOilSet(){
   const v=prompt('Oil Change இடைவெளி (km):',carOil());if(v===null)return;
   const n=Math.round(+v);if(!(n>=500&&n<=50000))return alert('500 முதல் 50000 வரை உள்ளிடவும்.');
   try{localStorage.setItem('spb_car_oil_km',String(n))}catch(e){}render();
+}
+
+/* ---------- 🧾 PURCHASE BILL → STOCK IN ---------- */
+let pb=null;
+const pbNorm=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function pbLev(a,b){const m=[];for(let i=0;i<=a.length;i++)m[i]=[i];for(let j=0;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
+function pbSim(a,b){
+  const x=pbNorm(a),y=pbNorm(b);if(!x||!y)return 0;if(x===y)return 1;
+  const lv=1-pbLev(x,y)/Math.max(x.length,y.length);
+  const tx=String(a).toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean),ty=String(b).toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+  let hit=0;tx.forEach(p=>{if(ty.some(q=>q===p||(p.length>=4&&q.length>=4&&pbLev(p,q)<=1)))hit++});
+  const jac=hit/Math.max(tx.length,ty.length,1);
+  return Math.max(lv,jac*0.95);
+}
+/* படம் தயாரிப்பு: Table கோடுகளை நீக்கி எழுத்தை மட்டும் விடு */
+function pbPrep(img){
+  let sc=Math.min(2,2200/img.width);if(img.width*sc<1400)sc=1400/img.width;
+  const w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.drawImage(img,0,0,w,h);
+  const d=cx.getImageData(0,0,w,h).data,g=new Uint8Array(w*h);
+  for(let i=0,p=0;i<g.length;i++,p+=4)g[i]=(d[p]*299+d[p+1]*587+d[p+2]*114)/1000;
+  const W=w+1,I=new Float64Array((w+1)*(h+1));
+  for(let y=1;y<=h;y++){let r=0;for(let x=1;x<=w;x++){r+=g[(y-1)*w+(x-1)];I[y*W+x]=I[(y-1)*W+x]+r}}
+  const R=Math.max(8,Math.round(w/86)),bw=new Uint8Array(w*h);
+  for(let y=0;y<h;y++){const y0=Math.max(0,y-R),y1=Math.min(h,y+R+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-R),x1=Math.min(w,x+R+1);const area=(y1-y0)*(x1-x0);const sm=I[y1*W+x1]-I[y0*W+x1]-I[y1*W+x0]+I[y0*W+x0];if(g[y*w+x]<sm/area-15)bw[y*w+x]=1}}
+  const line=new Uint8Array(w*h),minH=Math.max(60,Math.round(w/18)),minV=Math.max(60,Math.round(h/30)),pad=2;
+  for(let y=0;y<h;y++){let x=0;while(x<w){if(bw[y*w+x]){let e=x;while(e<w&&bw[y*w+e])e++;if(e-x>=minH){for(let k=x;k<e;k++)for(let dy=-pad;dy<=pad;dy++){const yy=y+dy;if(yy>=0&&yy<h)line[yy*w+k]=1}}x=e}else x++}}
+  for(let x=0;x<w;x++){let y=0;while(y<h){if(bw[y*w+x]){let e=y;while(e<h&&bw[e*w+x])e++;if(e-y>=minV){for(let k=y;k<e;k++)for(let dx=-pad;dx<=pad;dx++){const xx=x+dx;if(xx>=0&&xx<w)line[k*w+xx]=1}}y=e}else y++}}
+  const out=cx.createImageData(w,h);
+  for(let i=0,p=0;i<g.length;i++,p+=4){const v=(bw[i]&&!line[i])?0:255;out.data[p]=out.data[p+1]=out.data[p+2]=v;out.data[p+3]=255}
+  cx.putImageData(out,0,0);return c;
+}
+const pbNice=(v,st)=>v>0&&Math.abs(v/st-Math.round(v/st))<0.004;
+function pbMoney(t){let x=String(t).replace(/[^0-9.]/g,'');const k=x.lastIndexOf('.');if(k<0)return parseFloat(x)||0;return parseFloat(x.slice(0,k).replace(/\./g,'')+x.slice(k))||0}
+/* ஒரு வரியைப் படி */
+function pbRow(line){
+  const cl=String(line).replace(/[|_~^*<>{}\[\]\\]/g,' ').replace(/(\d),(?=\d)/g,'$1');
+  const toks=[...cl.matchAll(/\d+(?:\.\d+)?/g)].map(m=>({v:m[0],i:m.index}));
+  const dec=toks.filter(t=>/^\d+\.\d{2}$/.test(t.v));
+  if(dec.length<2)return null;
+  const pT=dec[dec.length-2],aT=dec[dec.length-1];
+  // பெயர்
+  let head=cl.slice(0,toks.find(t=>t.i>=0&&/[A-Za-z]/.test(cl.slice(0,t.i)))?.i??cl.length);
+  let words=cl.trim().split(/\s+/),i=0;
+  if(words.length>2&&/^[#]?[0-9A-Za-z§.]{1,3}$/.test(words[0])&&/^[A-Za-z]{2,}/.test(words[1])&&!/^[A-Za-z]{3,}$/.test(words[0]))i=1;
+  const nm2=[];
+  for(;i<words.length;i++){const w=words[i];if(/^[A-Za-z][A-Za-z0-9&'.\-\/()]*$/.test(w)&&!/^(Rs|INR)$/i.test(w))nm2.push(w.replace(/\.$/,''));else break}
+  const name=nm2.join(' ').toUpperCase().trim();
+  if(pbNorm(name).length<3)return null;
+  // எண்கள்
+  const before=toks.filter(t=>t.i<pT.i&&!/^\d+\.\d{2}$/.test(t.v)).slice(-5).reverse().map(t=>parseFloat(t.v)).filter(v=>v>0);
+  const strip=(t)=>{const m=String(t).match(/^(\d)(\d{2,}\.\d{2})$/);return m?m[2]:null};
+  const pV=[pT.v];const sp=strip(pT.v);if(sp)pV.push(sp);
+  const aV=[aT.v];const sa=strip(aT.v);if(sa)aV.push(sa);
+  const tol=a=>Math.max(0.6,a*0.0005);
+  let res=null;
+  for(const pv of pV){for(const av of aV){const p=parseFloat(pv),a=parseFloat(av);if(!(p>0&&a>0))continue;
+    for(const q of before){if(Math.abs(q*p-a)<=tol(a)){res={q,p,a,flag:''};break}}if(res)break}if(res)break}
+  if(!res){
+    for(const pv of pV){for(const av of aV){const p=parseFloat(pv),a=parseFloat(av);if(!(p>0&&a>0))continue;const qd=Math.round(a/p*100)/100;
+      if(qd>=0.25&&qd<=5000&&pbNice(qd,0.25)){res={q:qd,p,a,flag:'Meter தொகையிலிருந்து திருத்தப்பட்டது'+(before.length?' (படித்தது '+before[0]+')':'')};break}}if(res)break}
+  }
+  if(!res){
+    const av=parseFloat(aV[0]);
+    for(const q of before){if(q<=0.5)continue;const p=Math.round(av/q*100)/100;if(p>=5&&pbNice(p,0.5)){res={q,p,a:av,flag:'விலை தொகையிலிருந்து திருத்தப்பட்டது (படித்தது '+pT.v+')'};break}}
+  }
+  if(!res){res={q:before.find(v=>v>=1)||before[0]||0,p:parseFloat(pV[pV.length-1]),a:parseFloat(aV[0]),flag:'⚠️ கணக்குப் பொருந்தவில்லை — சரிபார்க்கவும்',bad:true}}
+  return Object.assign({name},res);
+}
+/* முழு எழுத்தைப் படி */
+function pbParse(text,items){
+  const lines=String(text||'').split(/\r?\n/);
+  const rows=[];let inv='',date='',sup='',totQ=0,totA=0;
+  lines.forEach(l=>{
+    let m;
+    if(!inv&&(m=l.match(/Invoice\s*No\W*([0-9A-Za-z\-\/]+)/i)))inv=m[1];
+    if(!date&&(m=l.match(/Date\W*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})/i)))date=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+    if(!sup&&/STORE|TEXTILE|TRADERS|MILLS|AGENC|MART|ENTERPRISE|CLOTH|WHOLESALE|GARMENT/i.test(l)&&!/Email|@/i.test(l)&&/[A-Z]{4,}/.test(l))sup=l.replace(/[^A-Za-z&.,' ]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+  });
+  lines.forEach(l=>{
+    if(/^\s*(sub\s*)?total\b/i.test(l)){const n=[...l.replace(/(\d),(?=\d)/g,'$1').matchAll(/\d+(?:\.\d+)?/g)].map(x=>x[0]);const t=l.match(/(\d[\d.,]*\d\.\d{2})\s*$/);if(t&&!/sub/i.test(l)&&!totA)totA=pbMoney(t[1]);const q=n.filter(v=>!/\.\d{2}$/.test(v)).map(Number);if(!/sub/i.test(l)&&!totQ&&q.length)totQ=q[q.length-1];return}
+    const r=pbRow(l);if(r)rows.push(r);
+  });
+  // ஒரே Item-ஐ இணை (விலை ஒன்று + பெயர் ஒத்தது)
+  const its=items||[];
+  const best=n=>{let b=null,sc=0;its.forEach(i=>{const s2=pbSim(n,i.name);if(s2>sc){sc=s2;b=i.name}});return{item:b,score:sc}};
+  const groups=[];
+  rows.forEach(r=>{
+    const mt=best(r.name);r.match=mt.item;r.score=mt.score;
+    // விலை Item-ன் Purchase விலையிலிருந்து 25%-க்கு மேல் வேறுபட்டால் அது வேறு Item-ஆக இருக்கலாம்
+    if(mt.item){const mi=its.find(i=>i.name===mt.item);if(mi&&N(mi.rate)>0&&Math.abs(r.p-N(mi.rate))/N(mi.rate)>0.25)r.score*=0.7}
+    const g=groups.find(x=>Math.abs(x.p-r.p)<0.01&&((r.score>=0.85&&x.match===r.match)||pbSim(x.name,r.name)>=0.85));
+    if(g){g.q=Math.round((g.q+r.q)*100)/100;g.a+=r.a;g.n++;if(r.flag&&!g.flag)g.flag=r.flag;if(r.bad)g.bad=true;if(!g.match&&r.match){g.match=r.match;g.score=r.score}}
+    else groups.push(Object.assign({n:1},r));
+  });
+  groups.forEach(g=>{
+    if(g.match&&g.score>=0.8)g.pick=g.match;else g.pick='__new__';
+    g.sug=!!(g.match&&g.score>=0.8&&g.score<0.92);
+    if(g.pick==='__new__'&&g.match&&g.score>=0.5)g.flag=(g.flag?g.flag+' • ':'')+'❓ ஒத்த Item: '+g.match+' (தானாகத் தேர்ந்தெடுக்கவில்லை — வேண்டுமானால் பட்டியலில் தேர்ந்தெடுக்கவும்)';
+    g.inc=true;
+  });
+  return{rows:groups,inv,date,sup,totQ,totA};
+}
+function pbOpts(sel){
+  const its=sortedItems().map(i=>i.name);
+  return `<option value="__new__"${sel==='__new__'?' selected':''}>➕ புதிய Item</option>`+its.map(n=>`<option value="${E(n)}"${sel===n?' selected':''}>${E(n)}</option>`).join('')+`<option value="__skip__"${sel==='__skip__'?' selected':''}>⏭ தவிர்</option>`;
+}
+function pbCheck(){
+  if(!pb)return '';
+  const act=pb.rows.filter(r=>r.inc&&r.pick!=='__skip__'),sq=Math.round(act.reduce((t,r)=>t+N(r.q),0)*100)/100,sa=act.reduce((t,r)=>t+N(r.q)*N(r.p),0);
+  let t=`கூட்டு: <b>${sq} m</b> • ${M(sa)}`;
+  if(pb.totQ){t+=Math.abs(pb.totQ-sq)<0.01?` <span class="grn">✅ Bill மொத்தம் ${pb.totQ} m-உடன் பொருந்துகிறது</span>`:` <span class="red">⚠️ Bill மொத்தம் ${pb.totQ} m — வேறுபாடு ${Math.round((pb.totQ-sq)*100)/100} m</span>`}
+  if(pb.totA){t+=Math.abs(pb.totA-sa)<=Math.max(2,pb.totA*0.0005)?` <span class="grn">✅ ${M(pb.totA)}</span>`:` <span class="red">⚠️ Bill ${M(pb.totA)}</span>`}
+  return t;
+}
+function pbPanel(){
+  if(!pb)return '';
+  const rows=pb.rows.map((r,i)=>`<div style="border:1px solid var(--ln);border-radius:12px;padding:8px;margin-top:8px${r.bad?';background:#fff1f1':r.flag||r.sug?';background:#fff9e6':''}">
+   <div style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${r.inc?'checked':''} style="width:auto" onchange="pbSet(${i},'inc',this.checked)"><input value="${E(r.name)}" oninput="pbSet(${i},'name',this.value)" style="flex:1" placeholder="Item பெயர்"><button class="s" style="padding:4px 10px" onclick="pbDel(${i})">🗑️</button></div>
+   <select onchange="pbPickSel(${i},this.value)" style="width:100%;margin-top:6px">${pbOpts(r.pick)}</select>
+   <div class="g" style="margin-top:6px"><div><label>Meter</label><input type="number" inputmode="decimal" step="0.01" value="${r.q}" oninput="pbSet(${i},'q',this.value)"></div><div><label>விலை ₹ / m</label><input type="number" inputmode="decimal" value="${r.p}" oninput="pbSet(${i},'p',this.value)"></div></div>
+   ${r.sug?'<small>❓ பெயர் ஓரளவு மட்டுமே பொருந்துகிறது — சரிபார்க்கவும்.</small>':''}${r.n>1?`<small>🔗 ${r.n} வரிகள் இணைக்கப்பட்டன.</small>`:''}${r.flag?`<small>${E(r.flag)}</small>`:''}
+   ${r.pick&&r.pick!=='__new__'&&r.pick!=='__skip__'&&N(r.p)>0&&(()=>{const it=rd(KEY.items).find(x=>x.name===r.pick);return it&&Math.abs(N(it.rate)-N(r.p))>0.01?`<small>💲 Item விலை ₹${N(it.rate)} • Bill விலை ₹${N(r.p)}</small>`:''})()||''}</div>`).join('');
+  return `<div class="card"><b>🧾 Purchase Bill → Stock In</b>
+  ${pb.msg?`<small>${pb.msg}</small>`:''}
+  <div class="g"><div><label>Bill எண்</label><input value="${E(pb.inv)}" oninput="pb.inv=this.value"></div><div><label>தேதி</label><input type="date" value="${pb.date||today()}" oninput="pb.date=this.value"></div></div>
+  <label>Supplier</label><input value="${E(pb.sup)}" oninput="pb.sup=this.value" placeholder="விருப்பம்">
+  <div id="pbSum" style="margin-top:8px;font-size:14px">${pbCheck()}</div>
+  ${rows||'<small>வரிகள் இல்லை. கீழே ➕ வரி சேர் தட்டவும்.</small>'}
+  <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" style="width:auto" ${pb.upd?'checked':''} onchange="pb.upd=this.checked"> Item-ன் Purchase விலையையும் Bill விலைக்கு மாற்று</label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button onclick="pbSave()">💾 Stock In செய்</button><button class="s" onclick="pbAdd()">➕ வரி சேர்</button><button class="s" onclick="pb=null;render()">✖ ரத்து</button></div>
+  <small>படித்தது தவறாக இருக்கலாம். ஒவ்வொரு வரியையும் Bill-உடன் ஒப்பிட்ட பிறகே சேமிக்கவும்.</small></div>`;
+}
+function pbSet(i,k,v){const r=pb.rows[i];if(!r)return;if(k==='q'||k==='p')r[k]=N(v);else r[k]=v;if(k==='q'||k==='p'||k==='inc'){const s=$('pbSum');if(s)s.innerHTML=pbCheck()}}
+function pbPickSel(i,v){pb.rows[i].pick=v;render()}
+function pbDel(i){pb.rows.splice(i,1);render()}
+function pbAdd(){pb.rows.push({name:'',q:0,p:0,pick:'__new__',inc:true,n:1,flag:''});render()}
+function pbManual(){pb={rows:[],inv:'',date:today(),sup:'',totQ:0,totA:0,upd:false,msg:'படம் இல்லாமல் கைமுறையாக உள்ளிடவும்.'};pbAdd()}
+function pbLoadImg(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>no(new Error('படத்தைத் திறக்க முடியவில்லை'));im.src=u})}
+async function pbPick(inp){
+  const files=[...(inp.files||[])];if(!files.length)return;
+  const st=$('pbS');const say=t=>{if(st)st.textContent=t};
+  if(!navigator.onLine){say('❌ இணையம் தேவை (OCR நூலகம்).');return}
+  try{
+    say('⏳ OCR ஏற்றுகிறது… (முதல்முறை சிறிது நேரம்)');
+    await stayOcrLoad();
+    const w=await Tesseract.createWorker('eng',1,{logger:m=>{if(m&&m.status==='recognizing text')say('🔍 படிக்கிறது… '+Math.round((m.progress||0)*100)+'%')}});
+    try{await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'})}catch(e){}
+    let all=[],meta={inv:'',date:'',sup:'',totQ:0,totA:0},items=rd(KEY.items);
+    for(let k=0;k<files.length;k++){
+      say('🧹 படம் '+(k+1)+'/'+files.length+' தயாரிக்கிறது…');
+      const img=await pbLoadImg(files[k]);const cv=pbPrep(img);
+      const r=await w.recognize(cv);
+      const p=pbParse(r&&r.data&&r.data.text,items);
+      all=all.concat(p.rows);['inv','date','sup'].forEach(x=>{if(!meta[x]&&p[x])meta[x]=p[x]});if(!meta.totQ&&p.totQ)meta.totQ=p.totQ;if(!meta.totA&&p.totA)meta.totA=p.totA;
+    }
+    try{await w.terminate()}catch(e){}
+    pb={rows:all,inv:meta.inv,date:meta.date||today(),sup:meta.sup,totQ:meta.totQ,totA:meta.totA,upd:false,msg:all.length?'✅ '+all.length+' Items படிக்கப்பட்டன. மஞ்சள் / சிவப்பு வரிகளை மிகக் கவனமாகச் சரிபாருங்கள்.':'⚠️ வரிகளைப் படிக்க முடியவில்லை. ➕ வரி சேர் மூலம் கைமுறையாக உள்ளிடவும்.'};
+    render();window.scrollTo(0,0);
+  }catch(e){say('❌ OCR வேலை செய்யவில்லை: '+(e.message||e)+' — கைமுறையாக உள்ளிடலாம்.')}
+}
+function pbSave(){
+  if(!pb)return;
+  const act=pb.rows.filter(r=>r.inc&&r.pick!=='__skip__');
+  if(!act.length)return alert('சேர்க்க வரிகள் எதுவும் இல்லை.');
+  const items=rd(KEY.items),errs=[];
+  act.forEach((r,i)=>{
+    if(!(N(r.q)>0))errs.push((i+1)+'. Meter உள்ளிடவும்');
+    if(r.pick==='__new__'){if(!nm(r.name))errs.push((i+1)+'. புதிய Item-க்கு பெயர் தேவை');if(!(N(r.p)>0))errs.push((i+1)+'. புதிய Item-க்கு விலை தேவை')}
+  });
+  if(errs.length)return alert('சரிசெய்யவும்:\n\n'+errs.join('\n'));
+  const inv=nm(pb.inv),date=pb.date||today();
+  if(inv&&rd(KEY.stock).some(x=>x.bill===inv&&(x.sup||'')===nm(pb.sup))&&!confirm('Bill எண் '+inv+' ஏற்கெனவே Stock-ல் சேர்க்கப்பட்டுள்ளது!\n\nமீண்டும் சேர்த்தால் Stock இரட்டிப்பாகும். அப்படியும் சேர்க்கவா?'))return;
+  const tot=Math.round(act.reduce((t,r)=>t+N(r.q),0)*100)/100;
+  if(!confirm(act.length+' Items • மொத்தம் '+tot+' m Stock In செய்யவா?'+(pb.totQ&&Math.abs(pb.totQ-tot)>0.01?'\n\n⚠️ Bill மொத்தம் '+pb.totQ+' m — வேறுபாடு உள்ளது!':'')))return;
+  const st=rd(KEY.stock),now=Date.now();let nNew=0;
+  act.forEach((r,i)=>{
+    let name=r.pick;
+    if(r.pick==='__new__'){name=nm(r.name);let it=items.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!it){it={name,rate:N(r.p)};items.push(it);nNew++}name=it.name}
+    else if(pb.upd&&N(r.p)>0){const it=items.find(x=>x.name===name);if(it)it.rate=N(r.p)}
+    st.unshift({id:now+i,date,item:name,meter:N(r.q),type:'Stock In',bill:inv,sup:nm(pb.sup)});
+  });
+  if(!wr(KEY.items,items))return;
+  if(!wr(KEY.stock,st))return;
+  pb=null;render();
+  alert('✅ '+act.length+' Items • '+tot+' m Stock In ஆனது'+(nNew?' ('+nNew+' புதிய Items)':'')+'.');
+}
+function pbCard(){
+  if(pb)return '';
+  return `<div class="card"><b>🧾 Purchase Bill</b><small>Supplier Bill படத்தை (Screenshot / Photo) தேர்ந்தெடுத்தால் Item, Meter-ஐப் படித்துக் காட்டும். நீங்கள் சரிபார்த்த பிறகே Stock In ஆகும். படம் சேமிக்கப்படாது.</small>
+  <input id="pbF" type="file" accept="image/*" multiple onchange="pbPick(this)"><small id="pbS"></small>
+  <button class="s" style="margin-top:8px" onclick="pbManual()">✍️ படம் இல்லாமல் கைமுறையாக</button></div>`;
 }
 
 /* ---------- 📈 INSIGHTS ---------- */
