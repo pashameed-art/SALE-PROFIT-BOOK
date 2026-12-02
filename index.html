@@ -484,7 +484,7 @@ function vParty(){
   <div class="g"><div><label>தேதி</label><input type="date" id="pDt" value="${e?e.date:today()}"></div><div><label>தொகை ₹</label><input id="pAm" type="number" inputmode="decimal" value="${e?e.amount:''}"></div></div>
   <label>குறிப்பு</label><input id="pN" value="${E(e?e.note||'':'')}">
   <button onclick="partySave()">${e?'Update':'Save'}</button>${e?'<button class="s" onclick="pEdit=null;render()">Cancel</button>':''}</div>
-  ${colCard('pl','🤝 '+pw+' பதிவுகள் ('+(pAll||a.length<=10?a.length:'Latest 10 / '+a.length)+')',`${(pAll?a:a.slice(0,10)).map(x=>`<div class="row"><div><b class="${x.type==='given'?'red':'grn'}">${x.type==='given'?'பணம் தந்தது':'பணம் வாங்கியது'}</b><small>${fd(x.date)}${sup&&x.supplier?' • '+E(x.supplier):''}${x.note?' • '+E(x.note):''}</small></div><div style="text-align:right"><b>${x.type==='given'?'−':'＋'}${M(x.amount)}</b><br><button class="d" style="background:#e3eceb;color:#0f766e" onclick="pEdit=dk('${ek(x.id)}');render();scrollTo(0,0)">✏️</button> <button class="d" onclick="partyDel('${ek(x.id)}')">🗑️</button></div></div>`).join('')||'<small>இதுவரை பதிவு இல்லை</small>'}${a.length>10?(pAll?`<button class="s" style="width:100%" onclick="pAll=false;render()">▲ Latest 10 மட்டும்</button>`:`<button class="s" style="width:100%" onclick="pAll=true;render()">📋 All Entries (${a.length}) ▼</button>`):''}`,!!pEdit)}`;
+  ${colCard('pl','🤝 '+pw+' பதிவுகள் ('+(pAll||a.length<=10?a.length:'Latest 10 / '+a.length)+')',`${(pAll?a:a.slice(0,10)).map(x=>`<div class="row"><div><b class="${x.bill||x.type==='given'?'red':'grn'}">${x.bill?'🧾 Bill '+E(x.bill)+' (கடன்)':(x.type==='given'?'பணம் தந்தது':'பணம் வாங்கியது')}</b><small>${fd(x.date)}${sup&&x.supplier?' • '+E(x.supplier):''}${x.note?' • '+E(x.note):''}</small></div><div style="text-align:right"><b>${x.type==='given'?'−':'＋'}${M(x.amount)}</b><br><button class="d" style="background:#e3eceb;color:#0f766e" onclick="pEdit=dk('${ek(x.id)}');render();scrollTo(0,0)">✏️</button> <button class="d" onclick="partyDel('${ek(x.id)}')">🗑️</button></div></div>`).join('')||'<small>இதுவரை பதிவு இல்லை</small>'}${a.length>10?(pAll?`<button class="s" style="width:100%" onclick="pAll=false;render()">▲ Latest 10 மட்டும்</button>`:`<button class="s" style="width:100%" onclick="pAll=true;render()">📋 All Entries (${a.length}) ▼</button>`):''}`,!!pEdit)}`;
 }
 function partySave(){
   const k=PK[pw],sup=pw==='Supplier',type=$('pT').value,date=$('pDt').value||today(),amount=N($('pAm').value),note=nm($('pN').value),supplier=sup?nm($('pS').value):'';
@@ -1510,7 +1510,9 @@ function pbRow(line){
   let words=cl.trim().split(/\s+/),i=0;
   if(words.length>2&&/^[#]?[0-9A-Za-z§.]{1,3}$/.test(words[0])&&/^[A-Za-z]{2,}/.test(words[1])&&!/^[A-Za-z]{3,}$/.test(words[0]))i=1;
   const nm2=[];
-  for(;i<words.length;i++){const w=words[i];if(/^[A-Za-z][A-Za-z0-9&'.\-\/()]*$/.test(w)&&!/^(Rs|INR)$/i.test(w))nm2.push(w.replace(/\.$/,''));else break}
+  for(;i<words.length;i++){const w=words[i];
+    if(nm2.length&&/^[a-z]{2,5}$/.test(w)&&nm2.every(x=>x===x.toUpperCase()))break;   // Size / Shade column-ன் OCR குப்பை (எ.கா. "see")
+    if(/^[A-Za-z][A-Za-z0-9&'.\-\/()]*$/.test(w)&&!/^(Rs|INR)$/i.test(w))nm2.push(w.replace(/\.$/,''));else break}
   const name=nm2.join(' ').toUpperCase().trim();
   if(pbNorm(name).length<3)return null;
   // எண்கள்
@@ -1543,6 +1545,7 @@ function pbParse(text,items){
     if(!date&&(m=l.match(/Date\W*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})/i)))date=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
     if(!sup&&/STORE|TEXTILE|TRADERS|MILLS|AGENC|MART|ENTERPRISE|CLOTH|WHOLESALE|GARMENT/i.test(l)&&!/Email|@/i.test(l)&&/[A-Z]{4,}/.test(l))sup=l.replace(/[^A-Za-z&.,' ]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
   });
+  if(!date){const dm=String(text||'').match(/(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(20\d{2})/);if(dm&&+dm[2]>=1&&+dm[2]<=12&&+dm[1]>=1&&+dm[1]<=31)date=dm[3]+'-'+dm[2].padStart(2,'0')+'-'+dm[1].padStart(2,'0')}
   lines.forEach(l=>{
     if(/^\s*(sub\s*)?total\b/i.test(l)){const n=[...l.replace(/(\d),(?=\d)/g,'$1').matchAll(/\d+(?:\.\d+)?/g)].map(x=>x[0]);const t=l.match(/(\d[\d.,]*\d\.\d{2})\s*$/);if(t&&!/sub/i.test(l)&&!totA)totA=pbMoney(t[1]);const q=n.filter(v=>!/\.\d{2}$/.test(v)).map(Number);if(!/sub/i.test(l)&&!totQ&&q.length)totQ=q[q.length-1];return}
     const r=pbRow(l);if(r)rows.push(r);
@@ -1579,6 +1582,7 @@ function pbCheck(){
   if(pb.totA){t+=Math.abs(pb.totA-sa)<=Math.max(2,pb.totA*0.0005)?` <span class="grn">✅ ${M(pb.totA)}</span>`:` <span class="red">⚠️ Bill ${M(pb.totA)}</span>`}
   return t;
 }
+const pbAmtDef=()=>Math.round(pb.rows.filter(r=>r.inc&&r.pick!=='__skip__').reduce((t,r)=>t+N(r.q)*N(r.p),0)*100)/100;
 function pbPanel(){
   if(!pb)return '';
   const rows=pb.rows.map((r,i)=>`<div style="border:1px solid var(--ln);border-radius:12px;padding:8px;margin-top:8px${r.bad?';background:#fff1f1':r.flag||r.sug?';background:#fff9e6':''}">
@@ -1590,7 +1594,9 @@ function pbPanel(){
   return `<div class="card"><b>🧾 Purchase Bill → Stock In</b>
   ${pb.msg?`<small>${pb.msg}</small>`:''}
   <div class="g"><div><label>Bill எண்</label><input value="${E(pb.inv)}" oninput="pb.inv=this.value"></div><div><label>தேதி</label><input type="date" value="${pb.date||today()}" oninput="pb.date=this.value"></div></div>
-  <label>Supplier</label><input value="${E(pb.sup)}" oninput="pb.sup=this.value" placeholder="விருப்பம்">
+  <label>Supplier</label><input list="pbsl" value="${E(pb.sup)}" oninput="pb.sup=this.value" placeholder="விருப்பம்"><datalist id="pbsl">${[...new Set(rd(PK.Supplier).map(x=>nm(x.supplier)).filter(Boolean))].map(n=>`<option value="${E(n)}">`).join('')}</datalist>
+  <div style="border:1px solid var(--ln);border-radius:12px;padding:8px;margin-top:8px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto" ${pb.party!==false?'checked':''} onchange="pb.party=this.checked"> 🤝 Supplier ledger-ல் Bill தொகையைச் சேர் (நான் தர வேண்டியது கூடும்)</label>
+  <label>Bill தொகை ₹ <small>(Bill-ல் உள்ள மொத்தம்${pb.totA?' ₹'+pb.totA.toLocaleString('en-IN'):''})</small></label><input type="number" inputmode="decimal" value="${pb.pAmt!=null?pb.pAmt:pbAmtDef()}" oninput="pb.pAmt=N(this.value)"></div>
   <div id="pbSum" style="margin-top:8px;font-size:14px">${pbCheck()}</div>
   ${rows||'<small>வரிகள் இல்லை. கீழே ➕ வரி சேர் தட்டவும்.</small>'}
   <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" style="width:auto" ${pb.upd?'checked':''} onchange="pb.upd=this.checked"> Item-ன் Purchase விலையையும் Bill விலைக்கு மாற்று</label>
@@ -1635,6 +1641,10 @@ function pbSave(){
     if(r.pick==='__new__'){if(!nm(r.name))errs.push((i+1)+'. புதிய Item-க்கு பெயர் தேவை');if(!(N(r.p)>0))errs.push((i+1)+'. புதிய Item-க்கு விலை தேவை')}
   });
   if(errs.length)return alert('சரிசெய்யவும்:\n\n'+errs.join('\n'));
+  pb.sup=nm(pb.sup).replace(/[\s.,;:\-]+$/,'');
+  const wantParty=pb.party!==false,pAmt=pb.pAmt!=null?N(pb.pAmt):pbAmtDef();
+  if(wantParty&&!nm(pb.sup))return alert('Supplier ledger-ல் சேர்க்க Supplier பெயர் உள்ளிடவும் (அல்லது அந்தப் பெட்டியை நீக்கவும்).');
+  if(wantParty&&!(pAmt>0))return alert('Bill தொகை உள்ளிடவும் (அல்லது Supplier ledger பெட்டியை நீக்கவும்).');
   const inv=nm(pb.inv),date=pb.date||today();
   if(inv&&rd(KEY.stock).some(x=>x.bill===inv&&(x.sup||'')===nm(pb.sup))&&!confirm('Bill எண் '+inv+' ஏற்கெனவே Stock-ல் சேர்க்கப்பட்டுள்ளது!\n\nமீண்டும் சேர்த்தால் Stock இரட்டிப்பாகும். அப்படியும் சேர்க்கவா?'))return;
   const tot=Math.round(act.reduce((t,r)=>t+N(r.q),0)*100)/100;
@@ -1646,10 +1656,19 @@ function pbSave(){
     else if(pb.upd&&N(r.p)>0){const it=items.find(x=>x.name===name);if(it)it.rate=N(r.p)}
     st.unshift({id:now+i,date,item:name,meter:N(r.q),type:'Stock In',bill:inv,sup:nm(pb.sup)});
   });
+  let partyMsg='';
+  let pa=null;
+  if(wantParty){
+    pa=rd(PK.Supplier);
+    const dup=inv&&pa.some(x=>x.bill===inv&&nm(x.supplier)===nm(pb.sup));
+    if(dup&&!confirm('Supplier ledger-ல் Bill '+inv+' ஏற்கெனவே உள்ளது.\n\nமீண்டும் தொகையைச் சேர்க்கவா? (Cancel = Stock மட்டும் சேர்)'))pa=null;
+    else pa.push({id:now+9999,type:'taken',date,amount:pAmt,note:'Bill '+(inv||'-'),supplier:nm(pb.sup),bill:inv||'-'});
+  }
   if(!wr(KEY.items,items))return;
   if(!wr(KEY.stock,st))return;
+  if(pa&&wr(PK.Supplier,pa))partyMsg='\n🤝 Supplier ledger-ல் '+nm(pb.sup)+' — ₹'+pAmt.toLocaleString('en-IN')+' சேர்க்கப்பட்டது.';
   pb=null;render();
-  alert('✅ '+act.length+' Items • '+tot+' m Stock In ஆனது'+(nNew?' ('+nNew+' புதிய Items)':'')+'.');
+  alert('✅ '+act.length+' Items • '+tot+' m Stock In ஆனது'+(nNew?' ('+nNew+' புதிய Items)':'')+'.'+partyMsg);
 }
 function pbCard(){
   if(pb)return '';
