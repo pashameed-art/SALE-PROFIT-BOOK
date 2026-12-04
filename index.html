@@ -1,47 +1,58 @@
 <!DOCTYPE html>
 <html lang="ta"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f766e"><link rel="manifest" href="./manifest.json"><title>Sale Profit Book V9</title>
+<meta name="theme-color" content="#0b6b5f"><link rel="manifest" href="./manifest.json"><title>Sale Profit Book V9</title>
 <style>
-:root{--g:#0f766e;--bg:#eef3f3;--c:#fff;--t:#17202a;--m:#64748b;--r:#c62828;--ok:#16834b;--ln:#e3ebeb}
+:root{--g:#0b6b5f;--g2:#118f7e;--gd:#07463e;--gold:#c9a24b;--gold2:#e6c775;--bg:#f2f5f4;--c:#fff;--t:#14202b;--m:#667785;--r:#c0392b;--ok:#13804a;--ln:#e4ebe9;--tint:#e6f2ef;--sh:0 1px 2px #0b2a2610,0 6px 18px #0b2a2612}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font:15px/1.4 system-ui,-apple-system,"Noto Sans Tamil",sans-serif;background:var(--bg);color:var(--t);padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))}
-header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 14px;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 20px 20px;box-shadow:0 4px 14px #0f766e44}
-header b{font-size:18px;letter-spacing:.2px}header small{color:#d3f5f0;font-size:12px}
-.ver{background:#ffffff33;border-radius:10px;padding:3px 10px;font-size:12px;font-weight:700}
-main{padding:12px;max-width:640px;margin:auto}
-.card{background:var(--c);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px #0f766e14;border:1px solid var(--ln)}
-.card>b:first-child{display:block;font-size:16px;margin-bottom:2px}
-.card.red{border-color:#f3c4c4;background:#fff7f7}
-label{display:block;font-size:12px;font-weight:600;margin:10px 0 4px;color:var(--m)}
-input,select{width:100%;padding:11px 12px;border:1.5px solid #d5e0e0;border-radius:10px;font-size:15px;background:#fff;color:var(--t);outline:none}
-input:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px #0f766e22}
-button{background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;border:0;border-radius:12px;padding:11px 16px;font-size:15px;font-weight:700;margin-top:10px;box-shadow:0 2px 6px #0f766e33;transition:transform .08s}
-button:active{transform:scale(.96)}
-button.s{background:#e3f1ef;color:var(--g);box-shadow:none}
-.xc{margin:0;padding:8px 12px;font-size:13px;background:#e3f1ef;color:var(--g);box-shadow:none}
-.xc.on{background:linear-gradient(135deg,#0f766e,#14a398);color:#fff}
-button.d{background:#fdeaea;color:var(--r);padding:5px 10px;margin:0;font-size:12px;box-shadow:none;border-radius:8px}
-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--ln);padding:6px 4px calc(env(safe-area-inset-bottom,0px) + 6px);box-shadow:0 -4px 16px #0000000d;z-index:6}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Noto Sans Tamil","Segoe UI",sans-serif;background:var(--bg);color:var(--t);padding-bottom:calc(138px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,var(--gd) 0%,var(--g) 55%,var(--g2) 100%);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 15px;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 24px 24px;box-shadow:0 8px 24px #07463e40}
+header::after{content:"";position:absolute;left:24px;right:24px;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold2),transparent);border-radius:2px;opacity:.9}
+header b{font-size:18px;font-weight:800;letter-spacing:.3px}header small{color:#cdeee8;font-size:12px;letter-spacing:.2px}
+.ver{background:#ffffff26;border:1px solid #ffffff2e;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;letter-spacing:.3px}
+main{padding:14px 12px;max-width:640px;margin:auto}
+.card{background:var(--c);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--sh);border:1px solid var(--ln)}
+.card>b:first-child{display:block;font-size:16px;font-weight:800;margin-bottom:4px;letter-spacing:.1px}
+.card.red{border-color:#f0c9c4;background:linear-gradient(180deg,#fff8f7,#fff);border-left:4px solid var(--r)}
+label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px;color:var(--m);letter-spacing:.2px}
+input,select{width:100%;padding:12px 13px;border:1.5px solid #d6e1de;border-radius:13px;font-size:15px;background:#fbfdfc;color:var(--t);outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
+input:focus,select:focus{border-color:var(--g2);background:#fff;box-shadow:0 0 0 4px #118f7e22}
+input::placeholder{color:#a3b0ab}
+button{background:linear-gradient(135deg,var(--g) 0%,var(--g2) 100%);color:#fff;border:0;border-radius:14px;padding:12px 18px;font-size:15px;font-weight:700;letter-spacing:.2px;margin-top:10px;box-shadow:0 4px 12px #0b6b5f38,inset 0 1px 0 #ffffff26;transition:transform .1s,box-shadow .1s,filter .1s}
+button:active{transform:scale(.96);filter:brightness(.95)}
+button:disabled{opacity:.55}
+button.s{background:var(--tint);color:var(--g);box-shadow:none;border:1px solid #cfe4df;font-weight:700}
+button.s:active{background:#d6ebe6}
+.xc{margin:0;padding:9px 14px;font-size:13px;background:#fff;color:var(--g);box-shadow:none;border:1.5px solid #cfe4df;border-radius:999px;font-weight:700}
+.xc.on{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;border-color:transparent;box-shadow:0 3px 10px #0b6b5f33,0 0 0 2px #e6c77566}
+button.d{background:#fdecea;color:var(--r);padding:6px 11px;margin:0;font-size:12px;box-shadow:none;border:1px solid #f6cfca;border-radius:9px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#ffffffee;-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--ln);padding:7px 6px calc(env(safe-area-inset-bottom,0px) + 7px);box-shadow:0 -8px 28px #0b2a2614;z-index:6;border-radius:20px 20px 0 0}
 nav .nr{display:flex}
-nav .nr button{flex:1;min-width:0;white-space:nowrap;background:none;box-shadow:none;color:var(--m);border-radius:12px;margin:0 1px;padding:5px 0;font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav .nr button{flex:1;min-width:0;white-space:nowrap;background:none;box-shadow:none;border:0;color:var(--m);border-radius:14px;margin:0 1px;padding:6px 0;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;transition:background .15s,color .15s}
 nav .nr button .ic{font-size:19px;line-height:1}
-nav .nr button.on{background:#e3f1ef;color:var(--g)}
-nav .apps{border-top:1px solid var(--ln);margin-top:5px;padding-top:5px;align-items:center;gap:6px}
-nav .apps .lbl{font-size:10px;color:var(--m);width:34px;text-align:center;font-weight:600}
-nav .apps button{flex-direction:row;justify-content:center;gap:3px;background:#f1efe8;color:#444441;padding:8px 0;font-size:11px;margin:0}
+nav .nr button.on{background:var(--tint);color:var(--g);box-shadow:inset 0 -2px 0 var(--gold)}
+nav .apps{border-top:1px solid var(--ln);margin-top:6px;padding-top:6px;align-items:center;gap:6px}
+nav .apps .lbl{font-size:10px;color:var(--m);width:34px;text-align:center;font-weight:700}
+nav .apps button{flex-direction:row;justify-content:center;gap:3px;background:#f3f1ea;color:#4a4a42;padding:8px 0;font-size:11px;margin:0;border-radius:999px}
 nav .apps button .ic{font-size:15px}
-nav .apps button.on{background:#e3f1ef;color:var(--g)}
-.row{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--ln);align-items:center}
+nav .apps button.on{background:var(--tint);color:var(--g);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--ln);align-items:center}
 .row:first-child{border-top:0}
-small{color:var(--m);display:block;font-size:12px}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.k{background:linear-gradient(135deg,#f3fbfa,#e5f3f1);border-radius:12px;padding:10px 12px;border:1px solid #d6ebe8;font-size:12px;color:var(--m)}
-.k b{display:block;font-size:18px;margin-top:2px}
+.row>div:first-child>b{font-weight:700}
+small{color:var(--m);display:block;font-size:12px;line-height:1.4}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k{background:linear-gradient(145deg,#f7fcfb,#e8f4f1);border-radius:14px;padding:11px 13px;border:1px solid #d4e9e5;border-left:3px solid var(--gold);font-size:12px;color:var(--m);font-weight:600}
+.k b{display:block;font-size:19px;font-weight:800;margin-top:3px;letter-spacing:.2px}
 .k b:not(.red):not(.grn){color:var(--t)}
 .red{color:var(--r)}.grn{color:var(--ok)}.hide{display:none}
+input[type=file]{padding:9px;background:var(--tint);border:1.5px dashed #8fc6bb;font-size:13px;color:var(--m)}
+input[type=file]::file-selector-button{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:700;margin-right:10px;font-size:13px}
+input[type=checkbox]{accent-color:var(--g)}
+a{color:var(--g);font-weight:600;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.58</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.60</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
