@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.60</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.61</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -189,7 +189,7 @@ function vHome(){
   const ed=editId!==null?rd(KEY.entries).find(x=>String(x.id)===editId):null;
   return `${bb}  <div class="card"><b>${ed?'✏️ Entry Edit':'📝 New Entry'}</b>${vBar('e','voiceSale')}
   <label>Date</label><input type="date" id="eDate" value="${ed?ed.date:t}">
-  <label>Place</label><input id="ePlace" list="plL" autocomplete="off" value="${E(ed?ed.place||'':lastPlace())}"><datalist id="plL">${places().map(n=>`<option value="${E(n)}">`).join('')}</datalist>
+  <label>Place</label><input id="ePlace" list="plL" autocomplete="off" oninput="plHint()" value="${E(ed?ed.place||'':lastPlace())}"><datalist id="plL">${places().map(n=>`<option value="${E(n)}">`).join('')}</datalist><div id="plHint"></div>
   <label>Item</label><input id="eItem" list="itemL" autocomplete="off" placeholder="Item தேடு / தேர்ந்தெடு" value="${E(ed?ed.item:'')}" onfocus="this.select()" oninput="calc()" onchange="calc()"><datalist id="itemL">${it.map(i=>`<option value="${E(i.name)}" label="${stockOf(i.name)} m">`).join('')}</datalist>${ed?'':chipBox(recentItems(6).map(n=>chip('pickItem(this.dataset.n)',n)).join(''))}
   <small id="eStock"></small>
   <div class="g"><div><label id="eMeterL">Meter</label><input id="eMeter" type="number" inputmode="decimal" step="0.01" oninput="calc()" value="${ed?ed.meter:''}"></div>
@@ -201,6 +201,7 @@ function vHome(){
   ${ed?'':mixHtml(it)}
   ${ed?'':dashHtml(low)}
   ${ed?'':remAlertHtml()}
+  ${ed?'':nearHtml()}
   ${ed?'':credDueHtml()}
   ${ed?'':monHtml()}
   ${ed?'':insHtml()}
@@ -953,14 +954,25 @@ function xOth(b){xOther=!xOther;b.classList.toggle('on',xOther);$('xN').classLis
 
 /* ---------- தங்கும் இடங்கள் (Hotel / Stay) ---------- */
 const STAYK='spb_v4_stays';
-let stayQ='',stayEd=null,stayImg=null,stayImgDel=false;
+let stayQ='',stayEd=null,stayImg=null,stayImgDel=false,stayKind='hotel',stayFK='',stayGeo=null;
+const STAY_KINDS=[['hotel','🏨','Hotel'],['food','🍽️','Restaurant'],['police','🚓','Police Station']];
+const kindOf=x=>(x&&x.kind)||'hotel';
+const kindIc=k=>(STAY_KINDS.find(z=>z[0]===k)||STAY_KINDS[0])[1];
+const kindNm=k=>(STAY_KINDS.find(z=>z[0]===k)||STAY_KINDS[0])[2];
+const mapUrl=x=>x.lat&&x.lon?'https://www.google.com/maps/search/?api=1&query='+x.lat+','+x.lon:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((x.hotel||'')+' '+(x.place||''));
+const geoKm=(a,b,c,d)=>{const r=v=>v*Math.PI/180,R=6371,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 function stayRows(a){
   if(!a.length)return '<small>பதிவு இல்லை.</small>';
-  return a.map(x=>`<div class="row"><div>${x.photo?`<img src="${x.photo}" alt="Visiting card" onclick="stayView('${x.id}')" style="width:96px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--ln);float:right;margin:0 0 6px 8px;cursor:pointer">`:''}<b>${E([x.place?'📍 '+x.place:'',x.hotel?'🏨 '+x.hotel:''].filter(Boolean).join(' — ')||'🖼️ Visiting Card')}</b><small>${x.date?'📅 '+fd(x.date):''}${N(x.rent)>0?' • Room '+M(x.rent)+'/நாள்':''}</small>${x.note?`<small>📝 ${E(x.note)}</small>`:''}<small>${x.phone?`<a href="tel:${E(String(x.phone).replace(/\s/g,''))}">📞 ${E(x.phone)}</a> • `:''}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.hotel+' '+x.place)}" target="_blank" rel="noopener">🧭 Map</a></small></div><div style="display:flex;flex-direction:column;gap:6px"><button class="s" onclick="stayEditStart('${x.id}')">✏️</button><button class="s" onclick="stayDel('${x.id}')">🗑️</button></div></div>`).join('');
+  return a.map(x=>{const k=kindOf(x),nmz=[x.place?'📍 '+x.place:'',x.hotel?kindIc(k)+' '+x.hotel:''].filter(Boolean).join(' — ')||'🖼️ Visiting Card';
+    return `<div class="row"><div>${x.photo?`<img src="${x.photo}" alt="Visiting card" onclick="stayView('${x.id}')" style="width:96px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--ln);float:right;margin:0 0 6px 8px;cursor:pointer">`:''}<b>${E(nmz)}</b><small>${kindNm(k)}${x.date?' • கடைசியாக: '+fd(x.date):''}${N(x.visits)>1?' • '+x.visits+' முறை':''}${N(x.rent)>0?' • Room '+M(x.rent)+'/நாள்':''}</small>${x.note?`<small>📝 ${E(x.note)}</small>`:''}<small>${x.phone?`<a href="tel:${E(String(x.phone).replace(/\s/g,''))}">📞 ${E(x.phone)}</a> • `:''}<a href="${mapUrl(x)}" target="_blank" rel="noopener">🧭 Map${x.lat?' (GPS)':''}</a></small></div><div style="display:flex;flex-direction:column;gap:6px"><button class="s" onclick="stayVisit('${x.id}')">✔ இன்று போனேன்</button><div style="display:flex;gap:6px"><button class="s" style="flex:1;padding:6px 0" onclick="stayEditStart('${x.id}')">✏️</button><button class="s" style="flex:1;padding:6px 0" onclick="stayDel('${x.id}')">🗑️</button></div></div></div>`}).join('');
+}
+function stayVisit(id){
+  const a=stays().map(x=>String(x.id)===String(id)?Object.assign({},x,{date:today(),visits:(N(x.visits)||1)+1}):x);
+  if(!wr(STAYK,a))return;OP.stay=true;render();
 }
 function stayAll(){return stays().slice().sort((x,y)=>String(y.date||'').localeCompare(String(x.date||''))||N(y.id)-N(x.id))}
 const stays=()=>rd(STAYK);
-function stayFiltered(){const q=stayQ.trim().toLowerCase(),all=stayAll();return q?all.filter(x=>((x.place||'')+' '+(x.hotel||'')+' '+(x.note||'')).toLowerCase().includes(q)):all}
+function stayFiltered(){const q=stayQ.trim().toLowerCase(),all=stayAll().filter(x=>!stayFK||kindOf(x)===stayFK);return q?all.filter(x=>((x.place||'')+' '+(x.hotel||'')+' '+(x.note||'')).toLowerCase().includes(q)):all}
 function stayFilt(){const b=$('stayL');if(b)b.innerHTML=stayRows(stayFiltered())}
 function stayPrev(ed){
   const old=(ed&&ed.photo&&!stayImgDel)?ed.photo:'';
@@ -1058,41 +1070,99 @@ function stayView(id){
 }
 function stayBody(){
   const ed=stayEd!==null?stays().find(x=>String(x.id)===String(stayEd)):null;
-  return `<label>Place (ஊர்) <small>— போட்டோ இருந்தால் விருப்பம்</small></label><input id="sPl" value="${E(ed?ed.place:'')}" placeholder="Adimaly">
-  <label>Hotel பெயர் <small>— போட்டோ இருந்தால் விருப்பம்</small></label><input id="sHo" value="${E(ed?ed.hotel:'')}" placeholder="Elenza Residency">
+  const isH=stayKind==='hotel',nmL=stayKind==='food'?'உணவகத்தின் பெயர்':stayKind==='police'?'Police Station பெயர்':'Hotel பெயர்';
+  const chips=STAY_KINDS.map(([k,ic,n])=>`<button type="button" class="xc${stayKind===k?' on':''}" onclick="stayKindSet('${k}')">${ic} ${n}</button>`).join('');
+  const fchips=[['','எல்லாம்']].concat(STAY_KINDS.map(z=>[z[0],z[1]+' '+z[2]])).map(([k,n])=>`<button type="button" class="xc${stayFK===k?' on':''}" onclick="stayFKSet('${k}')">${n}</button>`).join('');
+  const geoTxt=stayGeo?'📍 GPS சேமிக்கப்பட்டது ('+(+stayGeo.lat).toFixed(5)+', '+(+stayGeo.lon).toFixed(5)+')':'';
+  return `<label>வகை</label><div style="display:flex;gap:6px;flex-wrap:wrap">${chips}</div>
+  <label>Place (ஊர்) <small>— போட்டோ இருந்தால் விருப்பம்</small></label><input id="sPl" value="${E(ed?ed.place:'')}" placeholder="Adimaly">
+  <label>${nmL} <small>— போட்டோ இருந்தால் விருப்பம்</small></label><input id="sHo" value="${E(ed?ed.hotel:'')}" placeholder="${stayKind==='police'?'Adimaly Police Station':stayKind==='food'?'Hotel Saravana':'Elenza Residency'}">
   <label>Phone (விருப்பம்)</label><input id="sPh" type="tel" inputmode="tel" value="${E(ed&&ed.phone||'')}">
-  <label>Room Rent ₹ / நாள் (விருப்பம்)</label><input id="sRt" type="number" inputmode="decimal" value="${ed&&ed.rent?E(ed.rent):''}">
-  <label>குறிப்பு (விருப்பம்)</label><input id="sNt" value="${E(ed&&ed.note||'')}" placeholder="Parking, AC, ...">
-  <label>தங்கிய தேதி</label><input id="sDt" type="date" value="${ed&&ed.date?ed.date:today()}">
+  <div id="sRtW" style="display:${isH?'block':'none'}"><label>Room Rent ₹ / நாள் (விருப்பம்)</label><input id="sRt" type="number" inputmode="decimal" value="${ed&&ed.rent?E(ed.rent):''}"></div>
+  <label>குறிப்பு (விருப்பம்)</label><input id="sNt" value="${E(ed&&ed.note||'')}" placeholder="${stayKind==='police'?'SI பெயர், Order, தொடர்பு ...':stayKind==='food'?'என்ன நன்றாக இருக்கும் ...':'Parking, AC, ...'}">
+  <label>${stayKind==='hotel'?'தங்கிய தேதி':'போன தேதி'}</label><input id="sDt" type="date" value="${ed&&ed.date?ed.date:today()}">
+  <button type="button" class="s" onclick="stayGeoGet()">📍 இப்போதைய இடத்தை (GPS) சேமி</button> <small id="sGeo">${geoTxt}</small>
   <label>📷 Visiting Card Scan (விருப்பம்) <small>— படம் சேமிக்கப்படாது</small></label>
   <input id="sImg" type="file" accept="image/*" onchange="stayPick(this)">
   <div id="sImgP">${stayPrev(ed)}</div>
   <small id="sOcrS"></small>
-  <button onclick="saveStay()">${ed?'Update':'Save'}</button>${ed?'<button class="s" onclick="stayEd=null;stayImg=null;stayImgDel=false;OP.stay=true;render()">Cancel</button>':''}
-  <input id="sQ" placeholder="🔎 Place / Hotel தேடு" value="${E(stayQ)}" oninput="stayQ=this.value;stayFilt()" style="margin-top:14px">
+  <button onclick="saveStay()">${ed?'Update':'Save'}</button>${ed?'<button class="s" onclick="stayEd=null;stayImg=null;stayImgDel=false;stayGeo=null;OP.stay=true;render()">Cancel</button>':''}
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px">${fchips}</div>
+  <input id="sQ" placeholder="🔎 Place / பெயர் தேடு" value="${E(stayQ)}" oninput="stayQ=this.value;stayFilt()" style="margin-top:10px">
   <div id="stayL">${stayRows(stayFiltered())}</div>`;
 }
-function stayHtml(){return colCard('stay','🏨 தங்கும் இடங்கள் ('+stays().length+')',stayBody())}
+function stayKindSet(k){
+  stayKind=k;
+  const keep={pl:($('sPl')||{}).value,ho:($('sHo')||{}).value,ph:($('sPh')||{}).value,rt:($('sRt')||{}).value,nt:($('sNt')||{}).value,dt:($('sDt')||{}).value};
+  OP.stay=true;render();
+  const set=(id,v)=>{const e=$(id);if(e&&v!==undefined)e.value=v};set('sPl',keep.pl);set('sHo',keep.ho);set('sPh',keep.ph);set('sRt',keep.rt);set('sNt',keep.nt);set('sDt',keep.dt);
+}
+function stayFKSet(k){stayFK=k;OP.stay=true;render()}
+function stayGeoGet(){
+  const st=$('sGeo');
+  if(!navigator.geolocation){if(st)st.textContent='❌ இந்த phone-ல் GPS வசதி இல்லை.';return}
+  if(st)st.textContent='⏳ இடத்தைப் பெறுகிறது…';
+  navigator.geolocation.getCurrentPosition(p=>{stayGeo={lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6)};if(st)st.textContent='📍 GPS சேமிக்கப்பட்டது ('+stayGeo.lat.toFixed(5)+', '+stayGeo.lon.toFixed(5)+') ±'+Math.round(p.coords.accuracy)+' m'},
+    e=>{if(st)st.textContent='❌ இடம் கிடைக்கவில்லை'+(e&&e.code===1?' (Location அனுமதி தேவை)':'')+'.'},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+}
+function stayHtml(){return colCard('stay','📍 பயணக் குறிப்புகள் • Hotel / உணவகம் / Police ('+stays().length+')',stayBody())}
 function saveStay(){
   const place=nm($('sPl').value),hotel=nm($('sHo').value);
-  if(!place||!hotel){alert('Place மற்றும் Hotel பெயர் உள்ளிடவும்.');return}
-  const rec={place,hotel,phone:nm($('sPh').value),rent:N($('sRt').value),note:nm($('sNt').value),date:$('sDt').value||today()};
+  if(!place||!hotel){alert('Place மற்றும் பெயர் உள்ளிடவும்.');return}
+  const rec={kind:stayKind,place,hotel,phone:nm($('sPh').value),rent:stayKind==='hotel'?N($('sRt').value):0,note:nm($('sNt').value),date:$('sDt').value||today()};
+  if(stayGeo){rec.lat=stayGeo.lat;rec.lon=stayGeo.lon}
   if(stayImgDel)rec.photo='';
   let a=stays();
   if(stayEd!==null){a=a.map(x=>String(x.id)===String(stayEd)?Object.assign({},x,rec):x)}
   else{
-    const d=(place&&hotel)?a.find(x=>(x.place||'').toLowerCase()===place.toLowerCase()&&(x.hotel||'').toLowerCase()===hotel.toLowerCase()):null;
-    if(d)a=a.map(x=>x===d?Object.assign({},x,rec):x);else a.unshift(Object.assign({id:Date.now()},rec));
+    const d=a.find(x=>kindOf(x)===stayKind&&(x.place||'').toLowerCase()===place.toLowerCase()&&(x.hotel||'').toLowerCase()===hotel.toLowerCase());
+    if(d)a=a.map(x=>x===d?Object.assign({},x,rec,{visits:(N(x.visits)||1)+1}):x);else a.unshift(Object.assign({id:Date.now(),visits:1},rec));
   }
   if(!wr(STAYK,a))return;
-  stayEd=null;stayImg=null;stayImgDel=false;OP.stay=true;render();
+  stayEd=null;stayImg=null;stayImgDel=false;stayGeo=null;OP.stay=true;render();
 }
-function stayEditStart(id){stayEd=id;stayImg=null;stayImgDel=false;OP.stay=true;render()}
+function stayEditStart(id){const x=stays().find(v=>String(v.id)===String(id));if(!x)return;stayEd=id;stayKind=kindOf(x);stayGeo=x.lat?{lat:x.lat,lon:x.lon}:null;stayImg=null;stayImgDel=false;OP.stay=true;render();window.scrollTo(0,0)}
 function stayDel(id){
   const x=stays().find(v=>String(v.id)===String(id));if(!x)return;
   if(!confirm('"'+x.hotel+' — '+x.place+'" Delete செய்யவா?'))return;
   if(!wr(STAYK,stays().filter(v=>String(v.id)!==String(id))))return;
   OP.stay=true;render();
+}
+
+/* ---------- 📍 அடுத்த முறை நினைவூட்டல் (Place / GPS) ---------- */
+const fold2=t=>String(t||'').toLowerCase().replace(/[^a-z0-9\u0b80-\u0bff]/g,'');
+function hintHtml(m,title,withKm){
+  const order=['hotel','food','police'];
+  const g=k=>m.filter(x=>kindOf(x)===k).slice(0,4);
+  const lines=order.map(k=>g(k).map(x=>`<div style="padding:6px 0;border-top:1px solid #d9ebe7"><b>${kindIc(k)} ${E(x.hotel||'')}</b>${withKm?` <small style="display:inline">• ${x.km<1?Math.round(x.km*1000)+' m':x.km.toFixed(1)+' km'}</small>`:(x.place?` <small style="display:inline">• ${E(x.place)}</small>`:'')}<small>${x.date?'கடைசியாக: '+fd(x.date):''}${N(x.rent)>0?' • Room '+M(x.rent)+'/நாள்':''}${x.note?' • 📝 '+E(x.note):''}</small><small>${x.phone?`<a href="tel:${E(String(x.phone).replace(/\s/g,''))}">📞 ${E(x.phone)}</a> • `:''}<a href="${mapUrl(x)}" target="_blank" rel="noopener">🧭 Map</a></small></div>`).join('')).join('');
+  return `<div style="background:#eef7f5;border:1px solid #cfe4df;border-left:4px solid var(--gold);border-radius:12px;padding:8px 12px;margin-top:8px"><b style="font-size:13px">${title}</b>${lines}</div>`;
+}
+function plHint(){
+  const box=$('plHint'),inp=$('ePlace');if(!box||!inp)return;
+  const q=fold2(inp.value);
+  if(q.length<3){box.innerHTML='';return}
+  const m=stays().filter(x=>{const p=fold2(x.place);return p&&(p.includes(q)||q.includes(p))});
+  box.innerHTML=m.length?hintHtml(m,'📍 '+E(inp.value.trim())+' — முன்பு குறித்தவை'):'';
+}
+let nearBusy=false,nearPos=null;
+function nearHtml(){return '<div id="nearBox"></div>'}
+async function nearUpd(manual){
+  let box=$('nearBox');if(!box||tab!=='home')return;
+  const withGeo=stays().filter(x=>x.lat&&x.lon);
+  if(!withGeo.length||!navigator.geolocation){box.innerHTML='';return}
+  let st='prompt';try{st=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){}
+  box=$('nearBox');if(!box)return;
+  if(st==='denied'){box.innerHTML='';return}
+  if(st==='prompt'&&!manual){box.innerHTML='<div class="card"><b>📍 அருகில் உள்ளவை</b><small>நீங்கள் இருக்கும் இடத்துக்கு அருகில் சேமித்த Hotel / உணவகம் / Police Station-களைக் காட்ட.</small><button class="s" onclick="nearUpd(true)">📍 என் அருகில் பார்</button></div>';return}
+  if(!(nearPos&&Date.now()-nearPos.t<120000)){
+    if(nearBusy)return;nearBusy=true;box.innerHTML='<div class="card"><small>⏳ உங்கள் இடத்தைப் பெறுகிறது…</small></div>';
+    try{const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:12000,maximumAge:120000}));nearPos={lat:p.coords.latitude,lon:p.coords.longitude,t:Date.now()}}
+    catch(e){nearBusy=false;box=$('nearBox');if(box)box.innerHTML=manual?'<div class="card"><small>❌ இடம் கிடைக்கவில்லை'+(e&&e.code===1?' (Location அனுமதி தேவை)':'')+'.</small></div>':'';return}
+    nearBusy=false;
+  }
+  box=$('nearBox');if(!box)return;
+  const near=withGeo.map(x=>Object.assign({},x,{km:geoKm(nearPos.lat,nearPos.lon,x.lat,x.lon)})).filter(x=>x.km<=5).sort((a,b)=>a.km-b.km);
+  box.innerHTML=near.length?'<div class="card">'+hintHtml(near,'📍 நீங்கள் இங்கு அருகில் உள்ளீர்கள் (5 km-க்குள்)',true)+'</div>':(manual?'<div class="card"><small>📍 5 km-க்குள் சேமித்த இடம் இல்லை.</small></div>':'');
 }
 
 /* ---------- 🎤 VOICE INPUT ---------- */
@@ -2099,6 +2169,7 @@ function render(){
   const go=k=>`tab='${k}';cbKey=null;editId=null;mixOpen=false;iEdit=null;sOut=null;hq='';render();scrollTo(0,0)`;
   const nb=k=>{const x=TABS.find(v=>v[0]===k),p=x[1].split(' ');return `<button class="${k===tab?'on':''}" onclick="${go(k)}"><span class="ic">${p[0]}</span><span>${p.slice(1).join(' ')}</span></button>`};
   $('nav').innerHTML=`<div class="nr">${['home','hist','stock','exp','credit','party','bak'].map(nb).join('')}</div><div class="nr apps"><span class="lbl">Apps</span>${['ledger','bike','hexp','police'].map(nb).join('')}</div>`;  try{bellUpd()}catch(e){}
+  try{plHint();nearUpd()}catch(e){}
 }
 render();lockIfNeeded();setTimeout(carAsk,600);setTimeout(autoBak,3000);
 </script><script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('./sw-v9.js').catch(function(){})});</script>
