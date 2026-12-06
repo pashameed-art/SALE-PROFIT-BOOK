@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.63</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.64</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -967,6 +967,8 @@ function stayRows(a){
     return `<div class="row"><div>${x.photo?`<img src="${x.photo}" alt="Visiting card" onclick="stayView('${x.id}')" style="width:96px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--ln);float:right;margin:0 0 6px 8px;cursor:pointer">`:''}<b>${E(nmz)}</b><small>${kindNm(k)}${x.date?' • கடைசியாக: '+fd(x.date):''}${N(x.visits)>1?' • '+x.visits+' முறை':''}${N(x.rent)>0?' • Room '+M(x.rent)+'/நாள்':''}</small>${x.note?`<small>📝 ${E(x.note)}</small>`:''}<small>${x.phone?`<a href="tel:${E(String(x.phone).replace(/\s/g,''))}">📞 ${E(x.phone)}</a> • `:''}<a href="${mapUrl(x)}" target="_blank" rel="noopener">🧭 Map${x.lat?' (GPS)':''}</a></small></div><div style="display:flex;flex-direction:column;gap:6px"><button class="s" onclick="stayVisit('${x.id}')">✔ இன்று போனேன்</button><div style="display:flex;gap:6px"><button class="s" style="flex:1;padding:6px 0" onclick="stayEditStart('${x.id}')">✏️</button><button class="s" style="flex:1;padding:6px 0" onclick="stayDel('${x.id}')">🗑️</button></div></div></div>`}).join('');
 }
 function stayVisit(id){
+  const x0=stays().find(v=>String(v.id)===String(id));if(!x0)return;
+  if(String(x0.date)===today()){remToast('✔ இன்று ஏற்கெனவே குறிக்கப்பட்டுள்ளது (மீண்டும் எண்ணப்படாது).');return}
   const a=stays().map(x=>String(x.id)===String(id)?Object.assign({},x,{date:today(),visits:(N(x.visits)||1)+1}):x);
   if(!wr(STAYK,a))return;OP.stay=true;render();
 }
@@ -1081,6 +1083,7 @@ function stayBody(){
   <div id="sRtW" style="display:${isH?'block':'none'}"><label>Room Rent ₹ / நாள் (விருப்பம்)</label><input id="sRt" type="number" inputmode="decimal" value="${ed&&ed.rent?E(ed.rent):''}"></div>
   <label>குறிப்பு (விருப்பம்)</label><input id="sNt" value="${E(ed&&ed.note||'')}" placeholder="${stayKind==='police'?'SI பெயர், Order, தொடர்பு ...':stayKind==='food'?'என்ன நன்றாக இருக்கும் ...':'Parking, AC, ...'}">
   <label>${stayKind==='hotel'?'தங்கிய தேதி':'போன தேதி'}</label><input id="sDt" type="date" value="${ed&&ed.date?ed.date:today()}">
+  ${ed?`<label>போன முறைகள் (எண்ணிக்கை)</label><input id="sVis" type="number" inputmode="numeric" min="1" value="${Math.max(1,N(ed.visits)||1)}">`:''}
   <button type="button" class="s" onclick="stayGeoGet()">📍 இப்போதைய இடத்தை (GPS) சேமி</button> <small id="sGeo">${geoTxt}</small>
   <label>📷 Visiting Card Scan (விருப்பம்) <small>— படம் சேமிக்கப்படாது</small></label>
   <input id="sImg" type="file" accept="image/*" onchange="stayPick(this)">
@@ -1112,11 +1115,12 @@ function saveStay(){
   const rec={kind:stayKind,place,hotel,phone:nm($('sPh').value),rent:stayKind==='hotel'?N($('sRt').value):0,note:nm($('sNt').value),date:$('sDt').value||today()};
   if(stayGeo){rec.lat=stayGeo.lat;rec.lon=stayGeo.lon}
   if(stayImgDel)rec.photo='';
+  if(stayEd!==null&&$('sVis'))rec.visits=Math.max(1,Math.round(N($('sVis').value))||1);
   let a=stays();
   if(stayEd!==null){a=a.map(x=>String(x.id)===String(stayEd)?Object.assign({},x,rec):x)}
   else{
     const d=a.find(x=>kindOf(x)===stayKind&&(x.place||'').toLowerCase()===place.toLowerCase()&&(x.hotel||'').toLowerCase()===hotel.toLowerCase());
-    if(d)a=a.map(x=>x===d?Object.assign({},x,rec,{visits:(N(x.visits)||1)+1}):x);else a.unshift(Object.assign({id:Date.now(),visits:1},rec));
+    if(d)a=a.map(x=>x===d?Object.assign({},x,rec,{visits:(String(x.date)===String(rec.date))?(N(x.visits)||1):(N(x.visits)||1)+1}):x);else a.unshift(Object.assign({id:Date.now(),visits:1},rec));
   }
   if(!wr(STAYK,a))return;
   stayEd=null;stayImg=null;stayImgDel=false;stayGeo=null;OP.stay=true;render();
