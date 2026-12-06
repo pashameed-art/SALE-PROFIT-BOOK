@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.64</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.66</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -189,7 +189,7 @@ function vHome(){
   const ed=editId!==null?rd(KEY.entries).find(x=>String(x.id)===editId):null;
   return `${bb}  <div class="card"><b>${ed?'✏️ Entry Edit':'📝 New Entry'}</b>${vBar('e','voiceSale')}
   <label>Date</label><input type="date" id="eDate" value="${ed?ed.date:t}">
-  <label>Place</label><input id="ePlace" list="plL" autocomplete="off" oninput="plHint()" value="${E(ed?ed.place||'':lastPlace())}"><datalist id="plL">${places().map(n=>`<option value="${E(n)}">`).join('')}</datalist><div id="plHint"></div>
+  <label>Place</label><input id="ePlace" autocomplete="off" autocapitalize="words" oninput="plInline(event);plHint();plSug()" onfocus="this.select();plSug(true)" onchange="plNorm()" onkeydown="if(event.key==='Enter')plEnter(event)" value="${E(ed?ed.place||'':lastPlace())}"><div id="plSug"></div><div id="plHint"></div>
   <label>Item</label><input id="eItem" list="itemL" autocomplete="off" placeholder="Item தேடு / தேர்ந்தெடு" value="${E(ed?ed.item:'')}" onfocus="this.select()" oninput="calc()" onchange="calc()"><datalist id="itemL">${it.map(i=>`<option value="${E(i.name)}" label="${stockOf(i.name)} m">`).join('')}</datalist>${ed?'':chipBox(recentItems(6).map(n=>chip('pickItem(this.dataset.n)',n)).join(''))}
   <small id="eStock"></small>
   <div class="g"><div><label id="eMeterL">Meter</label><input id="eMeter" type="number" inputmode="decimal" step="0.01" oninput="calc()" value="${ed?ed.meter:''}"></div>
@@ -1132,6 +1132,45 @@ function stayDel(id){
   if(!wr(STAYK,stays().filter(v=>String(v.id)!==String(id))))return;
   OP.stay=true;render();
 }
+
+/* ---------- Place தானியங்கி நிரப்பல் ---------- */
+function placeRank(){
+  const m={},add=(p0,d,w)=>{const p=nm(p0);if(!p)return;const k=fold2(p);const o=m[k]||(m[k]={c:0,d:'',v:{}});o.c+=w;o.v[p]=(o.v[p]||0)+w;if(String(d||'')>o.d)o.d=String(d||'')};
+  rd(KEY.entries).forEach(x=>add(x.place,x.date,1));
+  rd(STAYK).forEach(x=>add(x.place,x.date,0.5));
+  return Object.values(m).map(o=>({n:Object.entries(o.v).sort((a,b)=>b[1]-a[1])[0][0],c:o.c,d:o.d})).sort((a,b)=>String(b.d).localeCompare(String(a.d))||b.c-a.c);
+}
+function plList(forceAll){
+  const inp=$('ePlace');if(!inp)return[];
+  const q=fold2(inp.value),all=placeRank();
+  if(forceAll||!q)return all.filter(p=>fold2(p.n)!==(forceAll?'':q)).slice(0,6);
+  const pre=all.filter(p=>fold2(p.n).startsWith(q)),inc=all.filter(p=>!fold2(p.n).startsWith(q)&&fold2(p.n).includes(q));
+  return pre.concat(inc).slice(0,6);
+}
+function plSug(forceAll){
+  const box=$('plSug'),inp=$('ePlace');if(!box||!inp)return;
+  const list=plList(forceAll===true);
+  const q=fold2(inp.value);
+  if(!forceAll&&q&&list.length===1&&list[0].n===nm(inp.value)){box.innerHTML='';return}
+  box.innerHTML=list.length?'<div onpointerdown="event.preventDefault()" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'+list.map((p,i)=>`<button type="button" class="xc${i===0&&q&&!forceAll?' on':''}" style="margin:0" data-n="${E(p.n)}" onclick="plPick(this.dataset.n)">📍 ${E(p.n)}</button>`).join('')+'</div>':'';
+}
+function plPick(n){const i=$('ePlace');if(!i)return;i.value=n;const b=$('plSug');if(b)b.innerHTML='';plHint();const it=$('eItem');if(it)it.focus()}
+function plEnter(ev){const l=plList(false),inp=$('ePlace');if(l.length&&fold2(l[0].n)!==fold2(inp.value)){ev.preventDefault();plPick(l[0].n)}}
+let plT=null;
+/* தட்டச்சு செய்யும்போதே முன்பு வந்த இடத்தை தானாக நிரப்பும் (மீதி எழுத்துகள் தேர்வாகத் தெரியும்; Backspace = நிராகரி) */
+function plInline(ev){
+  const it=(ev&&ev.inputType)||'';
+  if(!/^insert/.test(it))return;                      // நீக்கும்போது நிரப்பாது
+  clearTimeout(plT);
+  const run=()=>{
+    const i=$('ePlace');if(!i||document.activeElement!==i)return;
+    const v=i.value;if(v.length<2||i.selectionStart!==v.length||i.selectionEnd!==v.length)return;
+    const lv=v.toLowerCase(),best=plList(false).find(p=>p.n.toLowerCase().startsWith(lv)&&p.n.length>v.length);
+    if(best){i.value=v+best.n.slice(v.length);try{i.setSelectionRange(v.length,best.n.length)}catch(e){}plHint();plSug()}
+  };
+  if(it==='insertText'&&!(ev&&ev.isComposing))run();else plT=setTimeout(run,350);   // phone keyboard: சிறு இடைவெளிக்குப் பின்
+}
+function plNorm(){const i=$('ePlace');if(!i)return;const k=fold2(i.value),h=placeRank().find(p=>fold2(p.n)===k);if(h&&h.n!==i.value.trim())i.value=h.n;const b=$('plSug');if(b)setTimeout(()=>{b.innerHTML=''},250)}
 
 /* ---------- 📍 அடுத்த முறை நினைவூட்டல் (Place / GPS) ---------- */
 const fold2=t=>String(t||'').toLowerCase().replace(/[^a-z0-9\u0b80-\u0bff]/g,'');
