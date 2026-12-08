@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.66</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.67</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -954,12 +954,12 @@ function xOth(b){xOther=!xOther;b.classList.toggle('on',xOther);$('xN').classLis
 
 /* ---------- தங்கும் இடங்கள் (Hotel / Stay) ---------- */
 const STAYK='spb_v4_stays';
-let stayQ='',stayEd=null,stayImg=null,stayImgDel=false,stayKind='hotel',stayFK='',stayGeo=null;
+let stayQ='',stayEd=null,stayImg=null,stayImgDel=false,stayKind='hotel',stayFK='',stayGeo=null,stayMap='';
 const STAY_KINDS=[['hotel','🏨','Hotel'],['food','🍽️','Restaurant'],['police','🚓','Police Station']];
 const kindOf=x=>(x&&x.kind)||'hotel';
 const kindIc=k=>(STAY_KINDS.find(z=>z[0]===k)||STAY_KINDS[0])[1];
 const kindNm=k=>(STAY_KINDS.find(z=>z[0]===k)||STAY_KINDS[0])[2];
-const mapUrl=x=>x.lat&&x.lon?'https://www.google.com/maps/search/?api=1&query='+x.lat+','+x.lon:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((x.hotel||'')+' '+(x.place||''));
+const mapUrl=x=>x.map?x.map:x.lat&&x.lon?'https://www.google.com/maps/search/?api=1&query='+x.lat+','+x.lon:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((x.hotel||'')+' '+(x.place||''));
 const geoKm=(a,b,c,d)=>{const r=v=>v*Math.PI/180,R=6371,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 function stayRows(a){
   if(!a.length)return '<small>பதிவு இல்லை.</small>';
@@ -1114,6 +1114,7 @@ function saveStay(){
   if(!place||!hotel){alert('Place மற்றும் பெயர் உள்ளிடவும்.');return}
   const rec={kind:stayKind,place,hotel,phone:nm($('sPh').value),rent:stayKind==='hotel'?N($('sRt').value):0,note:nm($('sNt').value),date:$('sDt').value||today()};
   if(stayGeo){rec.lat=stayGeo.lat;rec.lon=stayGeo.lon}
+  if(stayMap)rec.map=stayMap;
   if(stayImgDel)rec.photo='';
   if(stayEd!==null&&$('sVis'))rec.visits=Math.max(1,Math.round(N($('sVis').value))||1);
   let a=stays();
@@ -1123,9 +1124,9 @@ function saveStay(){
     if(d)a=a.map(x=>x===d?Object.assign({},x,rec,{visits:(String(x.date)===String(rec.date))?(N(x.visits)||1):(N(x.visits)||1)+1}):x);else a.unshift(Object.assign({id:Date.now(),visits:1},rec));
   }
   if(!wr(STAYK,a))return;
-  stayEd=null;stayImg=null;stayImgDel=false;stayGeo=null;OP.stay=true;render();
+  stayEd=null;stayImg=null;stayImgDel=false;stayGeo=null;stayMap='';OP.stay=true;render();
 }
-function stayEditStart(id){const x=stays().find(v=>String(v.id)===String(id));if(!x)return;stayEd=id;stayKind=kindOf(x);stayGeo=x.lat?{lat:x.lat,lon:x.lon}:null;stayImg=null;stayImgDel=false;OP.stay=true;render();window.scrollTo(0,0)}
+function stayEditStart(id){const x=stays().find(v=>String(v.id)===String(id));if(!x)return;stayEd=id;stayKind=kindOf(x);stayGeo=x.lat?{lat:x.lat,lon:x.lon}:null;stayMap=x.map||'';stayImg=null;stayImgDel=false;OP.stay=true;render();window.scrollTo(0,0)}
 function stayDel(id){
   const x=stays().find(v=>String(v.id)===String(id));if(!x)return;
   if(!confirm('"'+x.hotel+' — '+x.place+'" Delete செய்யவா?'))return;
@@ -2183,6 +2184,59 @@ function polToStay(i){
   remToast('✔ படிவத்தில் நிரப்பப்பட்டது. போன தேதியைச் சரிபார்த்து Save தட்டுங்கள்.');
 }
 
+/* ---------- 📤 Google Maps Share → பயணக் குறிப்புகள் ---------- */
+function shareKind(t){
+  const u=String(t||'').toLowerCase();
+  if(/police|காவல்|\bps\b/.test(u))return 'police';
+  if(/residency|resedency|lodge|\binn\b|resort|homestay|home stay|guest ?house|rooms|suites|stay\b|tourist|palace|plaza|regency|towers?\b/.test(u))return 'hotel';
+  if(/restaurant|mess\b|bakery|cafe|café|canteen|biriyani|biryani|tiffin|dhaba|bhavan|bhavanam|hotel|food|meals|juice|tea\b/.test(u))return 'food';
+  return 'hotel';
+}
+function shareParse(title,text,url){
+  const all=[title,text,url].filter(Boolean).join('\n');
+  const um=all.match(/https?:\/\/[^\s]+/);let link=um?um[0].replace(/[.,;)]+$/,''):'';
+  const body=all.replace(/https?:\/\/[^\s]+/g,'').split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  let name=(title&&String(title).trim())||body[0]||'';
+  const rest=body.filter(x=>x!==name);
+  const addr=rest.join(', ');
+  // இடம் (Place): மாநிலப் பெயருக்கு முந்தைய பகுதி
+  let place='';
+  const segs=addr.split(',').map(x=>x.trim()).filter(x=>x&&!/^[A-Z0-9]{4,}\+[A-Z0-9]{2,}/.test(x));
+  const si=segs.findIndex(x=>/(kerala|tamil nadu|karnataka|andhra|telangana|puducherry)/i.test(x));
+  const before=(si>=0?segs.slice(0,si):segs).map(x=>x.replace(/\d{6}/g,'').trim()).filter(Boolean);
+  // சாலை / கட்டடம் / PO போன்றவற்றை நீக்கு
+  const okSeg=before.filter(x=>!/\b(rd|road|street|st|po|p\.o|building|bldg|junction|jn|near|opp|opposite|floor|tower|complex|nh\s*\d*|bypass|lane|colony)\b/i.test(x)&&!/\d/.test(x));
+  // 1) ஏற்கெனவே உங்கள் குறிப்பில் உள்ள இடம் இருந்தால் அதை எடு
+  const known=(()=>{try{const ks=plStats().map(o=>o.name);return okSeg.find(x=>ks.some(k=>fold2(k)===fold2(x)))}catch(e){return ''}})();
+  if(known)place=known;
+  else if(okSeg.length>=2)place=okSeg[okSeg.length-2];     // பகுதி (locality); கடைசி = நகரம்/மாவட்டம்
+  else if(okSeg.length===1)place=okSeg[0];
+  else if(before.length)place=before[before.length-1];
+  place=place.replace(/\d{6}/g,'').trim();
+  // ஆயத்தொலைவு (இணைப்பில் இருந்தால்)
+  let lat=0,lon=0;const m=link.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||link.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/i)||link.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+  if(m){lat=+m[1];lon=+m[2]}
+  return{name:nm(name),addr,place:nm(place),link,lat,lon,kind:shareKind(name+' '+addr)};
+}
+async function shareIn(){
+  let q;try{q=new URLSearchParams(location.search)}catch(e){return}
+  if(!q.has('share'))return;
+  const p=shareParse(q.get('title'),q.get('text'),q.get('url'));
+  try{history.replaceState(null,'',location.pathname)}catch(e){}   // மீண்டும் ஏற்றும்போது மறுபடி சேர்க்காமல்
+  if(!p.name&&!p.link)return;
+  stayEd=null;stayKind=p.kind;stayGeo=p.lat?{lat:p.lat,lon:p.lon}:null;stayMap=p.link||'';stayImg=null;stayImgDel=false;
+  tab='exp';OP.stay=true;render();
+  const set=(id,v)=>{const e=$(id);if(e)e.value=v};
+  set('sPl',p.place);set('sHo',p.name);set('sNt',p.addr);
+  const g=$('sGeo');if(g)g.textContent=p.lat?'📍 Google Maps இணைப்பில் இருந்து GPS இடம் எடுக்கப்பட்டது ('+p.lat.toFixed(5)+', '+p.lon.toFixed(5)+')':'';
+  setTimeout(()=>{const e=$('sPl');if(e){e.scrollIntoView({behavior:'smooth',block:'center'})}},150);
+  remToast('📤 Google Maps-ல் இருந்து நிரப்பப்பட்டது. வகை, ஊர், தேதியைச் சரிபார்த்து Save தட்டுங்கள்.');
+  if(!p.lat&&p.name){   // GPS இல்லையெனில் பெயரை வைத்துத் தோராயமாகத் தேடு
+    try{const r=await polGet('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q='+encodeURIComponent([p.name,p.place,'India'].filter(Boolean).join(', ')),{headers:{Accept:'application/json'}},8000);
+      if(r&&r[0]&&!stayGeo){stayGeo={lat:+(+r[0].lat).toFixed(6),lon:+(+r[0].lon).toFixed(6)};const g2=$('sGeo');if(g2)g2.textContent='📍 தோராயமான GPS இடம் (பெயர் மூலம்) சேர்க்கப்பட்டது ('+stayGeo.lat.toFixed(5)+', '+stayGeo.lon.toFixed(5)+')'}}catch(e){}
+  }
+}
+
 /* ---------- AUTO DAILY DRIVE BACKUP ---------- */
 const AUTOBAK_KEY='spb_auto_gbak';
 const autoBakOn=()=>localStorage.getItem(AUTOBAK_KEY)!=='0';
@@ -2301,6 +2355,6 @@ function render(){
   $('nav').innerHTML=`<div class="nr">${['home','hist','stock','exp','credit','party','bak'].map(nb).join('')}</div><div class="nr apps"><span class="lbl">Apps</span>${['ledger','bike','hexp','police'].map(nb).join('')}</div>`;  try{bellUpd()}catch(e){}
   try{plHint();nearUpd()}catch(e){}
 }
-render();lockIfNeeded();setTimeout(carAsk,600);setTimeout(autoBak,3000);
+render();lockIfNeeded();setTimeout(shareIn,500);setTimeout(carAsk,600);setTimeout(autoBak,3000);
 </script><script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('./sw-v9.js').catch(function(){})});</script>
 </body></html>
