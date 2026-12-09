@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.67</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.68</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -505,8 +505,9 @@ function vParty(){
     const op=isM?N(localStorage.getItem(OPEN)):0,bal=op+tk-gv;
     head=`<div class="k">தற்போது பெற வேண்டியது<b class="${bal>0?'red':'grn'}">${M(bal)}</b>${isM?`<small>Opening ${M(op)} <a href="#" onclick="setOpen();return false">✏️</a>${localStorage.getItem(OPEN)===null?' <span class="red">⚠️ இன்னும் set செய்யப்படவில்லை</span>':''}</small>`:''}</div>`;
   }
-  return `<div class="card"><div class="g">${['Mansoor','Mydeen','Supplier'].map(n=>`<button class="${n===pw?'':'s'}" style="margin:0" onclick="pw='${n}';pEdit=null;pAll=false;render()">${n}</button>`).join('')}</div></div>
+  return `<div class="card"><div class="g">${['Mansoor','Mydeen','Supplier'].map(n=>`<button class="${n===pw?'':'s'}" style="margin:0" onclick="pw='${n}';pEdit=null;pAll=false;pRS='';render()">${n}</button>`).join('')}</div></div>
   <div class="card">${head}<button class="s" onclick="partyShare()">📤 WhatsApp</button> <button class="s" onclick="partyPdf()">🖨️ PDF</button></div>
+  ${prCard()}
   <div class="card"><b>${e?'✏️ Update':'➕ புதிய பதிவு'}</b>
   ${sup?`<label>Supplier</label><input id="pS" list="psl" autocomplete="off" value="${E(e?e.supplier:'')}"><datalist id="psl">${[...new Set(a.map(x=>nm(x.supplier)).filter(Boolean))].map(n=>`<option value="${E(n)}">`).join('')}</datalist>`:''}
   <label>வகை</label><select id="pT"><option value="taken"${e&&e.type==='taken'?' selected':''}>பணம் வாங்கியது</option><option value="given"${e&&e.type==='given'?' selected':''}>பணம் தந்தது</option></select>
@@ -1823,6 +1824,59 @@ function pbCard(){
   return `<div class="card"><b>🧾 Purchase Bill</b><small>Supplier Bill படத்தை (Screenshot / Photo) தேர்ந்தெடுத்தால் Item, Meter-ஐப் படித்துக் காட்டும். நீங்கள் சரிபார்த்த பிறகே Stock In ஆகும். படம் சேமிக்கப்படாது.</small>
   <input id="pbF" type="file" accept="image/*" multiple onchange="pbPick(this)"><small id="pbS"></small>
   <button class="s" style="margin-top:8px" onclick="pbManual()">✍️ படம் இல்லாமல் கைமுறையாக</button></div>`;
+}
+
+/* ---------- 📊 PARTY REPORT (From – To) ---------- */
+let pRF='',pRT='',pRK='both',pRS='',pRInit=false;
+function prData(){
+  if(!pRInit){pRInit=true;pRF=today().slice(0,8)+'01';pRT=today()}
+  const sup=pw==='Supplier';
+  let a=rd(PK[pw]).filter(x=>(!pRF||String(x.date)>=pRF)&&(!pRT||String(x.date)<=pRT));
+  if(sup&&pRS)a=a.filter(x=>nm(x.supplier)===pRS);
+  const sum=l=>l.reduce((t,x)=>t+N(x.amount),0),tk=a.filter(x=>x.type==='taken'),gv=a.filter(x=>x.type==='given');
+  const shown=a.filter(x=>pRK==='both'||x.type===pRK).slice().sort((x,y)=>String(y.date).localeCompare(String(x.date))||N(y.id)-N(x.id));
+  return{sup,shown,nT:tk.length,nG:gv.length,sT:sum(tk),sG:sum(gv)};
+}
+function prLbl(x){return x.bill?'🧾 Bill '+x.bill+' (கடன்)':(x.type==='given'?'பணம் தந்தது':'பணம் வாங்கியது')}
+function prBody(){
+  const d=prData(),show=pRK==='both'||pRK==='taken',showG=pRK==='both'||pRK==='given';
+  const net=d.sup?(d.sG-d.sT):(d.sT-d.sG),netLbl=d.sup?'கொடுத்தது − வாங்கியது':'வாங்கியது − தந்தது';
+  return `<div class="g">${show?`<div class="k">பணம் வாங்கியது (${d.nT})<b class="grn">${M(d.sT)}</b></div>`:''}${showG?`<div class="k">பணம் தந்தது (${d.nG})<b class="red">${M(d.sG)}</b></div>`:''}${pRK==='both'?`<div class="k" style="grid-column:1/-1">நிகர (${netLbl})<b>${M(net)}</b></div>`:''}</div>
+  <div style="margin-top:8px">${d.shown.map(x=>`<div class="row"><div><b class="${x.bill||x.type==='given'?'red':'grn'}">${E(prLbl(x))}</b><small>${fd(x.date)}${d.sup&&x.supplier?' • '+E(x.supplier):''}${x.note?' • '+E(x.note):''}</small></div><b>${x.type==='given'?'−':'＋'}${M(x.amount)}</b></div>`).join('')||'<small>இந்தக் காலத்தில் பதிவு இல்லை.</small>'}</div>
+  ${d.shown.length?`<div style="display:flex;gap:8px;margin-top:8px"><button class="s" onclick="prShare()">📤 WhatsApp</button><button class="s" onclick="prPdf()">🖨️ PDF</button></div>`:''}`;
+}
+function prSet(){const b=$('prB');if(b)b.innerHTML=prBody()}
+function prKind(k){pRK=k;document.querySelectorAll('.prk').forEach(b=>b.classList.toggle('on',b.dataset.k===k));prSet()}
+function prQuick(w){
+  const t=today(),y=+t.slice(0,4),m=+t.slice(5,7),p2=n=>String(n).padStart(2,'0');
+  if(w==='m'){pRF=y+'-'+p2(m)+'-01';pRT=t}
+  else if(w==='l'){const py=m===1?y-1:y,pm=m===1?12:m-1,last=new Date(py,pm,0).getDate();pRF=py+'-'+p2(pm)+'-01';pRT=py+'-'+p2(pm)+'-'+p2(last)}
+  else if(w==='y'){pRF=y+'-01-01';pRT=t}
+  else{pRF='';pRT=''}
+  const f=$('prF'),g=$('prT');if(f)f.value=pRF;if(g)g.value=pRT;prSet();
+}
+function prCard(){
+  prData();
+  const d=prData(),sup=pw==='Supplier';
+  const sups=sup?[...new Set(rd(PK.Supplier).map(x=>nm(x.supplier)).filter(Boolean))].sort():[];
+  const kinds=[['both','இரண்டும்'],['taken','பணம் வாங்கியது'],['given','பணம் தந்தது']].map(([k,n])=>`<button type="button" class="xc prk${pRK===k?' on':''}" data-k="${k}" onclick="prKind('${k}')">${n}</button>`).join('');
+  return colCard('prep','📊 '+pw+' Report • From – To',`<div class="g"><div><label>From</label><input id="prF" type="date" value="${pRF}" onchange="pRF=this.value;prSet()"></div><div><label>To</label><input id="prT" type="date" value="${pRT}" onchange="pRT=this.value;prSet()"></div></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button type="button" class="s" onclick="prQuick('m')">இந்த மாதம்</button><button type="button" class="s" onclick="prQuick('l')">கடந்த மாதம்</button><button type="button" class="s" onclick="prQuick('y')">இந்த ஆண்டு</button><button type="button" class="s" onclick="prQuick('a')">எல்லாம்</button></div>
+  <label>வகை</label><div style="display:flex;gap:6px;flex-wrap:wrap">${kinds}</div>
+  ${sup?`<label>Supplier</label><select onchange="pRS=this.value;prSet()"><option value="">எல்லா Supplier</option>${sups.map(n=>`<option value="${E(n)}"${n===pRS?' selected':''}>${E(n)}</option>`).join('')}</select>`:''}
+  <div id="prB" style="margin-top:10px">${prBody()}</div>`);
+}
+function prTitle(){return pw+' Report: '+(pRF?fd(pRF):'ஆரம்பம்')+' – '+(pRT?fd(pRT):'இன்று')+(pw==='Supplier'&&pRS?' • '+pRS:'')}
+function prShare(){
+  const d=prData();if(!d.shown.length){alert('பதிவு இல்லை.');return}
+  const net=d.sup?(d.sG-d.sT):(d.sT-d.sG);
+  share(['📊 '+prTitle(),'',...d.shown.slice().reverse().map(x=>fd(x.date)+' • '+prLbl(x)+(d.sup&&x.supplier?' • '+x.supplier:'')+' • '+(x.type==='given'?'−':'＋')+M(x.amount)+(x.note?' ('+x.note+')':'')),'',
+    (pRK!=='given'?'பணம் வாங்கியது: '+M(d.sT)+' ('+d.nT+')\n':'')+(pRK!=='taken'?'பணம் தந்தது: '+M(d.sG)+' ('+d.nG+')\n':'')+(pRK==='both'?'நிகர ('+(d.sup?'கொடுத்தது − வாங்கியது':'வாங்கியது − தந்தது')+'): '+M(net):'')].join('\n').trim());
+}
+function prPdf(){
+  const d=prData();if(!d.shown.length){alert('பதிவு இல்லை.');return}
+  const net=d.sup?(d.sG-d.sT):(d.sT-d.sG),rows=d.shown.slice().reverse().map(x=>[fd(x.date),prLbl(x)].concat(d.sup?[x.supplier||'']:[]).concat([x.note||'',(x.type==='given'?'−':'＋')+M(x.amount)]));
+  pdf(prTitle(),tbl(['தேதி','வகை'].concat(d.sup?['Supplier']:[]).concat(['குறிப்பு','தொகை']),rows)+'<p>'+(pRK!=='given'?'பணம் வாங்கியது: <b>'+M(d.sT)+'</b> ('+d.nT+') &nbsp; ':'')+(pRK!=='taken'?'பணம் தந்தது: <b>'+M(d.sG)+'</b> ('+d.nG+')':'')+'</p>'+(pRK==='both'?'<p><b>நிகர ('+(d.sup?'கொடுத்தது − வாங்கியது':'வாங்கியது − தந்தது')+'): '+M(net)+'</b></p>':''));
 }
 
 /* ---------- 📈 INSIGHTS ---------- */
