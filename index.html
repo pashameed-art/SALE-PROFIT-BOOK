@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.68</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.69</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -203,6 +203,7 @@ function vHome(){
   ${ed?'':remAlertHtml()}
   ${ed?'':nearHtml()}
   ${ed?'':credDueHtml()}
+  ${ed?'':dcHtml()}
   ${ed?'':monHtml()}
   ${ed?'':insHtml()}
   ${ed?'':remHtml()}`;
@@ -1878,6 +1879,68 @@ function prPdf(){
   const net=d.sup?(d.sG-d.sT):(d.sT-d.sG),rows=d.shown.slice().reverse().map(x=>[fd(x.date),prLbl(x)].concat(d.sup?[x.supplier||'']:[]).concat([x.note||'',(x.type==='given'?'−':'＋')+M(x.amount)]));
   pdf(prTitle(),tbl(['தேதி','வகை'].concat(d.sup?['Supplier']:[]).concat(['குறிப்பு','தொகை']),rows)+'<p>'+(pRK!=='given'?'பணம் வாங்கியது: <b>'+M(d.sT)+'</b> ('+d.nT+') &nbsp; ':'')+(pRK!=='taken'?'பணம் தந்தது: <b>'+M(d.sG)+'</b> ('+d.nG+')':'')+'</p>'+(pRK==='both'?'<p><b>நிகர ('+(d.sup?'கொடுத்தது − வாங்கியது':'வாங்கியது − தந்தது')+'): '+M(net)+'</b></p>':''));
 }
+
+/* ---------- 🖨️ DAY CLOSE (சிறிய Thermal Printer / WhatsApp / PDF) ---------- */
+let dcDate='';
+const dcShop=()=>localStorage.getItem('spb_shop_name')||'MASS UNIFORM STORE';
+const dcRs=v=>(N(v)<0?'-':'')+'Rs '+Math.abs(Math.round(N(v)*100)/100).toLocaleString('en-IN');
+const dcRow=(l,r,w=32)=>{l=String(l);r=String(r);return l+' '.repeat(Math.max(1,w-l.length-r.length))+r};
+const dcCen=(t,w=32)=>' '.repeat(Math.max(0,Math.floor((w-t.length)/2)))+t;
+function dcData(d){
+  const ent=rd(KEY.entries).filter(x=>String(x.date)===d),ex=rd(KEY.exp).filter(x=>String(x.date)===d);
+  let m=0,pc=0,sale=0,profit=0;const pay={};
+  ent.forEach(x=>{if(unitOf(x.item)==='pcs')pc+=N(x.meter);else m+=N(x.meter);sale+=N(x.sale);profit+=N(x.profit);const p=x.paidBy||'Cash';pay[p]=(pay[p]||0)+N(x.sale)});
+  const exp=ex.reduce((t,x)=>t+N(x.amount),0);
+  return{n:ent.length,m:Math.round(m*100)/100,pc:Math.round(pc*100)/100,sale,profit,exp,net:profit-exp,pay};
+}
+function dcLines(d){
+  const x=dcData(d),W=32,L=[];
+  L.push(dcCen(dcShop().slice(0,W)));L.push(dcCen('DAY CLOSE REPORT'));
+  L.push('Date: '+fd(d));L.push('-'.repeat(W));
+  L.push(dcRow('Meter',x.m+' m'));
+  if(x.pc>0)L.push(dcRow('Pieces (Socks)',x.pc));
+  L.push(dcRow('Sale',dcRs(x.sale)));
+  L.push(dcRow('Profit',dcRs(x.profit)));
+  L.push(dcRow('Expense',dcRs(x.exp)));
+  L.push('-'.repeat(W));
+  L.push(dcRow('NET PROFIT',dcRs(x.net)));
+  L.push('-'.repeat(W));
+  const ks=Object.keys(x.pay).filter(k=>x.pay[k]>0);
+  if(ks.length){ks.forEach(k=>L.push(dcRow(k,dcRs(x.pay[k]))));L.push('-'.repeat(W))}
+  const t=new Date();L.push('Printed '+fd(today())+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'));
+  return L;
+}
+const dcDay=()=>dcDate||today();
+function dcPre(){return '<pre id="dcPre" style="font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;background:#fffdf5;border:1px dashed #cdbf8f;border-radius:10px;padding:10px;overflow-x:auto;margin:8px 0">'+E(dcLines(dcDay()).join('\n'))+'</pre>'}
+function dcHtml(){
+  return colCard('dc','🖨️ Day Close • Meter / Sale / Profit',`<label>தேதி</label><input type="date" id="dcD" value="${dcDay()}" onchange="dcSet(this.value)">
+  <div id="dcBox">${dcPre()}</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" onclick="dcRaw()">🖨️ Print (RawBT)</button><button type="button" class="s" onclick="dcShare()">📤 WhatsApp</button><button type="button" class="s" onclick="dcPdf()">📄 PDF</button><button type="button" class="s" onclick="dcName()">✏️ கடை பெயர்</button></div>
+  <small>சிறிய (58 mm) Bluetooth thermal printer-க்கு: Play Store-ல் இலவச <b>RawBT</b> app-ஐ நிறுவி, அதில் printer-ஐ இணைக்கவும். Receipt-ல் ஆங்கிலம் மட்டும் அச்சாகும்.</small>`);
+}
+function dcSet(v){dcDate=v||'';const b=$('dcBox');if(b)b.innerHTML=dcPre()}
+function dcName(){const v=prompt('Receipt-ல் அச்சாகும் கடை பெயர் (ஆங்கிலம்):',dcShop());if(v===null)return;const n=nm(v).toUpperCase().slice(0,32);if(!n)return;try{localStorage.setItem('spb_shop_name',n)}catch(e){}dcSet(dcDay())}
+function dcBytes(d){
+  const ascii=t=>Array.from(t).map(c=>{const k=c.charCodeAt(0);return k>=32&&k<127?k:63});
+  const out=[0x1B,0x40],L=dcLines(d);
+  L.forEach((ln,i)=>{
+    const big=/^NET PROFIT/.test(ln);
+    if(big)out.push(0x1B,0x45,1);
+    out.push(...ascii(ln),0x0A);
+    if(big)out.push(0x1B,0x45,0);
+  });
+  out.push(0x0A,0x0A,0x0A,0x1D,0x56,0x00);
+  return new Uint8Array(out);
+}
+function dcB64(d){let b='';dcBytes(d).forEach(v=>b+=String.fromCharCode(v));return btoa(b)}
+function dcRawUrl(d){return 'intent:base64,'+dcB64(d)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=ru.a402d.rawbtprinter')+';end;'}
+function dcRaw(){
+  const x=dcData(dcDay());
+  if(!x.n&&!x.exp&&!confirm('இந்தத் தேதியில் பதிவு இல்லை. அப்படியே அச்சிடவா?'))return;
+  window.location.href=dcRawUrl(dcDay());
+}
+function dcShare(){share(dcLines(dcDay()).join('\n'))}
+function dcPdf(){pdf('Day Close '+fd(dcDay()),'<pre style="font:14px/1.4 monospace">'+E(dcLines(dcDay()).join('\n'))+'</pre>')}
 
 /* ---------- 📈 INSIGHTS ---------- */
 const SLOW_DAYS=30;
