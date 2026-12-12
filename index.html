@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.70</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.71</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -1901,7 +1901,56 @@ function dcData(d){
   return{n:ent.length,m:r2(m),pc:r2(pc),sale,pur,profit,exp,net:profit-exp,pay,items,ex};
 }
 function dcWrap(t,w){t=String(t||'');const o=[];while(t.length>w){let k=t.lastIndexOf(' ',w);if(k<w/2)k=w;o.push(t.slice(0,k).trim());t=t.slice(k).trim()}if(t)o.push(t);return o}
-function dcLines(d){
+function dcRowW(l,r,w=32){
+  l=String(l);r=String(r);const lines=[];let rest=l;
+  while(rest.length>w-1){let k=rest.lastIndexOf(' ',w-1);if(k<=0)k=w-1;lines.push(rest.slice(0,k).replace(/\s+$/,''));rest=rest.slice(k).replace(/^\s+/,'')}
+  if(rest.length+r.length+1<=w)lines.push(dcRow(rest,r,w));else{lines.push(rest);lines.push(' '.repeat(Math.max(0,w-r.length))+r)}
+  return lines;
+}
+const dcFmt=()=>localStorage.getItem('spb_dc_fmt')||'table';
+function dcFmtSet(v){try{localStorage.setItem('spb_dc_fmt',v)}catch(e){}OP.dc=true;render()}
+function dcLines(d){return dcFmt()==='sect'?dcLinesSec(d):dcLinesTbl(d)}
+function dcLinesTbl(d){
+  const W=32,hr='-'.repeat(W),eq='='.repeat(W),r2=v=>String(Math.round(N(v)*100)/100);
+  const ent=rd(KEY.entries).filter(x=>String(x.date)===d).sort((a,b)=>N(a.id)-N(b.id)),ex=rd(KEY.exp).filter(x=>String(x.date)===d).sort((a,b)=>N(a.id)-N(b.id));
+  const col=(a,b,c,e)=>String(a).padStart(5)+' '+String(b).padStart(8)+' '+String(c).padStart(8)+' '+String(e).padStart(7);
+  const L=[];
+  L.push(dcCen(dcShop().slice(0,W)));L.push(dcCen('DAY CLOSE REPORT'));
+  L.push('Date: '+fd(d));
+  L.push(eq);L.push(dcCen('DAILY SALE'));
+  L.push(col('MTR','SALE','PURCH','PROFIT'));L.push(hr);
+  let tM=0,tP=0,tS=0,tU=0,tF=0;
+  if(!ent.length)L.push('No sales');
+  ent.forEach(x=>{
+    const pcs=unitOf(x.item)==='pcs',m=N(x.meter);
+    if(pcs)tP+=m;else tM+=m;tS+=N(x.sale);tU+=N(x.purchase);tF+=N(x.profit);
+    let nmz=String(x.item||'');
+    while(nmz.length>W){let k=nmz.lastIndexOf(' ',W);if(k<=0)k=W;L.push(nmz.slice(0,k));nmz=nmz.slice(k).replace(/^\s+/,'')}
+    L.push(nmz);
+    L.push(col(pcs?r2(m)+'p':r2(m),r2(x.sale),r2(x.purchase),r2(x.profit)));
+  });
+  L.push(hr);L.push('TOTAL');
+  L.push(col(r2(tM),r2(tS),r2(tU),r2(tF)));
+  if(tP>0)L.push('Pieces (Socks): '+r2(tP));
+  L.push(eq);L.push(dcCen('EXPENSE'));L.push(hr);
+  let tE=0;
+  if(!ex.length)L.push('No expense');
+  ex.forEach(x=>{tE+=N(x.amount);dcRowW(String(x.name||'Other'),r2(x.amount),W).forEach(z=>L.push(z))});
+  L.push(hr);L.push(dcRow('TOTAL EXPENSE',r2(tE)));
+  L.push(eq);
+  L.push(dcRow('Profit',dcRs(tF)));
+  L.push(dcRow('Expense',dcRs(tE)));
+  L.push(dcRow('NET PROFIT',dcRs(tF-tE)));
+  if(localStorage.getItem('spb_dc_pay')==='1'){
+    const pay={};ent.forEach(x=>{const p=x.paidBy||'Cash';pay[p]=(pay[p]||0)+N(x.sale)});
+    const ks=Object.keys(pay).filter(k=>pay[k]>0);
+    if(ks.length){L.push(hr);ks.forEach(k=>L.push(dcRow(k,dcRs(pay[k]))))}
+  }
+  L.push(eq);
+  const t=new Date();L.push('Printed '+fd(today())+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'));
+  return L;
+}
+function dcLinesSec(d){
   const x=dcData(d),W=32,L=[],r2=v=>Math.round(v*100)/100;
   const names=Object.keys(x.items).sort();
   const row=(l,r)=>{l=String(l);r=String(r);const room=W-r.length-1;if(l.length>room)l=l.slice(0,Math.max(1,room));return dcRow(l,r,W)};
@@ -1949,6 +1998,7 @@ const dcDay=()=>dcDate||today();
 function dcPre(){return '<pre id="dcPre" style="font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;background:#fffdf5;border:1px dashed #cdbf8f;border-radius:10px;padding:10px;overflow-x:auto;margin:8px 0">'+E(dcLines(dcDay()).join('\n'))+'</pre>'}
 function dcHtml(){
   return colCard('dc','🖨️ Day Close • Meter / Sale / Profit',`<label>தேதி</label><input type="date" id="dcD" value="${dcDay()}" onchange="dcSet(this.value)">
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button type="button" class="xc${dcFmt()==='table'?' on':''}" onclick="dcFmtSet('table')">📋 Table (ஒவ்வொரு Sale)</button><button type="button" class="xc${dcFmt()==='sect'?' on':''}" onclick="dcFmtSet('sect')">📑 பிரிவு வாரி (Item கூட்டு)</button></div>
   <div id="dcBox">${dcPre()}</div>
   <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" onclick="dcRaw()">🖨️ Print (RawBT)</button><button type="button" class="s" onclick="dcShare()">📤 WhatsApp</button><button type="button" class="s" onclick="dcPdf()">📄 PDF</button><button type="button" class="s" onclick="dcName()">✏️ கடை பெயர்</button></div>
   <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" style="width:auto" ${localStorage.getItem('spb_dc_pay')==='1'?'checked':''} onchange="localStorage.setItem('spb_dc_pay',this.checked?'1':'0');dcSet(dcDay())"> Cash / GPay / Credit பிரிப்பையும் சேர்</label>
@@ -1960,7 +2010,7 @@ function dcBytes(d){
   const ascii=t=>Array.from(t).map(c=>{const k=c.charCodeAt(0);return k>=32&&k<127?k:63});
   const out=[0x1B,0x40],L=dcLines(d);
   L.forEach((ln,i)=>{
-    const big=/^(NET PROFIT|TOTAL )/.test(ln);
+    const big=/^(NET PROFIT|TOTAL )/.test(ln)||ln==='TOTAL'||(i>0&&L[i-1]==='TOTAL');
     if(big)out.push(0x1B,0x45,1);
     out.push(...ascii(ln),0x0A);
     if(big)out.push(0x1B,0x45,0);
