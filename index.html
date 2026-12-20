@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.76</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.77</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -363,6 +363,14 @@ function stockPanel(){
     <label>அலகு</label><select id="ieU"><option value="m"${unitOf(it.name)==="m"?" selected":""}>மீட்டர் (m)</option><option value="pcs"${unitOf(it.name)==="pcs"?" selected":""}>எண்ணிக்கை (Number)</option></select>
     <small style="margin-top:6px">Rate மாற்றம் இனி வரும் Sales-க்கு மட்டும்; பழைய பதிவுகள் மாறாது. பெயர் மாற்றினால் பழைய Sales மற்றும் Stock பதிவுகளிலும் மாறும்.</small>
     <button onclick="itemUpdate()">Update</button> <button class="s" onclick="iEdit=null;render()">Cancel</button></div>`}
+  if(sIn){const it=its.find(x=>x.name===sIn);if(!it){sIn=null;return ''}
+    const mv=rd(KEY.stock).filter(x=>x.item===sIn).sort((a,b)=>String(b.date).localeCompare(String(a.date))||N(b.id)-N(a.id)).slice(0,8);
+    return `<div class="card"><b>➕ Stock கூட்டுதல் — ${E(sIn)}</b><small>தற்போதைய Stock: ${qtyS(sIn,stockOf(sIn))}</small>
+    <label>${unitOf(sIn)==='pcs'?'எண்ணிக்கை':'Meter'}</label><input id="siM" type="number" inputmode="decimal" step="0.01">
+    <div class="g"><div><label>Date</label><input type="date" id="siD" value="${today()}"></div><div><label>காரணம்</label><select id="siR"><option>Purchase</option><option>Return</option><option>Adjustment</option><option>Other</option></select></div></div>
+    <label>Purchase ₹ (விருப்பம் — மாற்ற மட்டும்; தற்போது ₹${N(it.rate)})</label><input id="siP" type="number" inputmode="decimal">
+    <button onclick="stockInSave()">Save</button> <button class="s" onclick="sIn=null;render()">Cancel</button>
+    <div style="margin-top:12px"><b style="font-size:14px">சமீபத்திய Stock பதிவுகள்</b>${mv.map(m=>`<div class="row"><div>${fd(m.date)}<small>${E(m.type==='Stock Out'?'➖ Stock Out'+(m.note?' • '+m.note:''):'➕ Stock In'+(m.bill?' • Bill '+m.bill:(m.note?' • '+m.note:'')))}</small></div><div>${N(m.meter)} ${unitOf(sIn)==='pcs'?'எண்':'m'} <button class="d" onclick="smDel('${ek(m.id)}')">🗑️</button></div></div>`).join('')||'<small>பதிவுகள் இல்லை</small>'}</div></div>`}
   if(sOut){const it=its.find(x=>x.name===sOut);if(!it){sOut=null;return ''}
     const mv=rd(KEY.stock).filter(x=>x.item===sOut).sort((a,b)=>String(b.date).localeCompare(String(a.date))||N(b.id)-N(a.id)).slice(0,8);
     return `<div class="card"><b>➖ Stock குறைத்தல் — ${E(sOut)}</b><small>தற்போதைய Stock: ${qtyS(sOut,stockOf(sOut))}</small>
@@ -380,13 +388,13 @@ function vStock(){
   <label>Low stock alert (விருப்பம்)</label><input id="sMin" type="number" inputmode="decimal">
   <label>அலகு</label><select id="sUnit"><option value="">தானாக (Socks = எண்ணிக்கை)</option><option value="m">மீட்டர் (m)</option><option value="pcs">எண்ணிக்கை (Number)</option></select>
   <button onclick="saveItem()">Save</button></div>
-  <div class="card"><div onclick="slToggle()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><b>📦 Stock பட்டியல் (${it.length} Items)</b><span id="slArr" style="color:var(--g);font-weight:700;font-size:13px">${slOpen||iEdit||sOut?'▲ மூடு':'▼ பார்க்க'}</span></div>
-  <div id="slBody" class="${slOpen||iEdit||sOut?'':'hide'}">${it.map((i,x)=>{const s=stockOf(i.name);return `<div class="row"><div><b>${E(i.name)}</b><small>₹${i.rate}/${ulbl(i.name)}${i.min?' • min '+i.min:''}</small></div><div style="text-align:right"><b class="${s<=0?'red':''}">${qtyS(i.name,s)}</b><br><button class="d" style="background:#e3f1ef;color:#0f766e" onclick="iAct('edit',${x})">✏️</button> <button class="d" style="background:#fff4e0;color:#b36b00" onclick="iAct('out',${x})">➖</button> <button class="d" onclick="iAct('del',${x})">🗑️</button></div></div>`}).join('')||'<small>Items இல்லை</small>'}</div></div>`;
+  <div class="card"><div onclick="slToggle()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><b>📦 Stock பட்டியல் (${it.length} Items)</b><span id="slArr" style="color:var(--g);font-weight:700;font-size:13px">${slOpen||iEdit||sOut||sIn?'▲ மூடு':'▼ பார்க்க'}</span></div>${stockTotHtml()}
+  <div id="slBody" class="${slOpen||iEdit||sOut||sIn?'':'hide'}">${it.map((i,x)=>{const s=stockOf(i.name);return `<div class="row"><div><b>${E(i.name)}</b><small>₹${i.rate}/${ulbl(i.name)}${i.min?' • min '+i.min:''}</small></div><div style="text-align:right"><b class="${s<=0?'red':''}">${qtyS(i.name,s)}</b><br><button class="d" style="background:#e3f1ef;color:#0f766e" onclick="iAct('edit',${x})">✏️</button> <button class="d" style="background:#e6f6ea;color:#13804a" onclick="iAct('in',${x})">➕</button> <button class="d" style="background:#fff4e0;color:#b36b00" onclick="iAct('out',${x})">➖</button> <button class="d" onclick="iAct('del',${x})">🗑️</button></div></div>`}).join('')||'<small>Items இல்லை</small>'}</div></div>`;
 }
 function iAct(k,idx){
   const it=sortedItems()[idx];if(!it)return;const n=it.name;
   if(k==='del')return itemDel(n);
-  if(k==='edit'){iEdit=n;sOut=null}else{sOut=n;iEdit=null}
+  if(k==='edit'){iEdit=n;sOut=null;sIn=null}else if(k==='in'){sIn=n;sOut=null;iEdit=null}else{sOut=n;iEdit=null;sIn=null}
   render();scrollTo(0,0);
 }
 function itemUpdate(){
@@ -408,7 +416,23 @@ function itemDel(n){
   const ne=rd(KEY.entries).filter(x=>x.item===n).length,sm=rd(KEY.stock).filter(x=>x.item===n).length;
   if(!confirm('"'+n+'" Item-ஐ Delete செய்யவா?\n\nStock பதிவுகள் ('+sm+') நீக்கப்படும். '+ne+' Sale பதிவுகள் History-ல் அப்படியே இருக்கும்.'))return;
   wr(KEY.items,rd(KEY.items).filter(x=>x.name!==n));wr(KEY.stock,rd(KEY.stock).filter(x=>x.item!==n));
-  if(iEdit===n)iEdit=null;if(sOut===n)sOut=null;render();
+  if(iEdit===n)iEdit=null;if(sOut===n)sOut=null;if(sIn===n)sIn=null;render();
+}
+function stockInSave(){
+  const n=sIn,m=N($('siM').value),p=N($('siP').value);
+  if(!(m>0))return alert('Meter / எண்ணிக்கை உள்ளிடவும்.');
+  const s=rd(KEY.stock);s.unshift({id:Date.now(),date:$('siD').value||today(),item:n,meter:m,type:'Stock In',note:$('siR').value});wr(KEY.stock,s);
+  if(p>0){const a=rd(KEY.items),it=a.find(x=>x.name===n);if(it&&it.rate!==p){it.rate=p;wr(KEY.items,a)}}
+  sIn=null;render();
+}
+function stockTot(){
+  let m=0,p=0,amt=0;
+  rd(KEY.items).forEach(i=>{const q=Math.max(0,stockOf(i.name));if(unitOf(i.name)==='pcs')p+=q;else m+=q;amt+=q*N(i.rate)});
+  const r2=v=>Math.round(v*100)/100;return{m:r2(m),p:r2(p),amt:Math.round(amt)};
+}
+function stockTotHtml(){
+  const t=stockTot();
+  return `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--tint);border:1px solid #cfe4df;border-left:4px solid var(--gold);border-radius:12px;padding:8px 12px;margin:8px 0 4px;font-weight:800"><span>Total Mtr ${t.m}${t.p?' + '+t.p+' எண்':''}</span><span>Total Amount ${M(t.amt)}</span></div>`;
 }
 function stockOutSave(){
   const n=sOut,m=N($('soM').value);
@@ -738,7 +762,7 @@ function applyRestore(s){
 const OP={};
 const colCard=(id,title,body,force)=>{const o=OP[id]||force;return `<div class="card"><div onclick="colToggle('${id}')" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><b>${title}</b><span id="${id}Arr" style="color:var(--g);font-weight:700;font-size:13px">${o?'▲ மூடு':'▼ பார்க்க'}</span></div><div id="${id}Body" class="${o?'':'hide'}">${body}</div></div>`};
 function colToggle(id){OP[id]=!OP[id];$(id+'Body').classList.toggle('hide',!OP[id]);$(id+'Arr').textContent=OP[id]?'▲ மூடு':'▼ பார்க்க'}
-let cF=today().slice(0,8)+'01',cT=today(),cDiff=true,cCred=true,cRun=false,hq='',_hf=0,slOpen=false,hlOpen=false,deOpen=false,deD=today(),dF=today(),dT=today(),ip=null,xSel=today(),iEdit=null,sOut=null;
+let cF=today().slice(0,8)+'01',cT=today(),cDiff=true,cCred=true,cRun=false,hq='',_hf=0,slOpen=false,hlOpen=false,deOpen=false,deD=today(),dF=today(),dT=today(),ip=null,xSel=today(),iEdit=null,sOut=null,sIn=null;
 const EXPN=['Breakfast','Car Rent','Cigarette','Dinner','Juice','Lunch','Mansoor','Room Rent','Petrol','Snacks','Tea','Tollgate','Water','Yesterday Dinner'];
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();ip=ev;const b=$('ib');if(b)b.classList.remove('hide')});
