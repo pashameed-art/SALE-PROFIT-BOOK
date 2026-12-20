@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.86</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.87</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -131,7 +131,7 @@ function backupBanner(){
   if(!rd(KEY.entries).length)return '';
   const ts=['spb_last_gdrive_backup_at','spb_v9_last_backup'].map(k=>Date.parse(localStorage.getItem(k)||'')).filter(x=>isFinite(x));
   const last=ts.length?Math.max(...ts):0,days=last?Math.floor((Date.now()-last)/864e5):-1;
-  if(last&&days<7)return '';
+  if(last&&days<3)return '';
   return `<div class="card red"><b>⚠️ Backup நினைவூட்டல்</b><small>${last?days+' நாட்களாக Backup எடுக்கவில்லை.':'இன்னும் Backup எடுக்கவில்லை.'} உங்கள் data இந்த phone-ல் மட்டுமே உள்ளது.</small><button onclick="tab='bak';render();scrollTo(0,0)">☁️ இப்போது Backup</button></div>`;
 }
 const itemByName=n=>{const q=nm(n).toLowerCase(),a=rd(KEY.items);return a.find(i=>i.name===n)||a.find(i=>i.name.toLowerCase()===q)||null};
@@ -148,7 +148,6 @@ const chipBox=h=>h?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8
 function pickItem(n){$('eItem').value=n;calc();$('eMeter').focus()}
 function pickCust(n,p){$(p+'Cus').value=n;$(p+'Mob').value=mobOf(n)}
 const lastPlace=()=>localStorage.getItem('spb_v9_place')||'Kadayanallur';
-const places=()=>[...new Set(rd(KEY.entries).map(x=>String(x.place||'').trim()).filter(Boolean))];
 const nm=s=>String(s||'').replace(/\s+/g,' ').trim();
 const fd=v=>{const p=String(v||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:v};
 let tab='home',cbKey=null,from=today(),to=today(),pw='Mansoor',pEdit=null,editId=null,mixOpen=false,mx=[];
@@ -170,12 +169,6 @@ function ledger(){
 function names(){return ledger().map(c=>c.name).sort()}
 
 /* ---------- HOME ---------- */
-function bkWarn(){
-  const ts=[localStorage.getItem('spb_last_gdrive_backup_at'),localStorage.getItem('spb_v9_last_backup')].map(x=>Date.parse(x||'')).filter(x=>isFinite(x));
-  const last=ts.length?Math.max(...ts):0,days=last?Math.floor((Date.now()-last)/86400000):null;
-  if(last&&days<7)return '';
-  return `<div class="card red"><b>⚠️ Backup எடுக்கவும்</b><small>${last?'கடைசி backup '+days+' நாட்களுக்கு முன்.':'இன்னும் backup எடுக்கவில்லை.'} உங்கள் data இந்த phone-ல் மட்டுமே உள்ளது.</small><button onclick="tab='bak';render();scrollTo(0,0)">☁️ Backup tab-க்குச் செல்</button></div>`;
-}
 function vHome(){
   const bb=backupBanner()+storageBanner();
   const t=today(),en=rd(KEY.entries).filter(x=>x.date===t),ex=rd(KEY.exp).filter(x=>x.date===t);
@@ -665,7 +658,7 @@ function repData(){
 function repShare(){const {g,T,e}=repData();share(['📊 Sale Profit Book',rLbl(),'',...Object.keys(g).sort().map(k=>k+': '+qtyS(k,g[k].m)+' • '+M(g[k].s)+' • Profit '+M(g[k].f)),'','Sale: '+M(T.s),'Purchase: '+M(T.p),'Profit: '+M(T.f),'Expense: '+M(e),'Net Profit: '+M(T.f-e)].join('\n'))}
 function repPdf(){
   const {g,T,e}=repData();
-  pdf('Sale Profit Report '+rLbl(),tbl(['Item','Meter','Sale','Purchase','Profit'],Object.keys(g).sort().map(k=>[k,g[k].m,M(g[k].s),M(g[k].p),M(g[k].f)]).concat([['TOTAL',T.m,M(T.s),M(T.p),M(T.f)]]))+'<p>Expense: '+M(e)+' &nbsp; <b>Net Profit: '+M(T.f-e)+'</b></p>');
+  pdf('Sale Profit Report '+rLbl(),tbl(['Item','Meter','Sale','Purchase','Profit'],Object.keys(g).sort().map(k=>[k,g[k].m,M(g[k].s),M(g[k].p),M(g[k].f)]).concat([['TOTAL',T.m,M(T.s),M(T.p),M(T.f)]]))+'<p>Expense: '+M(e)+' &nbsp; <b>Net Profit: '+M(T.f-e)+'</b></p>'+(xtop.length?'<h3>Top 5 Expense</h3>'+tbl(['Expense','Amount'],xtop.map(x=>[x.k,M(x.a)])):'')+(ptop.length?'<h3>Top 5 Place</h3>'+tbl(['Place','Days','Sale','Profit'],ptop.map(x=>[x.k,x.days,M(x.s),M(x.f)])):''));
 }
 function partyData(){
   const sup=pw==='Supplier',a=rd(PK[pw]).slice().sort((x,y)=>String(x.date).localeCompare(String(y.date))||N(x.id)-N(y.id));
@@ -784,7 +777,7 @@ function applyRestore(s){
 const OP={};
 const colCard=(id,title,body,force)=>{const o=OP[id]||force;return `<div class="card"><div onclick="colToggle('${id}')" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><b>${title}</b><span id="${id}Arr" style="color:var(--g);font-weight:700;font-size:13px">${o?'▲ மூடு':'▼ பார்க்க'}</span></div><div id="${id}Body" class="${o?'':'hide'}">${body}</div></div>`};
 function colToggle(id){OP[id]=!OP[id];$(id+'Body').classList.toggle('hide',!OP[id]);$(id+'Arr').textContent=OP[id]?'▲ மூடு':'▼ பார்க்க'}
-let cF=today().slice(0,8)+'01',cT=today(),cDiff=true,cCred=true,cRun=false,hq='',_hf=0,slOpen=false,hlOpen=false,deOpen=false,deD=today(),dF=today(),dT=today(),ip=null,xSel=today(),iEdit=null,sOut=null,sIn=null;
+let hq='',_hf=0,slOpen=false,hlOpen=false,deOpen=false,deD=today(),dF=today(),dT=today(),ip=null,xSel=today(),iEdit=null,sOut=null,sIn=null;
 const EXPN=['Breakfast','Car Rent','Cigarette','Dinner','Juice','Lunch','Mansoor','Room Rent','Petrol','Snacks','Tea','Vada','Samsa','Auto','Train Ticket','Metro Ticket','Haircut','Tollgate','Water','Yesterday Dinner'];
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();ip=ev;const b=$('ib');if(b)b.classList.remove('hide')});
@@ -2404,7 +2397,14 @@ function monData(m){
   });
   const e=rd(KEY.exp).filter(x=>String(x.date||'').startsWith(m)).reduce((t,x)=>t+N(x.amount),0);
   const top=Object.keys(g).map(k=>Object.assign({k},g[k])).sort((a,b)=>b.s-a.s);
-  return{g,T,e,top};
+  const xg={};rd(KEY.exp).filter(x=>String(x.date||'').startsWith(m)).forEach(x=>{
+    const parts=String(x.name||'Other').split(/,\s*(?![^()]*\))/).map(v=>v.trim()).filter(Boolean),n=parts.length||1;
+    (parts.length?parts:['Other']).forEach(k=>{xg[k]=(xg[k]||0)+N(x.amount)/n})});
+  const xtop=Object.keys(xg).map(k=>({k,a:Math.round(xg[k])})).sort((a,b)=>b.a-a.a).slice(0,5);
+  const pg={};rd(KEY.entries).filter(x=>String(x.date||'').startsWith(m)).forEach(x=>{
+    const k=nm(x.place)||'(ஊர் இல்லை)',o=pg[k]||(pg[k]={s:0,f:0,d:{}});o.s+=N(x.sale);o.f+=N(x.profit);o.d[x.date]=1});
+  const ptop=Object.keys(pg).map(k=>({k,s:pg[k].s,f:pg[k].f,days:Object.keys(pg[k].d).length})).sort((a,b)=>b.s-a.s).slice(0,5);
+  return{g,T,e,top,xtop,ptop};
 }
 function monBody(){
   const m=hMon||monNow(),d=monData(m);
@@ -2416,17 +2416,21 @@ function monBody(){
   <div class="row"><div><b>Net Profit</b></div><b>${M(d.T.f-d.e)}</b></div>
   <b style="display:block;margin-top:12px">🏆 Top 5 அதிகம் விற்ற Items</b>
   ${d.top.slice(0,5).map((x,i)=>`<div class="row"><div><b>${med[i]} ${E(x.k)}</b><small>${qtyS(x.k,x.m)} • Profit ${M(x.f)}</small></div><b>${M(x.s)}</b></div>`).join('')}
+  ${d.xtop.length?`<b style="display:block;margin-top:12px">💸 Top 5 அதிகச் செலவு</b>
+  ${d.xtop.map((x,i)=>`<div class="row"><div><b>${med[i]} ${E(x.k)}</b></div><b class="red">${M(x.a)}</b></div>`).join('')}<small>"Tea, Vada" போன்றவை சமமாகப் பிரிக்கப்பட்டுள்ளன.</small>`:''}
+  ${d.ptop.length?`<b style="display:block;margin-top:12px">📍 Top 5 ஊர் வாரியாக</b>
+  ${d.ptop.map((x,i)=>`<div class="row"><div><b>${med[i]} ${E(x.k)}</b><small>${x.days} நாள் • Profit ${M(x.f)}</small></div><b>${M(x.s)}</b></div>`).join('')}`:''}
   <div style="display:flex;gap:8px;margin-top:10px"><button class="s" onclick="monShare()">📤 Share</button><button class="s" onclick="monPdf()">📄 PDF</button></div>`;
 }
 function monSet(v){hMon=v||'';const b=$('mRepB');if(b)b.innerHTML=monBody()}
 function monHtml(){return colCard('mon','📅 மாதாந்திர Report • 🏆 Top 5','<label>மாதம்</label><input type="month" value="'+(hMon||monNow())+'" onchange="monSet(this.value)"><div id="mRepB">'+monBody()+'</div>')}
 function monShare(){
-  const m=hMon||monNow(),{g,T,e,top}=monData(m);
+  const m=hMon||monNow(),{g,T,e,top,xtop,ptop}=monData(m);
   if(!top.length){alert('இந்த மாதம் Sale பதிவு இல்லை.');return}
-  share(['📊 Sale Profit Book — '+monLbl(m),'',...top.map(x=>x.k+': '+qtyS(x.k,x.m)+' • '+M(x.s)+' • Profit '+M(x.f)),'','Sale: '+M(T.s),'Purchase: '+M(T.p),'Profit: '+M(T.f),'Expense: '+M(e),'Net Profit: '+M(T.f-e),'','🏆 Top 5: '+top.slice(0,5).map(x=>x.k).join(', ')].join('\n'));
+  share(['📊 Sale Profit Book — '+monLbl(m),'',...top.map(x=>x.k+': '+qtyS(x.k,x.m)+' • '+M(x.s)+' • Profit '+M(x.f)),'','Sale: '+M(T.s),'Purchase: '+M(T.p),'Profit: '+M(T.f),'Expense: '+M(e),'Net Profit: '+M(T.f-e),'','🏆 Top 5: '+top.slice(0,5).map(x=>x.k).join(', ')].concat(xtop.length?['','💸 Top 5 செலவு: '+xtop.map(x=>x.k+' '+M(x.a)).join(', ')]:[],ptop.length?['📍 Top 5 ஊர்: '+ptop.map(x=>x.k+' '+M(x.s)).join(', ')]:[]).join('\n'));
 }
 function monPdf(){
-  const m=hMon||monNow(),{T,e,top}=monData(m);
+  const m=hMon||monNow(),{T,e,top,xtop,ptop}=monData(m);
   if(!top.length){alert('இந்த மாதம் Sale பதிவு இல்லை.');return}
   pdf('Sale Profit Report '+monLbl(m),tbl(['Item','Meter','Sale','Purchase','Profit'],top.map(x=>[x.k,+x.m.toFixed(2),M(x.s),M(x.p),M(x.f)]).concat([['TOTAL',+T.m.toFixed(2),M(T.s),M(T.p),M(T.f)]]))+'<p>Expense: '+M(e)+' &nbsp; <b>Net Profit: '+M(T.f-e)+'</b></p>');
 }
@@ -2666,13 +2670,6 @@ async function autoBak(){
 /* ---------- DAILY CAR RENT PROMPT ---------- */
 const CAR_KEY='spb_carrent_amt';
 const carAmt=()=>{const v=localStorage.getItem(CAR_KEY);return v===null?600:N(v)};
-function carSet(){
-  const v=prompt('தினசரி Car Rent தொகை ₹ (0 = கேட்க வேண்டாம்)',carAmt());
-  if(v===null)return;
-  const n=N(v);
-  if(!(n>=0))return alert('சரியான தொகை உள்ளிடவும்.');
-  localStorage.setItem(CAR_KEY,String(n));render();
-}
 const isCarRent=x=>String(x.name||'').toLowerCase().includes('car rent');
 /* வேலை நாட்கள் சுழற்சி: தொடக்கம்–முடிவு (எ.கா. 01-20, 30-19) */
 const CAR_CYC_KEY='spb_car_cycle';
