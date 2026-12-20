@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.79</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.81</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -67,10 +67,6 @@ a{color:var(--g);font-weight:600;text-decoration:none}
 <div id="bkW" style="display:none;padding:12px;max-width:640px;margin:auto">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:15px">🏍️ Mass Bike</b><a href="https://pashameed-art.github.io/Mass-Bike/" target="_blank" rel="noopener" style="color:var(--g);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap">புதிய tab ↗</a></div>
 <iframe id="bkF" title="Mass Bike" onload="window.iframeGuard&&iframeGuard(this)" style="width:100%;height:calc(100vh - 245px);min-height:420px;border:1px solid var(--ln);border-radius:12px;background:#fff"></iframe></div>
-<div id="lgW" style="display:none;padding:12px;max-width:640px;margin:auto">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:15px">📗 Mass Sales Ledger</b><a href="https://pashameed-art.github.io/mass-sales-ledger/" target="_blank" rel="noopener" style="color:var(--g);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap">புதிய tab ↗</a></div>
-<div id="cmpBox"></div>
-<iframe id="lgF" onload="window.iframeGuard&&iframeGuard(this)" title="Mass Sales Ledger" style="width:100%;height:calc(100vh - 245px);min-height:420px;border:1px solid var(--ln);border-radius:12px;background:#fff"></iframe></div>
 <nav id="nav"></nav>
 <script>
 'use strict';
@@ -112,10 +108,10 @@ function saveMob(name,v){
 }
 const LS_LIMIT=5*1024*1024; // about 5 million characters per site in most phone browsers
 function storageUse(){
-  const g={'Sale Profit Book':0,'Ledger':0,'Bike':0,'Home Expense':0,'Other':0};let tot=0;
+  const g={'Sale Profit Book':0,'Bike':0,'Home Expense':0,'Other':0};let tot=0;
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k)continue;
     const n=k.length+String(localStorage.getItem(k)||'').length;tot+=n;
-    const a=/^(spb|saleProfitBook)/.test(k)?'Sale Profit Book':/^mass_(sales_)?ledger/.test(k)?'Ledger':/^massBikeV4_/.test(k)?'Bike':/^homeExpenseLedger/.test(k)?'Home Expense':'Other';
+    const a=/^(spb|saleProfitBook)/.test(k)?'Sale Profit Book':/^massBikeV4_/.test(k)?'Bike':/^homeExpenseLedger/.test(k)?'Home Expense':'Other';
     g[a]+=n}
   return {g,tot,pct:Math.min(100,Math.round(tot/LS_LIMIT*100))};
 }
@@ -587,10 +583,10 @@ function setOpen(){
 
 /* ---------- BACKUP ---------- */
 const EXCL=/(^|[_-])pin([_-]|$)|autobackup|snapshot|protected|lastgdrive|last_gdrive|pre_restore/i;
-const bkApp=k=>(/^(spb|saleProfitBook)/.test(k)&&!/(^|[_-])(pin|fp)([_-]|$)/i.test(k)&&!/carrent_asked|trash|pol_cache/.test(k))?'Sale Profit Book':(/^mass_sales_ledger/.test(k)&&!EXCL.test(k))?'Ledger':(/^massBikeV4_/.test(k)&&!EXCL.test(k))?'Bike':(/^homeExpenseLedger/.test(k)&&!EXCL.test(k))?'Home Expense':null;
+const bkApp=k=>(/^(spb|saleProfitBook)/.test(k)&&!/(^|[_-])(pin|fp)([_-]|$)/i.test(k)&&!/carrent_asked|trash|pol_cache/.test(k))?'Sale Profit Book':(/^massBikeV4_/.test(k)&&!EXCL.test(k))?'Bike':(/^homeExpenseLedger/.test(k)&&!EXCL.test(k))?'Home Expense':null;
 function snap(){const s={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&bkApp(k))s[k]=localStorage.getItem(k)}return {app:'SALE-PROFIT-BOOK',version:'9',kind:'all',createdAt:new Date().toISOString(),storage:s}}
 const cntOf=k=>{try{const a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)?a.length:0}catch(e){return 0}};
-const allCounts=()=>'Sale Profit Book '+cntOf(KEY.entries)+' • Ledger '+cntOf('mass_sales_ledger_v1_6')+' • Bike rentals '+cntOf('massBikeV4_rentals')+' • Home Exp '+cntOf('homeExpenseLedgerV1')+' • Fathima '+cntOf('homeExpenseLedgerFathimaV1');
+const allCounts=()=>'Sale Profit Book '+cntOf(KEY.entries)+' • Bike rentals '+cntOf('massBikeV4_rentals')+' • Home Exp '+cntOf('homeExpenseLedgerV1')+' • Fathima '+cntOf('homeExpenseLedgerFathimaV1');
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
 function backup(){dl('SALE-PROFIT-BOOK-BACKUP-'+today()+'.json',JSON.stringify(snap(),null,1),'application/json');sset('spb_v9_last_backup',new Date().toISOString());render()}
 function vBak(){
@@ -604,7 +600,7 @@ function vBak(){
   <label>♻️ Restore (JSON file)</label><input type="file" id="rf" accept=".json,application/json">
   <button class="s" onclick="restore()">Restore</button>
   <small style="margin-top:8px">Restore-க்கு முன் தானாகவே தற்போதைய data-வின் backup download ஆகும்.</small></div>
-  <div class="card"><small>Backup All சேர்ப்பவை: Sale Profit Book, 📗 Ledger, 🏍️ Bike, 🏡 Home Expense. Ledger PIN சேர்க்கப்படாது. Restore-ல் backup-ல் உள்ள app-களின் data மட்டும் மாறும். Mass Bike மற்றும் Ledger-ன் சொந்த Backup பொத்தான்களும் தனியாகத் தொடர்ந்து வேலை செய்யும்.</small></div><div class="card"><b>🔄 App Update</b><small>தற்போதைய Version: V${VER}</small><button class="s" onclick="appRefresh()">Update / Refresh App</button><small style="margin-top:6px">Cache மட்டும் அழியும்; உங்கள் data அழியாது.</small></div>
+  <div class="card"><small>Backup All சேர்ப்பவை: Sale Profit Book, 🏍️ Bike, 🏡 Home Expense. Restore-ல் backup-ல் உள்ள app-களின் data மட்டும் மாறும். Mass Bike மற்றும் Ledger-ன் சொந்த Backup பொத்தான்களும் தனியாகத் தொடர்ந்து வேலை செய்யும்.</small></div><div class="card"><b>🔄 App Update</b><small>தற்போதைய Version: V${VER}</small><button class="s" onclick="appRefresh()">Update / Refresh App</button><small style="margin-top:6px">Cache மட்டும் அழியும்; உங்கள் data அழியாது.</small></div>
   ${storageCard()}<div class="card"><b>🗑️ Delete Data</b><small>Expenses, Purchase, Stock, Party, Settings மாறாது. Delete-க்கு முன் backup file தானாக download ஆகும்.</small>
   <button class="d" style="padding:10px 14px;font-size:14px;margin-top:8px" onclick="delAll('sales')">Delete All Sales</button> <button class="d" style="padding:10px 14px;font-size:14px" onclick="delAll('exp')">Delete All Expenses</button></div>
   ${trashCard()}
@@ -743,7 +739,7 @@ async function gRestore(id){
   }catch(e){gs('❌ '+(e.message||e),false)}
 }
 function applyRestore(s){
-  const ARR=/^(spb_v4_|spb_credit_|mass_sales_ledger_v1_6$|massBikeV4_(bikes|rentals|expenses|maintenance|challans)$|homeExpenseLedger(V1|FathimaV1)$|saleProfitBook(Mansoor|Mydeen|Supplier)V1$)/;
+  const ARR=/^(spb_v4_|spb_credit_|massBikeV4_(bikes|rentals|expenses|maintenance|challans)$|homeExpenseLedger(V1|FathimaV1)$|saleProfitBook(Mansoor|Mydeen|Supplier)V1$)/;
   const good=k=>{if(!ARR.test(k))return true;try{return Array.isArray(JSON.parse(s[k]))}catch(e){return false}};
   const skipped=Object.keys(s).filter(k=>typeof s[k]==='string'&&bkApp(k)&&!good(k));
   const ok=Object.keys(s).filter(k=>typeof s[k]==='string'&&bkApp(k)&&good(k));
@@ -850,47 +846,6 @@ function dePdf(){
   pdf('Day-end Report '+fd(deD),tbl(['விவரம்','தொகை'],r)+'<p>'+d.n+' பதிவு • '+d.meter+' m</p>');
 }
 
-
-/* ---------- LEDGER COMPARISON ---------- */
-function ledgerData(){try{const a=JSON.parse(localStorage.getItem('mass_sales_ledger_v1_6')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
-function cmpRows(){
-  const m={},g=d=>m[d]||(m[d]={d,ss:0,sp:0,se:0,ls:0,lp:0,le:0,cr:0,crN:{},cp:0,cpN:{},en:{}});
-  rd(KEY.entries).forEach(x=>{if(!x.date)return;const o=g(x.date);
-    if(cCred&&x.paidBy==='Credit'){o.cr+=N(x.sale);const n=nm(x.customer)||'—';o.crN[n]=(o.crN[n]||0)+N(x.sale);return}
-    o.ss+=N(x.sale);o.sp+=N(x.purchase)});
-  if(cCred){
-    const cs={};rd(KEY.entries).forEach(x=>{if(x.paidBy!=='Credit')return;const k=nm(x.customer).toLowerCase(),o=cs[k]||(cs[k]={s:0,p:0});o.s+=N(x.sale);o.p+=N(x.purchase||N(x.rate)*N(x.meter))});
-    rd(KEY.pay).forEach(x=>{if(!x.date)return;const k=nm(x.customer).toLowerCase(),c=cs[k],ratio=c&&c.s>0?c.p/c.s:0,a=N(x.amount),o=g(x.date);
-      o.ss+=a;o.sp+=a*ratio;o.cp+=a;const n=nm(x.customer)||'—';o.cpN[n]=(o.cpN[n]||0)+a});
-  }
-  rd(KEY.exp).forEach(x=>{if(!x.date)return;const o=g(x.date);o.se+=N(x.amount);const n=nm(x.name)||'—';o.en[n]=(o.en[n]||0)+N(x.amount)});
-  ledgerData().forEach(x=>{if(!x||!x.date)return;const o=g(String(x.date));o.ls+=N(x.sales);o.lp+=N(x.purchase);o.le+=N(x.expense)});
-  const rows=Object.values(m).filter(r=>(!cF||r.d>=cF)&&(!cT||r.d<=cT)).sort((a,b)=>a.d.localeCompare(b.d));
-  let s=0,p=0,e=0;rows.forEach(r=>{s+=r.ss-r.ls;p+=r.sp-r.lp;e+=r.se-r.le;r.rs=s;r.rp=p;r.re=e});
-  return rows.reverse();
-}
-const cmpGrid='display:grid;grid-template-columns:60px minmax(0,1fr) minmax(0,1fr) 70px;gap:4px;align-items:baseline;font-size:12px;padding:2px 0';
-function cmpHead(){return `<div style="${cmpGrid};color:var(--m);font-weight:700"><span></span><span style="text-align:right">SPB</span><span style="text-align:right">Ledger</span><span style="text-align:right">${cRun?'கூட்டு':'வேறுபாடு'}</span></div>`}
-function cmpLn(l,a,b,run){
-  const d=Math.round(((cRun&&run!==undefined)?run:(a-b))*100)/100,bad=Math.abs(d)>0.5;
-  return `<div style="${cmpGrid}"><span style="color:var(--m)">${l}</span><span style="text-align:right">${M(a)}</span><span style="text-align:right">${M(b)}</span><b class="${bad?'red':'grn'}" style="text-align:right">${bad?(d>0?'+':'')+M(d):'✓'}</b></div>`;
-}
-const cmpNames=o=>Object.keys(o).sort((a,b)=>o[b]-o[a]).slice(0,6).map(n=>E(n)+' '+M(o[n])).join(' • ');
-function cmpBody(){
-  const rows=cmpRows(),bad=r=>Math.abs(r.ss-r.ls)>0.5||Math.abs(r.sp-r.lp)>0.5||Math.abs(r.se-r.le)>0.5;
-  const show=cDiff?rows.filter(bad):rows,T=rows.reduce((o,r)=>{for(const k of ['ss','sp','se','ls','lp','le','cr','cp'])o[k]+=r[k];return o},{ss:0,sp:0,se:0,ls:0,lp:0,le:0,cr:0,cp:0});
-  const last=rows[0]||{rs:0,rp:0,re:0};
-  return `<div class="k" style="margin-top:10px"><b style="font-size:14px;color:var(--t)">மொத்தம் (${rows.length} நாட்கள்)</b>${cmpHead()}${cmpLn('Sale',T.ss,T.ls,last.rs)}${cmpLn('Purchase',T.sp,T.lp,last.rp)}${cmpLn('Expense',T.se,T.le,last.re)}${cCred&&(T.cr>0||T.cp>0)?`<small style="margin-top:4px">கடன் விற்பனை (விற்ற நாளில் எண்ணவில்லை): ${M(T.cr)} • கடன் வசூல் (வசூலித்த நாளில் எண்ணப்பட்டது): ${M(T.cp)}</small>`:''}</div>
-  <small style="margin-top:6px">வேறுபாடு = SPB − Ledger. கூட்டு = அன்று வரை சேர்ந்த வேறுபாடு; ஒரு app-ல் வேறு நாளில் பதிந்திருந்தால் கூட்டு வேறுபாடு 0 ஆகிவிடும். SPB-ன் Purchase = Item rate × Meter; Ledger-ன் Purchase = Mydeen கொள்முதல்.</small>
-  ${show.map(r=>`<div style="border-top:1px solid var(--ln);padding:8px 0"><b>${fd(r.d)}</b>${cmpHead()}${cmpLn('Sale',r.ss,r.ls,r.rs)}${cmpLn('Purchase',r.sp,r.lp,r.rp)}${cmpLn('Expense',r.se,r.le,r.re)}${cCred&&r.cr>0?`<small>கடன் விற்பனை (இன்று எண்ணவில்லை): ${M(r.cr)} • ${cmpNames(r.crN)}</small>`:''}${cCred&&r.cp>0?`<small>கடன் வசூல் (இன்று எண்ணப்பட்டது): ${M(r.cp)} • ${cmpNames(r.cpN)}</small>`:''}${Math.abs(r.se-r.le)>0.5&&Object.keys(r.en).length?`<small>SPB செலவுகள்: ${cmpNames(r.en)}</small>`:''}</div>`).join('')||`<small style="margin-top:8px">${cDiff?'வேறுபாடு உள்ள நாட்கள் இல்லை ✓':'பதிவுகள் இல்லை'}</small>`}`;
-}
-function cmpControls(){
-  const cb=(on,v,txt)=>`<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t)"><input type="checkbox" style="width:auto" ${on?'checked':''} onchange="${v}=this.checked;cmpUpdate()">${txt}</label>`;
-  return `<div class="g"><div><label>From</label><input type="date" value="${cF}" onchange="cF=this.value;cmpUpdate()"></div><div><label>To</label><input type="date" value="${cT}" onchange="cT=this.value;cmpUpdate()"></div></div>
-  ${cb(cDiff,'cDiff','வேறுபாடு உள்ள நாட்கள் மட்டும்')}${cb(cCred,'cCred','கடன் விற்பனையை வசூலித்த தேதியில் எண்ணு (Ledger போல)')}${cb(cRun,'cRun','கூட்டு வேறுபாடு (வேறு நாளில் பதிந்ததை ஈடுசெய்ய)')}`;
-}
-function cmpUpdate(){const b=$('cmpIn');if(b)b.innerHTML=cmpBody()}
-function cmpHtml(){return colCard('cmp','📊 நாள் வாரியான ஒப்பீடு',cmpControls()+'<div id="cmpIn">'+cmpBody()+'</div>')}
 
 /* Embedded apps share this site's storage; stop any of them from wiping other apps' data with localStorage.clear() */
 function iframeGuard(f){
@@ -2739,8 +2694,8 @@ function carAsk(){
 
 /* ---------- SHELL ---------- */
 function render(){
-  const v={home:vHome,hist:vHist,stock:vStock,exp:vExp,credit:vCredit,party:vParty,ledger:()=>'',bike:()=>'',hexp:()=>'',police:vPolice,car:vCar,bak:vBak}[tab];
-  $('app').innerHTML=v();{const lg=tab==='ledger',bk=tab==='bike',hx=tab==='hexp';$('app').style.display=(lg||bk||hx)?'none':'';$('lgW').style.display=lg?'block':'none';$('bkW').style.display=bk?'block':'none';$('hxW').style.display=hx?'block':'none';if(hx&&!$('hxF').getAttribute('src'))$('hxF').setAttribute('src','https://pashameed-art.github.io/Home-Expense-Ledger/');if(lg)$('cmpBox').innerHTML=cmpHtml();if(lg&&!$('lgF').getAttribute('src'))$('lgF').setAttribute('src','https://pashameed-art.github.io/mass-sales-ledger/');if(bk&&!$('bkF').getAttribute('src'))$('bkF').setAttribute('src','https://pashameed-art.github.io/Mass-Bike/')}try{const d=new Date();$('hd').textContent=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]+', '+d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]+' '+d.getFullYear()}catch(e){}if(tab==='home'){calc();if(mixOpen)mxTot()}
+  const v={home:vHome,hist:vHist,stock:vStock,exp:vExp,credit:vCredit,party:vParty,bike:()=>'',hexp:()=>'',police:vPolice,car:vCar,bak:vBak}[tab];
+  $('app').innerHTML=v();{const lg=false,bk=tab==='bike',hx=tab==='hexp';$('app').style.display=(lg||bk||hx)?'none':'';$('bkW').style.display=bk?'block':'none';$('hxW').style.display=hx?'block':'none';if(hx&&!$('hxF').getAttribute('src'))$('hxF').setAttribute('src','https://pashameed-art.github.io/Home-Expense-Ledger/');if(bk&&!$('bkF').getAttribute('src'))$('bkF').setAttribute('src','https://pashameed-art.github.io/Mass-Bike/')}try{const d=new Date();$('hd').textContent=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]+', '+d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]+' '+d.getFullYear()}catch(e){}if(tab==='home'){calc();if(mixOpen)mxTot()}
   if(_hf&&tab==='hist'){const i=$('hQ');if(i){i.focus();const l=i.value.length;try{i.setSelectionRange(l,l)}catch(e){}}}_hf=0;
   const go=k=>`tab='${k}';cbKey=null;editId=null;mixOpen=false;iEdit=null;sOut=null;hq='';render();scrollTo(0,0)`;
   const nb=k=>{const x=TABS.find(v=>v[0]===k),p=x[1].split(' ');return `<button class="${k===tab?'on':''}" onclick="${go(k)}"><span class="ic">${p[0]}</span><span>${p.slice(1).join(' ')}</span></button>`};
