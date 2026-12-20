@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.87</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.88</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -2441,7 +2441,7 @@ const polKm=(a,b,c,d)=>{const r=x=>x*Math.PI/180,R=6371,dl=r(c-a),dn=r(d-b),h=Ma
 async function polGet(url,opt,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||25000);try{const r=await fetch(url,Object.assign({signal:c.signal},opt||{}));if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 const POL_EP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 const POL_CK='spb_pol_cache';
-const polCacheGet=k=>{try{const c=JSON.parse(localStorage.getItem(POL_CK)||'{}')[k];return c&&Date.now()-c.t<7*864e5?c:null}catch(e){return null}};
+const polCacheGet=(k,stale)=>{try{const c=JSON.parse(localStorage.getItem(POL_CK)||'{}')[k];return c&&(stale||Date.now()-c.t<7*864e5)?c:null}catch(e){return null}};
 function polCachePut(k,list){try{const c=JSON.parse(localStorage.getItem(POL_CK)||'{}');c[k]={t:Date.now(),list};const ks=Object.keys(c).sort((x,y)=>c[y].t-c[x].t).slice(0,8),o={};ks.forEach(z=>o[z]=c[z]);localStorage.setItem(POL_CK,JSON.stringify(o))}catch(e){}}
 function polConvert(els,lat,lon){
   const seen={};
@@ -2525,19 +2525,28 @@ async function polSearch(force){
     const g=await polGeo(ar,di,st);
     if(!g){polMsg='❌ "'+[ar,di,st].filter(Boolean).join(', ')+'" என்ற இடம் கிடைக்கவில்லை (அல்லது இணையச் சேவை பதிலளிக்கவில்லை). எழுத்துப்பிழை பார்க்கவும் அல்லது District சேர்க்கவும்.';polBusy=false;clearInterval(polTimer);render();return}
     const lat=g.lat,lon=g.lon,place=ar+' — '+g.name;
-    let got=0,anyPartial=false;
-    for(const r of [10,25,50]){
-      polMsg='🚓 '+r+' km சுற்றளவில் Police Station தேடுகிறது…'+(polRes?' ('+polRes.list.length+' கிடைத்தன — மேலும் தேடுகிறது)':'');render();
-      try{
-        const x=await polRadius(lat,lon,r,force);
-        got=r;if(x.src==='photon'||x.src==='nominatim')anyPartial=true;
-        polRes={place,list:x.list,r,cached:x.cached,src:x.src,partial:anyPartial};polMsg='';render();
-        if(x.list.length>=30)break;
-      }catch(e){
-        if(!polRes)throw e;
-        polMsg='⚠️ '+r+' km வரை தேட முடியவில்லை (சேவை பிஸி). '+got+' km வரை உள்ளவை காட்டப்படுகின்றன.';break;
-      }
+    let got=0,anyPartial=false,best=0,lastEmpty=null,pend=2;
+    try{localStorage.setItem('spb_pol_last',JSON.stringify({a:ar,d:di,s:st,lat,lon,place}))}catch(e){}
+    const ck=r=>lat.toFixed(3)+','+lon.toFixed(3)+','+r;
+    if(!force){const sc=polCacheGet(ck(50),true)||polCacheGet(ck(25),true)||polCacheGet(ck(10),true);   // பழைய சேமிப்பு உடனே காட்டு
+      if(sc&&sc.list&&sc.list.length){polRes={place,list:sc.list,r:0,cached:sc.t,src:'cache',partial:false};render()}}
+    const apply=(r,x)=>{
+      if(r<best)return;
+      if(!x.list.length&&r<50){lastEmpty={place,list:[],r,cached:x.cached,src:x.src,partial:anyPartial};return}
+      best=r;got=r;if(x.src==='photon'||x.src==='nominatim')anyPartial=true;
+      polRes={place,list:x.list,r,cached:x.cached,src:x.src,partial:anyPartial};
+      polMsg=r<50&&pend>0?'🔄 '+r+' km முடிவுகள் காட்டப்படுகின்றன — 50 km வரை தேடுகிறது…':'';render();
+    };
+    polMsg='🚓 Police Station தேடுகிறது…';render();
+    await Promise.all([10,50].map(r=>polRadius(lat,lon,r,force).then(x=>{pend--;apply(r,x)}).catch(()=>{pend--})));
+    if(best===0){   // இரண்டும் தோல்வி: 25 km ஒருமுறை மீண்டும்
+      polMsg='🔁 மீண்டும் முயற்சிக்கிறது…';render();await new Promise(z=>setTimeout(z,1500));
+      try{pend=0;apply(25,await polRadius(lat,lon,25,true))}catch(e){}
     }
+    if(best===0&&lastEmpty)polRes=lastEmpty;
+    if(best===0&&!lastEmpty&&!(polRes&&polRes.src==='cache'))throw new Error('fail');
+    if(best===0&&polRes&&polRes.src==='cache')polMsg='⚠️ இணையச் சேவை பிஸி. சேமித்த பழைய முடிவுகள் காட்டப்படுகின்றன.';
+    else if(best>0&&best<50)polMsg='⚠️ 50 km வரை தேட முடியவில்லை (சேவை பிஸி). '+best+' km வரை உள்ளவை காட்டப்படுகின்றன.';
     if(polRes&&!polMsg.startsWith('⚠️'))polMsg='';
   }catch(e){polMsg='❌ Police Station தரவுச் சேவைகள் (Overpass, Photon) இப்போது பதிலளிக்கவில்லை. இவை இலவசச் சேவைகள், சில நேரம் பிஸியாக இருக்கும். சில வினாடி கழித்து மீண்டும் முயற்சிக்கவும்.'}
   polBusy=false;clearInterval(polTimer);render();
@@ -2555,7 +2564,7 @@ function vPolice(){
   if(polRes){
     const L=polRes.list;
     out+=`<div class="card"><b>📍 ${E2(polRes.place.split(',').slice(0,3).join(','))}</b><small>${L.length} Police Station கிடைத்தன${polRes.r?' ('+polRes.r+' km சுற்றளவு)':''} — அருகில் உள்ளவை முதலில் (தூரம் இந்த இடத்திலிருந்து)</small>${polRes.partial&&!polBusy?'<small class="red">⚠️ இவை விரைவு முடிவுகள்; முழுமையாக இல்லாமல் இருக்கலாம். <a href="javascript:void(0)" onclick="polSearch(true)">🔄 முழுத் தேடல்</a></small>':''}${polRes.cached?`<small>💾 சேமித்த முடிவு (${fd(ymd(new Date(polRes.cached)))}) <a href="javascript:void(0)" onclick="polSearch(true)">🔄 புதிதாகத் தேடு</a></small>`:''}`;
-    out+=L.slice(0,polShow).map((x,i)=>`<div class="row"><div><b>${E2(x.name)}</b>${i===0?'<small>⭐ மிக அருகில் உள்ளது</small>':''}${x.addr?`<small>${E2(x.addr)}</small>`:''}${x.phone?`<small>📞 <a href="tel:${E2(x.phone.split(';')[0].replace(/\s/g,''))}">${E2(x.phone)}</a></small>`:''}<small><a href="https://www.google.com/maps/dir/?api=1&destination=${x.la},${x.lo}" target="_blank" rel="noopener">🧭 Map / வழி</a></small>${polSaved(x)?'<small class="grn"><b>✔ பயணக் குறிப்புகளில் உள்ளது</b></small>':`<button class="s" style="padding:6px 10px" onclick="polToStay(${i})">➕ பயணக் குறிப்பில் சேர்</button>`}</div><b>${x.km<10?x.km.toFixed(1):Math.round(x.km)} km</b></div>`).join('')||'<small>50 km சுற்றளவில் தரவு இல்லை.</small>';
+    out+=L.slice(0,polShow).map((x,i)=>`<div class="row"><div><b>${E2(x.name)}</b>${i===0?'<small>⭐ மிக அருகில் உள்ளது</small>':''}${x.addr?`<small>${E2(x.addr)}</small>`:''}${x.phone?`<small>📞 <a href="tel:${E2(x.phone.split(';')[0].replace(/\s/g,''))}">${E2(x.phone)}</a></small>`:''}<small><a href="https://www.google.com/maps/dir/?api=1&destination=${x.la},${x.lo}" target="_blank" rel="noopener">🧭 Map / வழி</a></small>${polSaved(x)?polStayHtml(x):`<button class="s" style="padding:6px 10px" onclick="polToStay(${i})">➕ பயணக் குறிப்பில் சேர்</button>`}</div><b>${x.km<10?x.km.toFixed(1):Math.round(x.km)} km</b></div>`).join('')||'<small>50 km சுற்றளவில் தரவு இல்லை.</small>';
     if(L.length>polShow)out+=`<button class="s" style="width:100%;margin-top:8px" onclick="polShow+=25;render()">மேலும் காட்டு (${L.length-polShow} மீதம்) ▼</button>`;
     out+='</div>';
   }
@@ -2564,6 +2573,20 @@ function vPolice(){
 
 /* Police Finder முடிவை பயணக் குறிப்புகளில் சேர் */
 function polSaved(x){const n=fold2(x.name);return stays().some(v=>kindOf(v)==='police'&&(fold2(v.hotel)===n||(v.lat&&Math.abs(v.lat-x.la)<0.0005&&Math.abs(v.lon-x.lo)<0.0005)))}
+function polStayRec(x){const n=fold2(x.name);return stays().find(v=>kindOf(v)==='police'&&(fold2(v.hotel)===n||(v.lat&&Math.abs(v.lat-x.la)<0.0005&&Math.abs(v.lon-x.lo)<0.0005)))}
+function polStayHtml(x){
+  const v=polStayRec(x);if(!v)return '';
+  const here=String(v.date)===today();
+  return `<small class="grn"><b>✔ பயணக் குறிப்புகளில் உள்ளது</b> • ${N(v.visits)||1} முறை • கடைசி: ${fd(v.date)}</small>${v.note?`<small>📝 ${E(v.note)}</small>`:''}${here?'<small class="grn">இன்று குறிக்கப்பட்டது</small>':`<button class="s" style="padding:6px 10px" onclick="polVisit('${String(v.id).replace(/'/g,'')}')">✅ இன்று போனேன்</button>`}`;
+}
+function polVisit(id){stayVisit(id);render()}
+function polRestore(){
+  const l=JSON.parse(localStorage.getItem('spb_pol_last')||'null');if(!l)return;
+  polArea=l.a||'';polDist=l.d||'';polState=l.s||'';
+  if(!(l.lat&&l.lon))return;
+  for(const r of [50,25,10]){const c=polCacheGet(l.lat.toFixed(3)+','+l.lon.toFixed(3)+','+r,true);
+    if(c&&c.list&&c.list.length){polRes={place:l.place||l.a,list:c.list,r,cached:c.t,src:'cache',partial:!!c.partial};return}}
+}
 function polToStay(i){
   const x=polRes&&polRes.list[i];if(!x)return;
   const place=nm(polArea)||nm(polDist);
@@ -2743,6 +2766,6 @@ function render(){
   $('nav').innerHTML=`<div class="nr">${['home','hist','stock','exp','credit','party','bak'].map(nb).join('')}</div><div class="nr apps"><span class="lbl">Apps</span>${['bike','hexp','police'].map(nb).join('')}</div>`;  try{bellUpd()}catch(e){}
   try{plHint();nearUpd()}catch(e){}
 }
-render();lockIfNeeded();setTimeout(shareIn,500);setTimeout(carAsk,600);setTimeout(autoBak,3000);
+try{polRestore()}catch(e){}render();lockIfNeeded();setTimeout(shareIn,500);setTimeout(carAsk,600);setTimeout(autoBak,3000);
 </script><script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('./sw-v9.js').catch(function(){})});</script>
 </body></html>
