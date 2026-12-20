@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.78</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.79</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -1127,7 +1127,8 @@ function stayBody(){
   const chips=STAY_KINDS.map(([k,ic,n])=>`<button type="button" class="xc${stayKind===k?' on':''}" onclick="stayKindSet('${k}')">${ic} ${n}</button>`).join('');
   const fchips=[['','எல்லாம்']].concat(STAY_KINDS.map(z=>[z[0],z[1]+' '+z[2]])).map(([k,n])=>`<button type="button" class="xc${stayFK===k?' on':''}" onclick="stayFKSet('${k}')">${n}</button>`).join('');
   const geoTxt=stayGeo?'📍 GPS சேமிக்கப்பட்டது ('+(+stayGeo.lat).toFixed(5)+', '+(+stayGeo.lon).toFixed(5)+')':'';
-  return `<label>வகை</label><div style="display:flex;gap:6px;flex-wrap:wrap">${chips}</div>
+  return `<button type="button" class="s" onclick="stayPasteMaps()" style="margin-bottom:6px">📋 Maps Link ஒட்டு</button>
+  <label>வகை</label><div style="display:flex;gap:6px;flex-wrap:wrap">${chips}</div>
   <label>Place (ஊர்) <small>— போட்டோ இருந்தால் விருப்பம்</small></label><input id="sPl" value="${E(ed?ed.place:'')}" placeholder="Adimaly">
   <label>${nmL} <small>— போட்டோ இருந்தால் விருப்பம்</small></label><input id="sHo" value="${E(ed?ed.hotel:'')}" placeholder="${stayKind==='police'?'Adimaly Police Station':stayKind==='food'?'Hotel Saravana':'Elenza Residency'}">
   <label>Phone (விருப்பம்)</label><input id="sPh" type="tel" inputmode="tel" value="${E(ed&&ed.phone||'')}">
@@ -1158,6 +1159,13 @@ function stayGeoGet(){
   if(st)st.textContent='⏳ இடத்தைப் பெறுகிறது…';
   navigator.geolocation.getCurrentPosition(p=>{stayGeo={lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6)};if(st)st.textContent='📍 GPS சேமிக்கப்பட்டது ('+stayGeo.lat.toFixed(5)+', '+stayGeo.lon.toFixed(5)+') ±'+Math.round(p.coords.accuracy)+' m'},
     e=>{if(st)st.textContent='❌ இடம் கிடைக்கவில்லை'+(e&&e.code===1?' (Location அனுமதி தேவை)':'')+'.'},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+}
+async function stayPasteMaps(){
+  let t='';
+  try{t=await navigator.clipboard.readText()}catch(e){}
+  if(!t||!/\S/.test(t)){t=prompt('Google Maps-ல் Share → Copy செய்த உரையை இங்கே ஒட்டவும்:','')||''}
+  if(!t.trim())return;
+  shareFill(shareParse('',t,''));
 }
 function stayHtml(){return colCard('stay','📍 பயணக் குறிப்புகள் • Hotel / உணவகம் / Police ('+stays().length+')',stayBody())}
 function saveStay(){
@@ -2604,7 +2612,10 @@ async function shareIn(){
   if(!q.has('share')&&!q.has('text')&&!q.has('url')&&!q.has('title'))return;
   const p=shareParse(q.get('title'),q.get('text'),q.get('url'));
   try{history.replaceState(null,'',location.pathname)}catch(e){}   // மீண்டும் ஏற்றும்போது மறுபடி சேர்க்காமல்
-  if(!p.name&&!p.link)return;
+  shareFill(p);
+}
+async function shareFill(p){
+  if(!p.name&&!p.link){alert('Maps இணைப்பு / இடம் கிடைக்கவில்லை.');return}
   stayEd=null;stayKind=p.kind;stayGeo=p.lat?{lat:p.lat,lon:p.lon}:null;stayMap=p.link||'';stayImg=null;stayImgDel=false;
   tab='exp';OP.stay=true;render();
   const set=(id,v)=>{const e=$(id);if(e)e.value=v};
