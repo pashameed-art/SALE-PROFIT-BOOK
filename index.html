@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.89</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.91</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -146,7 +146,7 @@ function recentCust(k){const seen=new Set(),o=[];rd(KEY.entries).slice().sort((a
 const chip=(a,n)=>`<button type="button" class="s" style="margin:0;padding:6px 10px;font-size:13px" data-n="${E(n)}" onclick="${a}">${E(n)}</button>`;
 const chipBox=h=>h?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${h}</div>`:'';
 function pickItem(n){$('eItem').value=n;calc();$('eMeter').focus()}
-function pickCust(n,p){$(p+'Cus').value=n;$(p+'Mob').value=mobOf(n)}
+function pickCust(n,p){$(p+'Cus').value=n;$(p+'Mob').value=mobOf(n);const q=$(p+'Prom');if(q)q.value=promDate(n)}
 const lastPlace=()=>localStorage.getItem('spb_v9_place')||'Kadayanallur';
 const nm=s=>String(s||'').replace(/\s+/g,' ').trim();
 const fd=v=>{const p=String(v||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:v};
@@ -185,10 +185,11 @@ function vHome(){
   <div><label>Sale ₹</label><input id="eSale" type="number" inputmode="decimal" oninput="calc()" value="${ed?ed.sale:''}"></div></div>
   <label>Paid By</label><select id="ePay" onchange="$('cbox').classList.toggle('hide',this.value!=='Credit')"><option${ed&&ed.paidBy==='GPay'?' selected':''}>GPay</option><option${ed&&ed.paidBy==='Cash'?' selected':''}>Cash</option><option value="Credit"${ed&&ed.paidBy==='Credit'?' selected':''}>Credit (கடன்)</option></select>
   <div id="cbox" class="${ed&&ed.paidBy==='Credit'?'':'hide'}"><label>Customer பெயர்</label><input id="eCus" list="cl" autocomplete="off" value="${E(ed&&ed.customer||'')}"><datalist id="cl">${names().map(n=>`<option value="${E(n)}">`).join('')}</datalist>
-  <label>Mobile (விருப்பம்)</label><input id="eMob" type="tel" inputmode="numeric" maxlength="12" placeholder="WhatsApp reminder-க்கு" value="${E(ed&&ed.customer?mobOf(ed.customer):'')}">${chipBox(recentCust(5).map(n=>chip("pickCust(this.dataset.n,'e')",n)).join(''))}</div>
+  <label>Mobile (விருப்பம்)</label><input id="eMob" type="tel" inputmode="numeric" maxlength="12" placeholder="WhatsApp reminder-க்கு" value="${E(ed&&ed.customer?mobOf(ed.customer):'')}">${chipBox(recentCust(5).map(n=>chip("pickCust(this.dataset.n,'e')",n)).join(''))}<label>📅 பணம் தரும் நாள் (விருப்பம்)</label><input id="eProm" type="date" value="${ed&&ed.customer?promDate(ed.customer):''}"></div>
   <small id="eCalc"></small><button onclick="saveEntry()">${ed?'Update Entry':'Save Entry'}</button>${ed?'<button class="s" onclick="editId=null;render()">Cancel</button>':''}</div>
   ${ed?'':mixHtml(it)}
   ${ed?'':dashHtml(low)}
+  ${ed?'':promHomeHtml()}
   ${ed?'':remAlertHtml()}
   ${ed?'':nearHtml()}
   ${ed?'':credDueHtml()}
@@ -214,6 +215,7 @@ function saveEntry(){
   if(!(sale>=0)||$('eSale').value==='')return alert('Sale தொகை உள்ளிடவும்.');
   if(paid==='Credit'&&!cus)return alert('Credit-க்கு Customer பெயர் தேவை.');
   if(paid==='Credit'&&!saveMob(cus,$('eMob').value))return;
+  const prom=paid==='Credit'?$('eProm').value:'';
   const a=rd(KEY.entries),old=editId!==null?a.find(x=>String(x.id)===editId):null;
   const st=stockOf(item)+(old&&old.item===item?N(old.meter):0);
   if(meter>st&&!confirm(`Stock ${qtyS(item,st)} மட்டுமே உள்ளது. ${qtyS(item,meter)} விற்கவா? (Stock minus ஆகும்)`))return;
@@ -222,7 +224,7 @@ function saveEntry(){
   const b={date:$('eDate').value||today(),place,item,meter,rate,sale,paidBy:paid,purchase,profit:sale-purchase};
   if(old){const n={...old,...b};if(paid==='Credit')n.customer=cus;else delete n.customer;a[a.indexOf(old)]=n;editId=null}
   else{const n={id:Date.now(),...b,time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true})};if(paid==='Credit')n.customer=cus;a.unshift(n)}
-  wr(KEY.entries,a);render();
+  if(!wr(KEY.entries,a))return;if(prom)promSave(cus,prom);render();credCalEnsure();
 }
 function editEntry(id){editId=dk(id);mixOpen=false;tab='home';render();scrollTo(0,0)}
 
@@ -240,7 +242,7 @@ function mixHtml(it){
   <button class="s" onclick="mxSync();mx.push({});render()">➕ Add Another Item</button>
   <label>Paid By</label><select id="mPay" onchange="$('mbox').classList.toggle('hide',this.value!=='Credit')"><option>GPay</option><option>Cash</option><option value="Credit">Credit (கடன்)</option></select>
   <div id="mbox" class="hide"><label>Customer பெயர்</label><input id="mCus" list="cl" autocomplete="off">
-  <label>Mobile (விருப்பம்)</label><input id="mMob" type="tel" inputmode="numeric" maxlength="12" placeholder="WhatsApp reminder-க்கு">${chipBox(recentCust(5).map(n=>chip("pickCust(this.dataset.n,'m')",n)).join(''))}</div>
+  <label>Mobile (விருப்பம்)</label><input id="mMob" type="tel" inputmode="numeric" maxlength="12" placeholder="WhatsApp reminder-க்கு">${chipBox(recentCust(5).map(n=>chip("pickCust(this.dataset.n,'m')",n)).join(''))}<label>📅 பணம் தரும் நாள் (விருப்பம்)</label><input id="mProm" type="date" value=""></div>
   <div id="mxT" style="margin-top:8px;font-size:13px;color:var(--m)"></div>
   <button onclick="saveMixed()">Save Mixed Sale</button> <button class="s" onclick="mixOpen=false;mxAmt='';render()">Close</button></div>`;
 }
@@ -290,7 +292,8 @@ function saveMixed(){
   rows.forEach((r,i)=>{const it=r.it;
     const n={id:now+i,date,place,item:r.item,meter:r.m,rate:it.rate,sale:r.sale,paidBy:paid,purchase:r.cost,profit:r.sale-r.cost,time,mixedGroup:gid};
     if(paid==='Credit')n.customer=cus;a.unshift(n)});
-  wr(KEY.entries,a);mixOpen=false;mx=[];mxAmt='';render();
+  const prom=paid==='Credit'?$('mProm').value:'';
+  if(!wr(KEY.entries,a))return;mixOpen=false;mx=[];mxAmt='';if(prom)promSave(cus,prom);render();credCalEnsure();
 }
 
 /* ---------- HISTORY + REPORT ---------- */
@@ -505,20 +508,22 @@ function vCredit(){
     <label>Payment Amount ₹</label><input id="pA" type="number" inputmode="decimal" placeholder="${c.due>0?c.due:''}">
     <div class="g"><div><label>Date</label><input id="pD" type="date" value="${today()}"></div><div><label>Mode</label><select id="pM"><option>GPay</option><option>Cash</option></select></div></div>
     <button onclick="savePay('${ek(cbKey)}')">💰 Payment received</button>
+    ${c.due>0.004?`<div style="margin-top:12px;border-top:1px solid var(--ln);padding-top:4px">${credTools(c)}</div>`:''}
     <button class="s" onclick="renameCus('${ek(c.name)}')">✏️ பெயர் மாற்று / இணை</button>
     <button class="s" onclick="custShare('${ek(cbKey)}')">📤 WhatsApp</button> <button class="s" onclick="custPdf('${ek(cbKey)}')">🖨️ PDF</button> <button class="s" onclick="custMob('${ek(cbKey)}')">📱 Mobile</button></div>
     <div class="card">${tx.map(r=>`<div class="row"><div>${fd(r.d)}<small>${E(r.t)}</small></div><div class="${r.s?'':'grn'}">${r.s?'+':'−'}${M(r.a)}${r.id?` <button class="d" onclick="delPay('${ek(r.id)}')">✕</button>`:''}</div></div>`).join('')}</div>`;
   }
-  const open=all.filter(c=>Math.abs(c.due)>0.004).sort((a,b)=>b.due-a.due),tot=open.reduce((t,c)=>t+Math.max(c.due,0),0);
+  const open=all.filter(c=>Math.abs(c.due)>0.004).sort(credSort),tot=open.reduce((t,c)=>t+Math.max(c.due,0),0);
   return `<div class="card"><div class="k">மொத்தம் பெற வேண்டியது<b class="red">${M(tot)}</b></div>
   <button class="s" onclick="duesShare()">📤 எல்லா நிலுவை பட்டியல் (WhatsApp)</button></div>
-  ${colCard('cl','📒 நிலுவை பட்டியல் ('+open.length+')',`${open.map(c=>{const k=ek(c.name.toLowerCase());return `<div class="row" onclick="cbKey=dk('${k}');render()"><div><b>${E(c.name)}</b><small>கடைசி: ${fd(c.last)}</small></div><div style="text-align:right"><b class="${c.due>0?'red':'grn'}">${M(c.due)}</b>${c.due>0?`<br><button class="d" style="background:#e3f1ef;color:#0f766e" onclick="event.stopPropagation();custRemind('${k}')">📤 Reminder</button>`:''}</div></div>`}).join('')||'<small>நிலுவை இல்லை ✓</small>'}`)}`;
+  ${tot>0?credCalCard():''}
+  ${colCard('cl','📒 நிலுவை பட்டியல் ('+open.length+')',`${open.map(c=>{const k=ek(c.name.toLowerCase());return `<div class="row" onclick="cbKey=dk('${k}');render()"><div><b>${E(c.name)}</b><small>கடைசி: ${fd(c.last)}</small></div><b class="${c.due>0?'red':'grn'}">${M(c.due)}</b></div>${c.due>0.004?`<div style="padding-bottom:12px">${credTools(c)}</div>`:''}`}).join('')||'<small>நிலுவை இல்லை ✓</small>'}`)}`;
 }
 function custRemind(key){
   key=dk(key);
   const d=custData(key);if(!d)return;
   if(!(d.c.due>0))return alert('இவருக்கு நிலுவை இல்லை.');
-  share('வணக்கம் '+d.c.name+', உங்கள் நிலுவைத் தொகை '+M(d.c.due)+' (கடைசி பரிவர்த்தனை: '+fd(d.c.last)+'). தயவுசெய்து விரைவில் செலுத்தவும். நன்றி. — Mass Uniform Store',d.mob);
+  share('வணக்கம் '+d.c.name+', உங்கள் நிலுவைத் தொகை '+M(d.c.due)+' (கடைசி பரிவர்த்தனை: '+fd(d.c.last)+').'+(promDate(d.c.name)?' பணம் தருவதாகச் சொன்ன நாள்: '+fd(promDate(d.c.name))+'.':'')+' தயவுசெய்து விரைவில் செலுத்தவும். நன்றி. — Mass Uniform Store',d.mob);
 }
 function duesShare(){
   const o=ledger().filter(c=>c.due>0.004).sort((a,b)=>b.due-a.due);
@@ -530,7 +535,7 @@ function savePay(k){
   const c=ledger().find(x=>x.name.toLowerCase()===k),amt=N($('pA').value);
   if(!c||!(amt>0))return alert('சரியான Amount உள்ளிடவும்.');
   if(amt>c.due+0.005&&!confirm('மீதத்தை விட அதிகம். Advance ஆக பதிவாகும். Save செய்யவா?'))return;
-  const a=rd(KEY.pay);a.push({id:Date.now(),date:$('pD').value||today(),customer:c.name,amount:Math.round(amt*100)/100,mode:$('pM').value,note:''});wr(KEY.pay,a);render();
+  const a=rd(KEY.pay);a.push({id:Date.now(),date:$('pD').value||today(),customer:c.name,amount:Math.round(amt*100)/100,mode:$('pM').value,note:''});if(!wr(KEY.pay,a))return;promClean();render();credCalEnsure();{const q=promOf(c.name);if(q&&q.calId)promCal(ek(k),true)}
 }
 function delPay(id){id=dk(id);if(!confirm('Payment delete செய்யவா?'))return;wr(KEY.pay,rd(KEY.pay).filter(p=>String(p.id)!==id));render()}
 function renameCus(old){
@@ -543,9 +548,126 @@ function renameCus(old){
   const nk=nn.toLowerCase(),cs=rd(KEY.cus),oc=cs.find(x=>x&&x.key===ok),nc=cs.find(x=>x&&x.key===nk);
   if(oc){const rest=cs.filter(x=>x&&x.key!==ok&&x.key!==nk);rest.push({key:nk,name:nn,mobile:(nc&&nc.mobile)||oc.mobile});wr(KEY.cus,rest)}
   else if(nc){nc.name=nn;wr(KEY.cus,cs)}
+  {const pl=proms(),op=pl.find(x=>x.key===ok),np=pl.find(x=>x.key===nk);if(op){if(np)promPut(pl.filter(x=>x!==op));else{op.key=nk;op.name=nn;promPut(pl)}}}
   cbKey=nk;render();
 }
 
+
+/* ---------- 📒 CREDIT: பணம் தரும் நாள் + தினமும் 11 AM / 7 PM ---------- */
+const PROMK='spb_v4_promise',CSLOT_K='spb_cred_slot',CCAL_K='spb_cred_cal',CRED_HRS=[11,19];
+const proms=()=>rd(PROMK).filter(x=>x&&x.key);
+const promPut=a=>sset(PROMK,JSON.stringify(a));
+const promOf=n=>{const k=nm(n).toLowerCase();return proms().find(x=>x.key===k)||null};
+const promDate=n=>{const p=promOf(n);return p&&p.date||''};
+const promLeft=d=>Math.round((new Date(d+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);
+const promLbl=d=>{const n=promLeft(d);return n<0?'⚠️ '+(-n)+' நாள் கடந்தது':n===0?'🔔 இன்று தர வேண்டும்':n===1?'நாளை':n+' நாளில்'};
+const credDue=()=>ledger().filter(c=>c.due>0.004);
+/* இன்று / கடந்தவை முதலில், பிறகு தொகை அதிகமானவை */
+function credSort(a,b){
+  const f=c=>{const d=c.due>0&&promDate(c.name);return d&&promLeft(d)<=0?promLeft(d):1};
+  return f(a)-f(b)||b.due-a.due;
+}
+function promSave(name,date){
+  const k=nm(name).toLowerCase(),a=proms(),o=a.find(x=>x.key===k);if(!k||(o?o.date:'')===(date||''))return;
+  if(!date){promPut(a.filter(x=>x!==o));if(o&&o.calId)credCalDrop(o.calId);return}
+  if(o)o.date=date;else a.push({id:'pr'+Date.now(),key:k,name:nm(name),date});
+  if(!promPut(a)){alert('சேமிக்க முடியவில்லை.');return}
+  if(credCalOn()||(o&&o.calId))promCal(ek(k),true);
+}
+function promSet(k,v){
+  const key=dk(k),c=ledger().find(x=>x.name.toLowerCase()===key);if(!c)return;
+  if(v&&v<today()){alert('இன்று அல்லது அதற்குப் பிந்தைய தேதியைத் தேர்ந்தெடுக்கவும்.');credRefresh();return}
+  promSave(c.name,v);credRefresh();
+}
+/* முழுவதும் செலுத்தியவர்களின் தேதியை நீக்கு */
+function promClean(){
+  const on=new Set(credDue().map(c=>c.name.toLowerCase())),a=proms(),gone=a.filter(x=>!on.has(x.key));if(!gone.length)return;
+  promPut(a.filter(x=>on.has(x.key)));gone.forEach(x=>{if(x.calId)credCalDrop(x.calId)});
+}
+function credRefresh(){if(tab==='credit')render();if($('credModal'))credModal()}
+function credCall(k){
+  const key=dk(k),c=ledger().find(x=>x.name.toLowerCase()===key);if(!c)return;
+  let m=mobOf(c.name);
+  if(!m){const v=prompt(c.name+' — Mobile No (10 இலக்கம்):','');if(!v||!saveMob(c.name,v))return;m=mobOf(c.name);credRefresh();if(!m)return}
+  location.href='tel:+91'+m;
+}
+function credTools(c){
+  const k=ek(c.name.toLowerCase()),p=promOf(c.name),st='margin:0;padding:9px 12px;font-size:13px';
+  return `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+  <button class="s" style="${st}" onclick="credCall('${k}')">📞 Call</button><button class="s" style="${st}" onclick="custRemind('${k}')">📤 Reminder</button>${p?`<button class="s" style="${st}" onclick="promCal('${k}')">${p.calId&&p.calDate===p.date?'📅 Calendar ✔':'📲 Phone Alert'}</button>`:''}</div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><small style="white-space:nowrap">📅 பணம் தரும் நாள்</small><input type="date" aria-label="பணம் தரும் நாள்" style="flex:1;min-width:0;padding:8px 10px" value="${p?p.date:''}" onchange="promSet('${k}',this.value)">${p?`<button class="d" aria-label="தேதி நீக்கு" onclick="promSet('${k}','')">✕</button>`:''}</div>
+  ${p?`<small class="${promLeft(p.date)<=0?'red':'grn'}" style="margin-top:4px"><b>${promLbl(p.date)}</b></small>`:''}`;
+}
+function promHomeHtml(){
+  const a=credDue().filter(c=>{const d=promDate(c.name);return d&&promLeft(d)<=0}).sort(credSort);if(!a.length)return '';
+  return `<div class="card red"><b>📞 இன்று பணம் கேட்க வேண்டியவர்கள் (${a.length})</b>${a.map(credRow).join('')}</div>`;
+}
+const credRow=c=>`<div style="border-top:1px solid var(--ln);padding:12px 0"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px"><a href="javascript:void(0)" onclick="credModalClose();credOpen('${ek(c.name.toLowerCase())}')"><b>${E(c.name)}</b></a><b class="red">${M(c.due)}</b></div>${credTools(c)}</div>`;
+function credModalClose(){const o=$('credModal');if(o)o.remove()}
+function credModal(){
+  const a=credDue().sort(credSort),old=$('credModal'),top=old?old.firstElementChild.scrollTop:0;credModalClose();if(!a.length)return;
+  const o=document.createElement('div');o.id='credModal';
+  o.style.cssText='position:fixed;inset:0;z-index:58;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px';
+  o.innerHTML=`<div role="dialog" aria-label="Credit நினைவூட்டல்" style="background:#fff;border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:86vh;overflow:auto;box-shadow:0 8px 30px #0005"><b style="font-size:17px">💰 வர வேண்டிய பணம் (${a.length})</b><div class="red" style="font-size:24px;font-weight:800;margin:4px 0 10px">${M(a.reduce((t,c)=>t+c.due,0))}</div>${a.map(credRow).join('')}<button style="width:100%" onclick="credModalClose()">சரி, பார்த்தேன்</button></div>`;
+  document.body.appendChild(o);o.firstElementChild.scrollTop=top;
+}
+function credSlot(){const h=new Date().getHours(),x=CRED_HRS.filter(v=>h>=v).pop();return x?today()+'-'+x:''}
+function credAsk(){
+  try{
+    if(document.hidden||(pinOn()&&sessionStorage.getItem('spb_unlocked')!=='1'))return;
+    const s=credSlot();if(!s||localStorage.getItem(CSLOT_K)===s)return;
+    if($('carModal')||$('credModal')||editId!==null||/^(INPUT|SELECT|TEXTAREA|IFRAME)$/.test((document.activeElement||{}).tagName||''))return;   // எழுதும்போது இடையூறு வேண்டாம்; பிறகு மீண்டும் முயலும்
+    if(!credDue().length)return;
+    sset(CSLOT_K,s);credModal();
+  }catch(e){}
+}
+setInterval(credAsk,20000);
+/* ---- Google Calendar: App மூடியிருந்தாலும் Notification ---- */
+const credCal=()=>{try{return JSON.parse(localStorage.getItem(CCAL_K)||'{}')||{}}catch(e){return{}}};
+const credCalPut=o=>sset(CCAL_K,JSON.stringify(o));
+const credCalOn=()=>!!credCal().on;
+const evAt=(d,h,m)=>({dateTime:d+'T'+String(h).padStart(2,'0')+':'+m+':00+05:30',timeZone:'Asia/Kolkata'});
+const credUrl='https://pashameed-art.github.io/SALE-PROFIT-BOOK/';
+async function credCalDrop(id){try{await calApi('DELETE',id);return true}catch(e){remToast('⚠️ Calendar நிகழ்வை நீக்க முடியவில்லை. Calendar app-ல் நீக்கவும்.');return false}}
+let credBusy=false;
+/* ON + பாக்கி உண்டு → தினசரி 11 / 7 நிகழ்வுகள்; பாக்கி இல்லை அல்லது OFF → நீக்கு */
+async function credCalEnsure(){
+  if(credBusy)return;const want=credCalOn()&&credDue().length>0,c0=credCal();
+  if(!CRED_HRS.some(h=>want?!c0['h'+h]:c0['h'+h]))return;
+  credBusy=true;
+  try{
+    for(const h of CRED_HRS){
+      const c=credCal(),id=c['h'+h];
+      if(want&&!id){
+        const j=await calApi('POST','',{summary:'💰 Credit பாக்கி வசூல் — Sale Profit Book',description:'யாரிடம் எவ்வளவு என்று App-ல் பார்க்கவும்:\n'+credUrl,start:evAt(today(),h,'00'),end:evAt(today(),h,'15'),recurrence:['RRULE:FREQ=DAILY'],transparency:'transparent',reminders:{useDefault:false,overrides:[{method:'popup',minutes:0}]}});
+        if(!j||!j.id)throw new Error('Calendar பதில் இல்லை');
+        const n=credCal();n['h'+h]=j.id;credCalPut(n);
+      }else if(!want&&id){await calApi('DELETE',id);const n=credCal();delete n['h'+h];credCalPut(n)}
+    }
+    remToast(want?'✅ தினமும் 11 AM, 7 PM Phone Notification வரும்.':'✅ தினசரி Phone Notification நிறுத்தப்பட்டது.');
+  }catch(e){remToast('⚠️ Google Calendar: '+(e.message||e)+'. Credit tab-ல் மீண்டும் முயற்சிக்கவும்.')}
+  credBusy=false;if(tab==='credit')render();
+}
+function credCalTog(){if(credBusy)return;const c=credCal();c.on=!c.on;credCalPut(c);render();credCalEnsure()}
+function credCalCard(){
+  const c=credCal(),all=CRED_HRS.every(h=>c['h'+h]),any=CRED_HRS.some(h=>c['h'+h]),bad=c.on?!all:any;
+  return `<div class="card"><b>⏰ தினமும் 11 AM, 7 PM</b><small>பணம் வரும் வரை App-ல் பட்டியல் தானாகக் காட்டும். App மூடியிருந்தாலும் தெரிய Phone Notification-ஐ ON செய்யவும் (Google Calendar).</small>
+  <button class="s" onclick="credCalTog()">📲 Phone Notification: ${c.on?(all?'ON ✅':'ON (சேரவில்லை)'):'OFF'}</button>${bad?' <button class="s" onclick="credCalEnsure()">🔁 மீண்டும் முயற்சி</button>':''}</div>`;
+}
+async function promCal(k,quiet){
+  const key=dk(k),p=proms().find(x=>x.key===key),c=ledger().find(x=>x.name.toLowerCase()===key);if(!p||!c)return;
+  const m=mobOf(c.name),date=p.date,nh=new Date().getHours(),hr=date===today()&&nh>=11?19:11;
+  if(date<today()||(date===today()&&nh>=19)){if(!quiet)alert('இந்த நேரம் கடந்துவிட்டது. புதிய தேதியைத் தேர்ந்தெடுக்கவும்.');return}
+  const b={summary:'📞 '+c.name+' '+M(c.due)+' — இன்று பணம் தரும் நாள்',description:[m?'Call: +91'+m:'','பாக்கி: '+M(c.due),credUrl].filter(Boolean).join('\n'),start:evAt(date,hr,'00'),end:evAt(date,hr,'15'),reminders:{useDefault:false,overrides:[{method:'popup',minutes:0}]}};
+  try{
+    remToast('📲 Google Calendar-ல் சேர்க்கிறது…');
+    let j=p.calId?await calApi('PUT',p.calId,b):null;if(!j)j=await calApi('POST','',b);
+    if(!j||!j.id)throw new Error('Calendar பதில் இல்லை');
+    const a=proms(),q=a.find(x=>x.key===key);
+    if(!q){credCalDrop(j.id);return}
+    q.calId=j.id;q.calDate=date;promPut(a);remToast('✅ '+fd(date)+(hr===11?' காலை 11':' இரவு 7')+' மணிக்கு Phone Notification வரும்.');credRefresh();
+  }catch(e){remToast('⚠️ Calendar-ல் சேரவில்லை ('+(e.message||e)+').'+(quiet?' "📲 Phone Alert" தட்டவும்.':''))}
+}
 
 /* ---------- PARTY: Mansoor / Mydeen / Supplier ---------- */
 const PK={Mansoor:'saleProfitBookMansoorV1',Mydeen:'saleProfitBookMydeenV1',Supplier:'saleProfitBookSupplierV1'},OPEN='spb_mansoor_opening_balance_v731';
@@ -909,7 +1031,7 @@ async function pinCheck(pin){const s=localStorage.getItem(PIN_KEY);if(!s)return 
 let lockTries=0,lockUntil=0,hiddenAt=0;
 function lockShow(){const l=$('lock');l.style.display='flex';$('lockPin').value='';$('lockMsg').textContent='';$('lockFp').style.display=fpOn()?'inline-block':'none';if(fpOn())setTimeout(fpUnlock,350);else{try{$('lockPin').focus()}catch(e){}}}
 function lockIfNeeded(){if(pinOn()&&sessionStorage.getItem('spb_unlocked')!=='1')lockShow()}
-function lockOk(){lockTries=0;sessionStorage.setItem('spb_unlocked','1');$('lock').style.display='none';$('lockPin').value='';setTimeout(carAsk,300);setTimeout(autoBak,2500)}
+function lockOk(){lockTries=0;sessionStorage.setItem('spb_unlocked','1');$('lock').style.display='none';$('lockPin').value='';setTimeout(carAsk,300);setTimeout(credAsk,700);setTimeout(autoBak,2500)}
 /* ---------- FINGERPRINT (WebAuthn) ---------- */
 const FP_KEY='spb_fp_cred';
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
@@ -951,7 +1073,7 @@ async function unlock(){
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now()}
   else if(pinOn()&&hiddenAt&&Date.now()-hiddenAt>5*60*1000){sessionStorage.removeItem('spb_unlocked');lockShow()}
-  else{setTimeout(carAsk,300);setTimeout(autoBak,2500)}
+  else{setTimeout(carAsk,300);setTimeout(credAsk,700);setTimeout(autoBak,2500)}
 });
 function pinCard(){
   const on=pinOn(),f=(id,l)=>`<label>${l}</label><input id="${id}" type="password" inputmode="numeric" maxlength="6" autocomplete="off">`;
@@ -959,7 +1081,7 @@ function pinCard(){
   ${on?f('pnC','தற்போதைய PIN'):''}${f('pnA',on?'புதிய PIN (4–6 இலக்கம்)':'PIN (4–6 இலக்கம்)')}${f('pnB','PIN மீண்டும்')}
   <button onclick="pinSave()">${on?'PIN மாற்று':'PIN அமை'}</button>${on?' <button class="d" style="padding:10px 14px;font-size:14px" onclick="pinRemove()">PIN நீக்கு</button>':''}
   ${on?`<div style="margin-top:12px"><b>🔐 Fingerprint</b><small>${fpOn()?'ON — app திறக்கும்போது Fingerprint கேட்கும்':'OFF'}</small>${fpOn()?'<button class="s" onclick="fpDisable()">Fingerprint நிறுத்து</button>':'<button onclick="fpEnable()">🔐 Fingerprint இயக்கு</button>'}</div>`:''}
-  <small style="margin-top:8px">⚠️ PIN மறந்தால் மீட்க முடியாது; PIN அமைக்கும்போது backup file தானாக download ஆகும். இந்த PIN Sale Profit Book-ஐத் திறப்பதற்கு மட்டும். Ledger, Bike, Home Expense ஆகியவை அவற்றின் சொந்த முகவரியில் PIN இல்லாமல் திறக்கும்.</small></div>`;
+  <small style="margin-top:8px">⚠️ PIN மறந்தால் மீட்க முடியாது; PIN அமைக்கும்போது backup file தானாக download ஆகும். இந்த PIN Sale Profit Book-ஐத் திறப்பதற்கு மட்டும். Bike, Home Expense ஆகியவை அவற்றின் சொந்த முகவரியில் PIN இல்லாமல் திறக்கும்.</small></div>`;
 }
 async function pinSave(){
   try{
@@ -1493,8 +1615,13 @@ function remCalUrl(r){
 }
 /* ---- Google Calendar API (தானாக) ---- */
 let cTok=null,cExp=0,cCli=null,cRej=null;
-async function gCalToken(){
-  if(cTok&&Date.now()<cExp)return cTok;
+let cPend=null;
+function gCalToken(){
+  if(cTok&&Date.now()<cExp)return Promise.resolve(cTok);
+  if(!cPend){cPend=gCalTokenNew();const f=()=>{cPend=null};cPend.then(f,f)}   // ஒரே நேரத்தில் இரண்டு அனுமதி கேட்காது
+  return cPend;
+}
+async function gCalTokenNew(){
   await gLoad();
   return new Promise((ok,no)=>{
     const cb=r=>{if(r&&r.access_token){cTok=r.access_token;cExp=Date.now()+Math.max(60,(Number(r.expires_in)||3600)-120)*1000;ok(cTok)}else no(new Error('Google authorization முடியவில்லை'+(r&&r.error?' ('+r.error+')':'')))};
@@ -2778,6 +2905,6 @@ function render(){
   $('nav').innerHTML=`<div class="nr">${['home','hist','stock','exp','credit','party','bak'].map(nb).join('')}</div><div class="nr apps"><span class="lbl">Apps</span>${['bike','hexp','police'].map(nb).join('')}</div>`;  try{bellUpd()}catch(e){}
   try{plHint();nearUpd()}catch(e){}
 }
-try{polRestore()}catch(e){}render();lockIfNeeded();setTimeout(shareIn,500);setTimeout(carAsk,600);setTimeout(autoBak,3000);
+try{polRestore()}catch(e){}render();lockIfNeeded();setTimeout(shareIn,500);setTimeout(carAsk,600);setTimeout(credAsk,1000);setTimeout(autoBak,3000);
 </script><script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('./sw-v9.js').catch(function(){})});</script>
 </body></html>
