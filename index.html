@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.91</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.92</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -310,8 +310,8 @@ function carryHist(f,t,net){
   const cf=dcFin(net,f),done=!!shDone()[f];
   if(cf.carry===0&&net>=0&&cf.fin<=0)return '';
   let h='';
-  if(cf.carry!==0)h+=`<div class="k">${cf.carry<0?'முந்தைய நஷ்டம்':'முந்தைய இருப்பு (பங்கு எடுக்கவில்லை)'}<b class="${cf.carry<0?'red':'grn'}">${M(cf.carry)}</b></div><div class="k">இறுதி Net Profit<b class="${cf.fin<0?'red':'grn'}">${M(cf.fin)}</b></div>`;
-  if(cf.fin<0)h+=`<div class="k" style="grid-column:1/-1;background:#fff4e5">➡️ ${M(cf.fin)} நஷ்டம் அடுத்த நாளுக்குச் செல்கிறது (பங்கு இல்லை)</div>`;
+  if(cf.carry!==0)h+=`<div class="k">${cf.carry<0?'முந்தைய பற்று':'முந்தைய இருப்பு (பங்கு எடுக்கவில்லை)'}<b class="${cf.carry<0?'red':'grn'}">${M(cf.carry)}</b></div><div class="k">இறுதி Net Profit<b class="${cf.fin<0?'red':'grn'}">${M(cf.fin)}</b></div>`;
+  if(cf.fin<0)h+=`<div class="k" style="grid-column:1/-1;background:#fff4e5">➡️ ${M(cf.fin)} பற்று அடுத்த நாளுக்குச் செல்கிறது (பங்கு இல்லை)</div>`;
   else if(cf.fin>0){
     const sh=dcN()>1?` • பங்கு: ${M(cf.fin/dcN())} (÷ ${dcN()})`:'';
     h+=done?`<div class="k" style="grid-column:1/-1">✔ பங்கு எடுக்கப்பட்டது${sh}<button class="s" style="margin-top:6px" onclick="shMark('${f}',false)">↩️ மாற்று (எடுக்கவில்லை)</button></div>`
