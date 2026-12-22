@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.97</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.98</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -398,6 +398,14 @@ function stockPanel(){
     <div style="margin-top:12px"><b style="font-size:14px">சமீபத்திய Stock பதிவுகள்</b>${mv.map(m=>`<div class="row"><div>${fd(m.date)}<small>${E(m.type==='Stock Out'?'➖ Stock Out'+(m.note?' • '+m.note:''):'➕ Stock In'+(m.bill?' • Bill '+m.bill:''))}</small></div><div>${N(m.meter)} m <button class="d" onclick="smDel('${ek(m.id)}')">🗑️</button></div></div>`).join('')||'<small>பதிவுகள் இல்லை</small>'}</div></div>`}
   return '';
 }
+/* 0 Stock Items மறைந்திருக்கும்; தேவைப்பட்டால் மட்டும் காட்டு (minus Stock எப்போதும் தெரியும்) */
+let zOpen=false;
+function stockRows(it){
+  const row=(i,x)=>{const s=stockOf(i.name);return `<div class="row"><div style="min-width:0;overflow-wrap:anywhere"><b>${E(i.name)}</b><small>₹${i.rate}/${ulbl(i.name)}${i.min?' • min '+i.min:''}</small></div><div style="text-align:right;flex:none"><b class="${s<=0?'red':''}">${qtyS(i.name,s)}</b><div style="display:flex;gap:4px;margin-top:4px"><button class="d" style="background:#e3f1ef;color:#0f766e" onclick="iAct('edit',${x})">✏️</button> <button class="d" style="background:#e6f6ea;color:#13804a" onclick="iAct('in',${x})">➕</button> <button class="d" style="background:#fff4e0;color:#b36b00" onclick="iAct('out',${x})">➖</button> <button class="d" onclick="iAct('del',${x})">🗑️</button></div></div></div>`};
+  const z=[],h=[];it.forEach((i,x)=>{(stockOf(i.name)===0?z:h).push(row(i,x))});
+  if(!it.length)return '<small>Items இல்லை</small>';
+  return (h.join('')||'<small>Stock உள்ள Item இல்லை</small>')+(z.length?`<button class="s" style="width:100%" onclick="zOpen=!zOpen;render()">${zOpen?'🙈 0 Stock Items மறை':'👁️ 0 Stock Items காட்டு'} (${z.length})</button>${zOpen?z.join(''):''}`:'');
+}
 function vStock(){
   const it=sortedItems();
   return `${pbPanel()}${pbCard()}${stockPanel()}<div class="card"><b>➕ Item / Stock</b>
@@ -407,7 +415,7 @@ function vStock(){
   <label>அலகு</label><select id="sUnit"><option value="">தானாக (Socks = எண்ணிக்கை)</option><option value="m">மீட்டர் (m)</option><option value="pcs">எண்ணிக்கை (Number)</option></select>
   <button onclick="saveItem()">Save</button></div>
   <div class="card"><div onclick="slToggle()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><b>📦 Stock பட்டியல் (${it.length} Items)</b><span id="slArr" style="color:var(--g);font-weight:700;font-size:13px">${slOpen||iEdit||sOut||sIn?'▲ மூடு':'▼ பார்க்க'}</span></div>${stockTotHtml()}
-  <div id="slBody" class="${slOpen||iEdit||sOut||sIn?'':'hide'}">${it.map((i,x)=>{const s=stockOf(i.name);return `<div class="row"><div style="min-width:0;overflow-wrap:anywhere"><b>${E(i.name)}</b><small>₹${i.rate}/${ulbl(i.name)}${i.min?' • min '+i.min:''}</small></div><div style="text-align:right;flex:none"><b class="${s<=0?'red':''}">${qtyS(i.name,s)}</b><div style="display:flex;gap:4px;margin-top:4px"><button class="d" style="background:#e3f1ef;color:#0f766e" onclick="iAct('edit',${x})">✏️</button> <button class="d" style="background:#e6f6ea;color:#13804a" onclick="iAct('in',${x})">➕</button> <button class="d" style="background:#fff4e0;color:#b36b00" onclick="iAct('out',${x})">➖</button> <button class="d" onclick="iAct('del',${x})">🗑️</button></div></div></div>`}).join('')||'<small>Items இல்லை</small>'}</div></div>`;
+  <div id="slBody" class="${slOpen||iEdit||sOut||sIn?'':'hide'}">${stockRows(it)}</div></div>`;
 }
 function iAct(k,idx){
   const it=sortedItems()[idx];if(!it)return;const n=it.name;
