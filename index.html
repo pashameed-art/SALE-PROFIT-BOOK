@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.93</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.94</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -188,8 +188,8 @@ function vHome(){
   <label>Mobile (விருப்பம்)</label><input id="eMob" type="tel" inputmode="numeric" maxlength="12" placeholder="WhatsApp reminder-க்கு" value="${E(ed&&ed.customer?mobOf(ed.customer):'')}">${chipBox(recentCust(5).map(n=>chip("pickCust(this.dataset.n,'e')",n)).join(''))}<label>📅 பணம் தரும் நாள் (விருப்பம்)</label><input id="eProm" type="date" value="${ed&&ed.customer?promDate(ed.customer):''}"></div>
   <small id="eCalc"></small><button onclick="saveEntry()">${ed?'Update Entry':'Save Entry'}</button>${ed?'<button class="s" onclick="editId=null;render()">Cancel</button>':''}</div>
   ${ed?'':mixHtml(it)}
-  ${ed?'':dashHtml(low)}
   ${ed?'':promHomeHtml()}
+  ${ed?'':dashHtml(low)}
   ${ed?'':remAlertHtml()}
   ${ed?'':nearHtml()}
   ${ed?'':credDueHtml()}
@@ -917,15 +917,16 @@ function inst(){if(ip){ip.prompt();ip=null;const b=$('ib');if(b)b.classList.add(
 function dBox(){
   const a=rd(KEY.entries).filter(x=>(!dF||x.date>=dF)&&(!dT||x.date<=dT));
   const S=k=>a.reduce((t,x)=>t+(k==='meter'?mq(x):N(x[k])),0);
-  return `<div class="g" style="margin-top:8px"><div class="k">📏 Meter<b>${Math.round(S('meter')*100)/100}</b></div><div class="k">💰 Sale<b>${M(S('sale'))}</b></div><div class="k">🧾 Purchase<b>${M(S('purchase'))}</b></div><div class="k">📈 Profit<b>${M(S('profit'))}</b></div></div>`;
+  const t=today(),L=!dF&&!dT?'எல்லா தேதிகளும்':dF===t&&dT===t?'இன்று':dF===dT?fd(dF):(dF?fd(dF):'ஆரம்பம்')+' – '+(dT?fd(dT):'இன்று வரை');
+  return `<small style="font-weight:700">📅 ${L}</small><div class="g" style="margin-top:8px"><div class="k">📏 Meter<b>${Math.round(S('meter')*100)/100}</b></div><div class="k">💰 Sale<b>${M(S('sale'))}</b></div><div class="k">🧾 Purchase<b>${M(S('purchase'))}</b></div><div class="k">📈 Profit<b>${M(S('profit'))}</b></div></div>`;
 }
 function dSet(f,tt){dF=f;dT=tt;$('dF').value=f;$('dT').value=tt;$('dBox').innerHTML=dBox()}
 function dashHtml(low){
   return `${low.length?`<div class="card red"><b>⚠️ Low Stock</b>${low.map(i=>`<small>${E(i.name)}: ${qtyS(i.name,stockOf(i.name))}</small>`).join('')}</div>`:''}
+  <div class="card" id="dBox">${dBox()}</div>
   <div class="card"><b>📅 Date Summary</b><small>தேதி தேர்ந்தெடுக்காவிட்டால் எல்லா தேதிகளும்</small>
   <div class="g"><div><label>Date From</label><input type="date" id="dF" value="${dF}" onchange="dF=this.value;$('dBox').innerHTML=dBox()"></div><div><label>Date To</label><input type="date" id="dT" value="${dT}" onchange="dT=this.value;$('dBox').innerHTML=dBox()"></div></div>
-  <button class="s" onclick="dSet(today(),today())">Today</button> <button class="s" onclick="const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);dSet(ymd(d),today())">This Week</button> <button class="s" onclick="dSet(today().slice(0,8)+'01',today())">This Month</button> <button class="s" onclick="dSet('','')">Clear</button>
-  <div id="dBox">${dBox()}</div></div>
+  <button class="s" onclick="dSet(today(),today())">Today</button> <button class="s" onclick="const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);dSet(ymd(d),today())">This Week</button> <button class="s" onclick="dSet(today().slice(0,8)+'01',today())">This Month</button> <button class="s" onclick="dSet('','')">Clear</button></div>
   <div class="card"><div onclick="deToggle()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><b>📋 Day-end Report</b><span id="deArr" style="color:var(--g);font-weight:700;font-size:13px">${deOpen?'▲ மூடு':'▼ பார்க்க'}</span></div>
   <div id="deBody" class="${deOpen?'':'hide'}">
   <div class="g"><div><label>தேதி</label><input type="date" id="deIn" value="${deD}" onchange="deD=this.value||today();$('deBox').innerHTML=deBox()"></div><div style="align-self:end"><button class="s" style="margin:0;width:100%" onclick="deD=today();$('deIn').value=deD;$('deBox').innerHTML=deBox()">Today</button></div></div>
