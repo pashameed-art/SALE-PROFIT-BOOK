@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.92</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.93</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -308,9 +308,11 @@ function socksHdr(a){
 function carryHist(f,t,net){
   if(!f||f!==t)return '';
   const cf=dcFin(net,f),done=!!shDone()[f];
-  if(cf.carry===0&&net>=0&&cf.fin<=0)return '';
+  if(!cf.adj&&net>=0&&cf.fin<=0)return '';
   let h='';
-  if(cf.carry!==0)h+=`<div class="k">${cf.carry<0?'முந்தைய பற்று':'முந்தைய இருப்பு (பங்கு எடுக்கவில்லை)'}<b class="${cf.carry<0?'red':'grn'}">${M(cf.carry)}</b></div><div class="k">இறுதி Net Profit<b class="${cf.fin<0?'red':'grn'}">${M(cf.fin)}</b></div>`;
+  if(cf.pend)h+=`<div class="k" style="grid-column:1/-1">⏳ வராத Credit Profit<b class="red">${M(-cf.pend)}</b><small>பணம் வந்த நாளில் கணக்கில் சேரும்</small></div>`;
+  if(cf.recv)h+=`<div class="k" style="grid-column:1/-1">✅ இன்று வந்த Credit Profit<b class="grn">${M(cf.recv)}</b></div>`.replace('இன்று',f===today()?'இன்று':'அன்று');
+  if(cf.adj)h+=`${cf.carry===0?'':`<div class="k">${cf.carry<0?'முந்தைய பற்று':'முந்தைய இருப்பு (பங்கு எடுக்கவில்லை)'}<b class="${cf.carry<0?'red':'grn'}">${M(cf.carry)}</b></div>`}<div class="k"${cf.carry===0?' style="grid-column:1/-1"':''}>இறுதி Net Profit<b class="${cf.fin<0?'red':'grn'}">${M(cf.fin)}</b></div>`;
   if(cf.fin<0)h+=`<div class="k" style="grid-column:1/-1;background:#fff4e5">➡️ ${M(cf.fin)} பற்று அடுத்த நாளுக்குச் செல்கிறது (பங்கு இல்லை)</div>`;
   else if(cf.fin>0){
     const sh=dcN()>1?` • பங்கு: ${M(cf.fin/dcN())} (÷ ${dcN()})`:'';
@@ -2114,7 +2116,7 @@ function dcLinesTbl(d){
   L.push(dcRow('Profit',dcRs(tF)));
   L.push(dcRow('Expense',dcRs(tE)));
   L.push(dcRow('NET PROFIT',dcRs(tF-tE)));
-  {const cf=dcFin(tF-tE,d);if(cf.carry!==0){L.push(dcRow(cf.carry<0?'PREV LOSS':'PREV BALANCE',dcRs(cf.carry)));L.push(dcRow('FINAL NET',dcRs(cf.fin)))}
+  {const cf=dcFin(tF-tE,d);dcCredRows(cf).forEach(v=>L.push(dcRow(v[0],dcRs(v[1]))));if(cf.adj){if(cf.carry!==0)L.push(dcRow(cf.carry<0?'PREV LOSS':'PREV BALANCE',dcRs(cf.carry)));L.push(dcRow('FINAL NET',dcRs(cf.fin)))}
    if(cf.fin<0)L.push('CARRY FWD: '+dcNum(cf.fin));else if(dcN()>1)L.push(dcShareLine(cf.fin))}
   if(localStorage.getItem('spb_dc_pay')==='1'){
     const pay={};ent.forEach(x=>{const p=x.paidBy||'Cash';pay[p]=(pay[p]||0)+N(x.sale)});
@@ -2161,7 +2163,7 @@ function dcLinesSec(d){
   L.push(row('EXPENSE',dcRs(x.exp)));
   L.push(bar);
   L.push(row('NET PROFIT',dcRs(x.net)));
-  {const cf=dcFin(x.net,d);if(cf.carry!==0){L.push(row(cf.carry<0?'PREV LOSS':'PREV BALANCE',dcRs(cf.carry)));L.push(row('FINAL NET',dcRs(cf.fin)))}
+  {const cf=dcFin(x.net,d);dcCredRows(cf).forEach(v=>L.push(row(v[0],dcRs(v[1]))));if(cf.adj){if(cf.carry!==0)L.push(row(cf.carry<0?'PREV LOSS':'PREV BALANCE',dcRs(cf.carry)));L.push(row('FINAL NET',dcRs(cf.fin)))}
    if(cf.fin<0)L.push('CARRY FWD: '+dcNum(cf.fin));else if(dcN()>1)L.push(dcShareLine(cf.fin))}
   L.push(dbl);
   if(localStorage.getItem('spb_dc_pay')==='1'){
@@ -2182,14 +2184,39 @@ const SHD_K='spb_share_done',SHF_K='spb_share_from';
 const shDone=()=>{try{return JSON.parse(localStorage.getItem(SHD_K)||'{}')||{}}catch(e){return{}}};
 const shFrom=()=>{let f=localStorage.getItem(SHF_K);if(!f){f=today();try{localStorage.setItem(SHF_K,f)}catch(e){}}return f};
 function shMark(d,on){const o=shDone();if(on)o[d]=1;else delete o[d];localStorage.setItem(SHD_K,JSON.stringify(o));render()}
-function dcCarry(d){
+/* Credit Profit: விற்ற நாளில் அல்ல, பணம் வந்த நாளில். பகுதி பணம் வந்தால் அதே விகிதத்தில். பழைய பாக்கி முதலில் கழியும்.
+   CR_FROM-க்கு முந்தைய Credit விற்பனை பழைய முறையிலேயே (விற்ற நாளில்) — இருமுறை எண்ணாமல் இருக்க. */
+const CR_FROM='2026-12-21';
+function credProfit(){
+  const pend={},recv={},by={},g=k=>by[k]||(by[k]={s:[],p:[]}),add=(o,k,v)=>{o[k]=(o[k]||0)+v};
+  const ck=n=>nm(n||'(பெயர் இல்லை)').toLowerCase(),srt=(a,b)=>String(a.date).localeCompare(String(b.date))||N(a.id)-N(b.id);
+  rd(KEY.entries).forEach(x=>{if(x.paidBy==='Credit'&&N(x.sale)>0)g(ck(x.customer)).s.push(x)});
+  rd(KEY.pay).forEach(x=>{if(nm(x.customer))g(ck(x.customer)).p.push(x)});
+  Object.values(by).forEach(({s,p})=>{
+    s.sort(srt);const ps=p.sort(srt).map(x=>({d:String(x.date),a:N(x.amount)}));let i=0;
+    s.forEach(x=>{
+      const sd=String(x.date),amt=N(x.sale),on=sd>=CR_FROM;let left=amt;
+      if(on)add(pend,sd,N(x.profit));
+      while(left>0.004&&i<ps.length){
+        const t=Math.min(left,ps[i].a);
+        if(on&&t>0){const pr=N(x.profit)*t/amt;if(ps[i].d<=sd)add(pend,sd,-pr);else add(recv,ps[i].d,pr)}
+        left-=t;ps[i].a-=t;if(ps[i].a<=0.004)i++;
+      }
+    });
+  });
+  const r2=o=>{Object.keys(o).forEach(k=>{o[k]=Math.round(o[k]*100)/100;if(!o[k])delete o[k]});return o};
+  return{pend:r2(pend),recv:r2(recv)};
+}
+function dcCarry(d,cp){
   const net={};
   rd(KEY.entries).forEach(x=>{const k=String(x.date||'');if(k&&k<d)net[k]=(net[k]||0)+N(x.profit)});
   rd(KEY.exp).forEach(x=>{const k=String(x.date||'');if(k&&k<d)net[k]=(net[k]||0)-N(x.amount)});
+  cp=cp||credProfit();Object.keys(cp.pend).forEach(k=>{if(k<d)net[k]=(net[k]||0)-cp.pend[k]});Object.keys(cp.recv).forEach(k=>{if(k<d)net[k]=(net[k]||0)+cp.recv[k]});
   const dn=shDone(),fr=shFrom();let c=0;Object.keys(net).sort().forEach(k=>{const f=net[k]+c;c=f<0?f:((k<fr||dn[k])?0:f)});
   return Math.round(c*100)/100;
 }
-function dcFin(net,d){const c=dcCarry(d),f=Math.round((net+c)*100)/100;return{carry:c,fin:f}}
+function dcFin(net,d){const cp=credProfit(),pend=cp.pend[d]||0,recv=cp.recv[d]||0,c=dcCarry(d,cp),f=Math.round((net-pend+recv+c)*100)/100;return{carry:c,fin:f,pend,recv,adj:!!(c||pend||recv)}}
+const dcCredRows=cf=>[cf.pend?['CREDIT NOT RECEIVED',-cf.pend]:0,cf.recv?['CREDIT RECEIVED',cf.recv]:0].filter(Boolean);
 const dcShareLine=net=>'SHARE: '+dcNum(net)+' / '+dcN()+' = '+dcNum(net/dcN());
 function dcNset(){const v=prompt('Net Profit-ஐ எத்தனை பேர் பிரித்துக்கொள்கிறீர்கள்? (1 = பங்கு வரி வேண்டாம்)',dcN());if(v===null)return;const n=Math.round(+v);if(!(n>=1&&n<=10))return alert('1 முதல் 10 வரை உள்ளிடவும்.');try{localStorage.setItem('spb_dc_n',String(n))}catch(e){}dcSet(dcDay());render()}
 
@@ -2332,7 +2359,7 @@ tr.t td{background:#f0f0f0;font-size:16px}
 <tr class="t"><td></td><td>TOTAL</td><td class="n">${r2(tM)} m${tP>0?' + '+r2(tP)+' pcs':''}</td><td class="n">${m2(tS)}</td><td class="n">${m2(tU)}</td><td class="n">${m2(tF)}</td></tr></table>
 <h3>EXPENSE</h3>
 <table><tr><th>#</th><th>EXPENSE</th><th>AMOUNT</th></tr>${er}<tr class="t"><td></td><td>TOTAL EXPENSE</td><td class="n">${m2(tE)}</td></tr></table>
-<div class="sum"><div><span>Total Profit</span><span>${m2(tF)}</span></div><div><span>Total Expense</span><span>${m2(tE)}</span></div><div class="net"><span>NET PROFIT</span><span>${m2(tF-tE)}</span></div>${(()=>{const cf=dcFin(tF-tE,d);return (cf.carry!==0?`<div><span>${cf.carry<0?'Previous Loss (carry)':'Previous Balance (not shared)'}</span><span>${m2(cf.carry)}</span></div><div class="net"><span>FINAL NET</span><span>${m2(cf.fin)}</span></div>`:'')+(cf.fin<0?`<div class="sh"><span>CARRY FORWARD (next day)</span><span>${m2(cf.fin)}</span></div>`:dcN()>1?`<div class="sh"><span>SHARE (Net Profit ÷ ${dcN()})</span><span>${dcNum(cf.fin)} / ${dcN()} = ${dcNum(cf.fin/dcN())}</span></div>`:'')})()}</div>
+<div class="sum"><div><span>Total Profit</span><span>${m2(tF)}</span></div><div><span>Total Expense</span><span>${m2(tE)}</span></div><div class="net"><span>NET PROFIT</span><span>${m2(tF-tE)}</span></div>${(()=>{const cf=dcFin(tF-tE,d);return dcCredRows(cf).map(v=>`<div><span>${v[0]==='CREDIT RECEIVED'?'Credit Profit (received today)':'Credit Profit (not received)'}</span><span>${m2(v[1])}</span></div>`).join('')+(cf.adj?`${cf.carry!==0?`<div><span>${cf.carry<0?'Previous Loss (carry)':'Previous Balance (not shared)'}</span><span>${m2(cf.carry)}</span></div>`:''}<div class="net"><span>FINAL NET</span><span>${m2(cf.fin)}</span></div>`:'')+(cf.fin<0?`<div class="sh"><span>CARRY FORWARD (next day)</span><span>${m2(cf.fin)}</span></div>`:dcN()>1?`<div class="sh"><span>SHARE (Net Profit ÷ ${dcN()})</span><span>${dcNum(cf.fin)} / ${dcN()} = ${dcNum(cf.fin/dcN())}</span></div>`:'')})()}</div>
 ${pay}
 <div class="f">Printed ${fd(today())} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</div>`;
 }
