@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V9.99</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V10.0</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -178,6 +178,7 @@ function vHome(){
   return `${bb}  <div class="card"><b>${ed?'✏️ Entry Edit':'📝 New Entry'}</b>${vBar('e','voiceSale')}
   <label>Date</label><input type="date" id="eDate" value="${ed?ed.date:t}">
   <label>Place</label><input id="ePlace" autocomplete="off" autocapitalize="words" oninput="plInline(event);plHint();plSug()" onfocus="this.select();plSug(true)" onchange="plNorm()" onkeydown="if(event.key==='Enter')plEnter(event)" value="${E(ed?ed.place||'':lastPlace())}"><div id="plSug"></div><div id="plHint"></div>
+  ${(pl=>stFieldHtml('e',stInit('e',ed,pl),pl))(ed?ed.place||'':lastPlace())}
   <label>Item</label><input id="eItem" list="itemL" autocomplete="off" placeholder="Item தேடு / தேர்ந்தெடு" value="${E(ed?ed.item:'')}" onfocus="this.select()" oninput="calc()" onchange="calc()"><datalist id="itemL">${it.map(i=>`<option value="${E(i.name)}" label="${stockOf(i.name)} m">`).join('')}</datalist>${ed?'':chipBox(recentItems(6).map(n=>chip('pickItem(this.dataset.n)',n)).join(''))}
   <small id="eStock"></small>
   <div class="g"><div><label id="eMeterL">Meter</label><input id="eMeter" type="number" inputmode="decimal" step="0.01" oninput="calc()" value="${ed?ed.meter:''}"></div>
@@ -220,20 +221,99 @@ function saveEntry(){
   if(meter>st&&!confirm(`Stock ${qtyS(item,st)} மட்டுமே உள்ளது. ${qtyS(item,meter)} விற்கவா? (Stock minus ஆகும்)`))return;
   const rate=old&&old.item===item?N(old.rate)||it.rate:it.rate,purchase=rate*meter;
   const place=nm($('ePlace').value)||'Kadayanallur';sset('spb_v9_place',place);
-  const b={date:$('eDate').value||today(),place,item,meter,rate,sale,paidBy:paid,purchase,profit:sale-purchase};
-  if(old){const n={...old,...b};if(paid==='Credit')n.customer=cus;else delete n.customer;a[a.indexOf(old)]=n;editId=null}
-  else{const n={id:Date.now(),...b,time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true})};if(paid==='Credit')n.customer=cus;a.unshift(n)}
-  if(!wr(KEY.entries,a))return;if(prom)promSave(cus,prom);render();credCalEnsure();
+  const stn=stPrep('e',place),b={date:$('eDate').value||today(),place,item,meter,rate,sale,paidBy:paid,purchase,profit:sale-purchase};
+  if(old){const n={...old,...b};if(paid==='Credit')n.customer=cus;else delete n.customer;if(stn){n.station=stn.name;n.stId=stn.id}else{delete n.station;delete n.stId}a[a.indexOf(old)]=n;editId=null}
+  else{const n={id:Date.now(),...b,time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true})};if(paid==='Credit')n.customer=cus;if(stn){n.station=stn.name;n.stId=stn.id}a.unshift(n)}
+  if(!wr(KEY.entries,a))return;if(stn||!old)stCommit(stn,place,b.date);if(prom)promSave(cus,prom);render();credCalEnsure();
 }
 function editEntry(id){editId=dk(id);mixOpen=false;tab='home';render();scrollTo(0,0)}
 
+/* ---------- 🚓 STATION: Sale ↔ பயணக் குறிப்பு ↔ Police ---------- */
+const STK='spb_station',stS={e:{id:'',pl:'',auto:false},m:{id:'',pl:'',auto:false}},stPlId={e:'ePlace',m:'mPl'};
+/* "Eloor PS", "Eloor Police Station", "Eloor காவல் நிலையம்" = ஒன்றே */
+const stKey=n=>{const a=String(n||'').toLowerCase().replace(/காவல்\s*நிலையம்|police\s*station|\bp\.?\s?s\b\.?/g,' ');return fold2(a)||fold2(n)};
+const stGen=k=>/^(town|city|central|north|south|east|west|rural|taluk|traffic|harbour|allwomen|women|awps|cyber\w*|police|new|old)$/.test(k);
+const stRecs=()=>stays().filter(x=>kindOf(x)==='police'&&nm(x.hotel));
+const stNear=(a,b)=>{const x=fold2(a),y=fold2(b);return !!x&&!!y&&(x===y||(Math.min(x.length,y.length)>=4&&(x.includes(y)||y.includes(x))))};
+function stFind(name,place,hint){
+  const k=stKey(name);if(!k)return null;const m=stRecs().filter(x=>stKey(x.hotel)===k);
+  return m.find(x=>hint&&String(x.id)===String(hint))||m.find(x=>stNear(x.place,place))||(m.length===1&&!stGen(k)?m[0]:null);
+}
+const stLast=()=>{try{const o=JSON.parse(localStorage.getItem(STK)||'null');return o&&o.d===today()?o:null}catch(e){return null}};
+/* படிவம் திறக்கும்போது: Edit என்றால் பழைய Station; இல்லையெனில் இன்று கடைசியாகத் தேர்ந்தது (அதே ஊர் என்றால்) */
+function stInit(p,ed,place,keep){
+  const o=stS[p];o.pl=fold2(place);o.id='';o.auto=false;
+  if(ed){o.id=ed.stId||'';return ed.station||''}
+  if(keep!==undefined&&keep!==null){o.id=keep.id;o.auto=keep.auto;return keep.v}
+  const l=stLast();if(l&&fold2(l.place)===o.pl){o.id=l.id||'';o.auto=true;return l.name||''}
+  return '';
+}
+function stFieldHtml(p,v,place){
+  const opt=[...new Set(stRecs().map(x=>nm(x.hotel)).concat(((typeof polRes!=='undefined'&&polRes&&polRes.list)||[]).slice(0,60).map(x=>nm(x.name))))];
+  return `<label>🚓 Station (விருப்பம்)</label><input id="${p}St" list="${p}StL" autocomplete="off" autocapitalize="words" placeholder="Police Station பெயர்" value="${E(v)}" oninput="stS.${p}.auto=false;stS.${p}.id='';stDraw('${p}')"><datalist id="${p}StL">${opt.map(n=>`<option value="${E(n)}">`).join('')}</datalist><div id="${p}StS">${stChips(p,v,place)}</div>`;
+}
+function stChips(p,v,place){
+  const k=stKey(v),st=stStats(),m=stRecs().filter(x=>stNear(x.place,place)&&!(k&&stKey(x.hotel)===k)).sort((a,b)=>((st[b.id]||{}).s||0)-((st[a.id]||{}).s||0)||String(b.date||'').localeCompare(String(a.date||''))).slice(0,6);
+  if(!m.length&&!v)return '';
+  return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${m.map(x=>`<button type="button" class="xc" style="margin:0" onclick="stPick('${p}','${ek(x.id)}')">🚓 ${E(x.hotel)}</button>`).join('')}${v?`<button type="button" class="xc" style="margin:0" onclick="stPick('${p}','')">✕ Station நீக்கு</button>`:''}</div>`;
+}
+function stDraw(p){const b=$(p+'StS'),i=$(p+'St'),l=$(stPlId[p]);if(!b||!i||!l)return;const h=stChips(p,nm(i.value),l.value);if(b._h!==h){b._h=h;b.innerHTML=h}}   // மாறாவிட்டால் மீண்டும் வரையாது: தட்டும்போது பொத்தான் மறைந்துவிடும்
+function stPick(p,id){const i=$(p+'St');if(!i)return;const x=id?stRecs().find(z=>String(z.id)===dk(id)):null;i.value=x?x.hotel:'';stS[p].id=x?x.id:'';stS[p].auto=!!x;stDraw(p)}
+/* ஊர் மாறினால், தானாக நிரம்பிய Station-ஐ அகற்று (நீங்களே எழுதியது அப்படியே) */
+function stPlace(p){
+  const l=$(stPlId[p]),i=$(p+'St'),o=stS[p];if(!l||!i)return;const k=fold2(l.value);
+  if(k!==o.pl){o.pl=k;if(o.auto){i.value='';o.id='';o.auto=false}}
+  stDraw(p);
+}
+/* Save-க்கு முன்: Station-ன் id தீர்மானி. பின்: பயணக் குறிப்பில் சேர் / வருகையைப் புதுப்பி */
+function stPrep(p,place){
+  const name=nm(($(p+'St')||{}).value);if(!name)return null;
+  const x=stFind(name,place,stS[p].id);
+  return x?{id:x.id,name:x.hotel,isNew:false}:{id:Date.now()+500,name,isNew:true};
+}
+function stCommit(s,place,date){
+  if(!s){if(date===today())sset(STK,JSON.stringify({d:today(),id:'',name:'',place}));return}
+  const days=new Set(rd(KEY.entries).filter(x=>String(x.stId)===String(s.id)).map(x=>x.date)).size;let a=stays();
+  if(s.isNew){
+    const l=stLast(),k=stKey(s.name),f=(((typeof polRes!=='undefined'&&polRes&&polRes.list)||[]).filter(x=>stKey(x.name)===k)),
+      g=l&&l.la&&stKey(l.name)===k?l:(f.length===1&&!stGen(k)?f[0]:null),n={id:s.id,kind:'police',place,hotel:s.name,phone:g?String(g.phone||'').split(';')[0].trim():'',rent:0,note:'',date,visits:Math.max(1,days)};
+    if(g){n.lat=+(+g.la).toFixed(6);n.lon=+(+g.lo).toFixed(6)}
+    a.unshift(n);
+  }else a=a.map(x=>{if(String(x.id)!==String(s.id))return x;const nw=String(date)>String(x.date||'');return{...x,date:nw?date:x.date,visits:Math.max((N(x.visits)||1)+(nw?1:0),days)}});
+  if(!wr(STAYK,a))return;
+  if(date===today())sset(STK,JSON.stringify({d:today(),id:s.id,name:s.name,place}));
+}
+function stStats(f){
+  const o={};rd(KEY.entries).forEach(x=>{if(!x.station||(f&&!f(x)))return;const k=x.stId||stKey(x.station)+'|'+fold2(x.place),r=o[k]||(o[k]={s:0,p:0,n:0,d:{},last:'',name:x.station,place:x.place||''});r.s+=N(x.sale);r.p+=N(x.profit);r.n++;r.d[x.date]=1;if(String(x.date)>r.last)r.last=String(x.date)});
+  return o;
+}
+const stLine=r=>r?`<small>💰 Sale <b>${M(r.s)}</b> • Profit <b class="${r.p<0?'red':'grn'}">${M(r.p)}</b> • ${Object.keys(r.d).length} நாள் விற்பனை</small>`:'<small>இங்கே Sale இன்னும் பதியவில்லை</small>';
+function stGo(o){sset('spb_v9_place',o.place);sset(STK,JSON.stringify({d:today(),...o}));editId=null;tab='home';render();scrollTo(0,0);remToast('🛒 '+o.name+' — ஊர் சரியா என்று பார்த்து Sale பதியவும்.')}
+function stGoRec(id){const x=stRecs().find(z=>String(z.id)===dk(id));if(x)stGo({id:x.id,name:x.hotel,place:x.place||lastPlace()})}
+function stGoPol(i){
+  const x=polRes&&polRes.list[i];if(!x)return;const v=polStayRec(x);if(v)return stGoRec(ek(v.id));
+  const nmO=nm(String(x.name).replace(/police\s*station|\bps\b/ig,' ').replace(/[,\-–]+\s*$/,'')),place=x.km<=5||!nmO||stGen(stKey(x.name))?nm(polArea)||lastPlace():nmO;
+  stGo({id:'',name:nm(x.name),place,la:x.la,lo:x.lo,phone:x.phone||''});
+}
+function myStHtml(){
+  const st=stStats(),a=stRecs().sort((x,y)=>((st[y.id]||{}).s||0)-((st[x.id]||{}).s||0)||String(y.date||'').localeCompare(String(x.date||'')));if(!a.length)return '';
+  return colCard('myst','⭐ என் Station-கள் ('+a.length+')',`<small>அதிக Sale உள்ளவை மேலே.</small>`+a.map(x=>`<div class="row" style="display:block"><b>🚓 ${E(x.hotel)}</b><small>📍 ${E(x.place||'')} • ${N(x.visits)||1} முறை${x.date?' • கடைசி: '+fd(x.date):''}</small>${stLine(st[x.id])}${x.note?`<small>📝 ${E(x.note)}</small>`:''}<div style="margin-top:6px"><button class="s" style="margin:0;padding:8px 12px;font-size:13px" onclick="stGoRec('${ek(x.id)}')">🛒 இங்கே Sale</button> <a style="margin-left:10px;font-size:13px" href="${mapUrl(x)}" target="_blank" rel="noopener">🧭 Map</a>${x.phone?` <a style="margin-left:10px;font-size:13px" href="tel:${E(String(x.phone).replace(/\s/g,''))}">📞 Call</a>`:''}</div></div>`).join(''));
+}
+function stCard(){
+  const o=stStats(inR),ks=Object.keys(o).sort((a,b)=>o[b].s-o[a].s);if(!ks.length)return '';
+  const no=rd(KEY.entries).filter(x=>inR(x)&&!x.station),ns=no.reduce((t,x)=>t+N(x.sale),0);
+  return colCard('sl','🚓 Station வாரியாக ('+ks.length+')','<small>மேலே தேர்ந்த தேதி வரம்புக்கு. தட்டினால் அந்த Station-ன் பதிவுகள் வரும்.</small>'+ks.slice(0,40).map(k=>{const r=o[k];return `<div class="row" style="cursor:pointer" data-n="${E(r.name)}" onclick="hq=this.dataset.n;render();scrollTo(0,0)"><div><b>${E(r.name)}</b><small>📍 ${E(r.place)} • ${r.n} பதிவு • ${Object.keys(r.d).length} நாள்</small></div><div style="text-align:right"><b>${M(r.s)}</b><small>Profit ${M(r.p)}</small></div></div>`}).join('')+(no.length?`<small style="margin-top:8px">Station குறிக்காதவை: ${no.length} பதிவு • ${M(ns)}</small>`:''));
+}
+
 /* ---------- MIXED SALE ---------- */
+let mxF=null;   // புதிய வரி சேர்க்கும்போது Date / Place / Station மறையாமல் இருக்க
 let mxAmt='';
 function mixHtml(it){
-  if(!mixOpen)return `<div class="card"><button class="s" style="margin:0;width:100%" onclick="mixOpen=true;mx=[{},{}];mxAmt='';render()">➕ Multiple Items / Mixed Sale</button></div>`;
+  if(!mixOpen)return `<div class="card"><button class="s" style="margin:0;width:100%" onclick="mixOpen=true;mx=[{},{}];mxF=null;mxAmt='';render()">➕ Multiple Items / Mixed Sale</button></div>`;
   return `<div class="card"><b>🧾 Mixed Sale</b><small>மொத்தத் தொகையை ஒரு முறை உள்ளிட்டு, Items மற்றும் Meter / எண்ணிக்கையை மட்டும் சேர்க்கவும். தொகை Items-க்குள் தானாகப் பிரியும்.</small>
-  <label>Date</label><input type="date" id="mDt" value="${today()}">
-  <label>Place</label><input id="mPl" list="plL" autocomplete="off" value="${E(lastPlace())}">
+  <label>Date</label><input type="date" id="mDt" value="${E(mxF?mxF.dt:today())}">
+  <label>Place</label><input id="mPl" list="mPlL" autocomplete="off" oninput="stPlace('m')" value="${E(mxF?mxF.pl:lastPlace())}"><datalist id="mPlL">${placeRank().slice(0,40).map(x=>`<option value="${E(x.n)}">`).join('')}</datalist>
+  ${(pl=>stFieldHtml('m',stInit('m',null,pl,mxF&&mxF.st),pl))(mxF?mxF.pl:lastPlace())}
   <label>💰 மொத்த Amount ₹ (ஒரு முறை)</label><input id="mAmt" type="number" inputmode="decimal" placeholder="5000" value="${E(mxAmt)}" oninput="mxTot()">
   ${mx.map((r,i)=>`<div style="border-top:1px solid #eee;margin-top:8px;padding-top:6px"><input id="mxI${i}" list="itemL" autocomplete="off" placeholder="Item தேடு / தேர்ந்தெடு" value="${E(r.item||'')}" onfocus="this.select()" oninput="mxTot()" onchange="mxTot()">
   <div class="g"><input id="mxM${i}" type="number" inputmode="decimal" step="0.01" placeholder="Meter / எண்ணிக்கை" value="${E(r.meter||'')}" oninput="mxTot()"><input id="mxS${i}" type="number" inputmode="decimal" placeholder="தனித் தொகை ₹ (விருப்பம்)" value="${E(r.sale||'')}" oninput="mxTot()"></div>
@@ -245,7 +325,7 @@ function mixHtml(it){
   <div id="mxT" style="margin-top:8px;font-size:13px;color:var(--m)"></div>
   <button onclick="saveMixed()">Save Mixed Sale</button> <button class="s" onclick="mixOpen=false;mxAmt='';render()">Close</button></div>`;
 }
-function mxSync(){mxAmt=($('mAmt')||{}).value||'';mx=mx.map((_,i)=>({item:$('mxI'+i).value,meter:$('mxM'+i).value,sale:$('mxS'+i).value}))}
+function mxSync(){if($('mPl'))mxF={dt:$('mDt').value,pl:$('mPl').value,st:{v:$('mSt').value,id:stS.m.id,auto:stS.m.auto}};mxAmt=($('mAmt')||{}).value||'';mx=mx.map((_,i)=>({item:$('mxI'+i).value,meter:$('mxM'+i).value,sale:$('mxS'+i).value}))}
 function mxDel(i){mxSync();mx.splice(i,1);render()}
 /* மொத்தத் தொகையை Items-க்குள் Purchase விலை விகிதத்தில் பிரி (தனித் தொகை உள்ளிட்டவை அப்படியே) */
 function mxAlloc(){
@@ -287,12 +367,12 @@ function saveMixed(){
   const loss=rows.filter(r=>r.profit<0);
   if(loss.length&&!confirm('இந்த Items நஷ்டத்தில் உள்ளன: '+loss.map(r=>r.item).join(', ')+'. தொடரவா?'))return;
   const place=nm($('mPl').value)||'Kadayanallur';sset('spb_v9_place',place);
-  const a=rd(KEY.entries),now=Date.now(),date=$('mDt').value||today(),gid='MS'+now,time=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});
+  const a=rd(KEY.entries),now=Date.now(),date=$('mDt').value||today(),gid='MS'+now,time=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true}),stn=stPrep('m',place);
   rows.forEach((r,i)=>{const it=r.it;
     const n={id:now+i,date,place,item:r.item,meter:r.m,rate:it.rate,sale:r.sale,paidBy:paid,purchase:r.cost,profit:r.sale-r.cost,time,mixedGroup:gid};
-    if(paid==='Credit')n.customer=cus;a.unshift(n)});
+    if(paid==='Credit')n.customer=cus;if(stn){n.station=stn.name;n.stId=stn.id}a.unshift(n)});
   const prom=paid==='Credit'?$('mProm').value:'';
-  if(!wr(KEY.entries,a))return;mixOpen=false;mx=[];mxAmt='';if(prom)promSave(cus,prom);render();credCalEnsure();
+  if(!wr(KEY.entries,a))return;stCommit(stn,place,date);mixOpen=false;mx=[];mxF=null;mxAmt='';if(prom)promSave(cus,prom);render();credCalEnsure();
 }
 
 /* ---------- HISTORY + REPORT ---------- */
@@ -327,14 +407,14 @@ function histSpan(a,q){
   return (s?`<small style="margin-top:8px">📅 <b>Sale:</b> ${s}</small>`:'')+(e?`<small>💸 <b>Expense:</b> ${e}</small>`:'');
 }
 function vHist(){
-  const q=hq.trim().toLowerCase(),hm=x=>!q||[x.item,x.customer,x.place,x.paidBy,x.date,fd(x.date)].some(v=>String(v||'').toLowerCase().includes(q));
+  const q=hq.trim().toLowerCase(),hm=x=>!q||[x.item,x.customer,x.place,x.station,x.paidBy,x.date,fd(x.date)].some(v=>String(v||'').toLowerCase().includes(q));
   let a=rd(KEY.entries).filter(x=>(!from||x.date>=from)&&(!to||x.date<=to)&&hm(x)).sort((x,y)=>String(y.date).localeCompare(String(x.date))||N(y.id)-N(x.id));
   const s=a.reduce((t,x)=>t+N(x.sale),0),p=a.reduce((t,x)=>t+N(x.profit),0),pu=a.reduce((t,x)=>t+N(x.purchase),0),m=Math.round(a.reduce((t,x)=>t+mq(x),0)*100)/100;
   const ex=rd(KEY.exp).filter(inR).reduce((t,x)=>t+N(x.amount),0);
   const hs=from+'|'+to+'|'+hq;if(hs!==hlSig){hlN=50;hlSig=hs}
   const more=a.length>hlN?`<button class="s" style="width:100%" onclick="hlN+=50;render()">மேலும் 50 ▼ (${a.length-hlN} மீதம்)</button>`:'';
   return `<div class="card"><div class="g"><div><label>From</label><input type="date" id="hF" value="${from}" onchange="from=this.value;render()"></div><div><label>To</label><input type="date" id="hT" value="${to}" onchange="to=this.value;render()"></div></div>
-  <label>🔍 தேடல்</label><input id="hQ" placeholder="Item / Customer / Place / Cash / GPay" value="${E(hq)}" oninput="hq=this.value;_hf=1;render()">
+  <label>🔍 தேடல்</label><input id="hQ" placeholder="Item / Customer / Place / Station / GPay" value="${E(hq)}" oninput="hq=this.value;_hf=1;render()">
   <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px">${[['Today',today()],['நேற்று',ydy()]].map(c=>`<button class="s" style="${from===c[1]&&to===c[1]?'background:var(--g);color:#fff':''}" onclick="from=to='${c[1]}';render()">${c[0]}</button>`).join('')}<input type="date" id="hD" title="Date Select" value="${from&&from===to&&from!==today()&&from!==ydy()?from:''}" onchange="if(this.value){from=to=this.value;render()}" style="width:auto;flex:1;min-width:140px"><button class="s" style="${!from&&!to?'background:var(--g);color:#fff':''}" onclick="from=to='';render()">All</button>${[['This Week',wkStart()],['This Month',moStart()]].map(c=>`<button class="s" style="${c[1]!==today()&&from===c[1]&&to===today()?'background:var(--g);color:#fff':''}" onclick="from='${c[1]}';to=today();render()">${c[0]}</button>`).join('')}</div>
   ${from&&from===to?'':histSpan(a,q)}
   <div class="g" style="margin-top:8px"><div class="k">Sale<b>${M(s)}</b></div><div class="k">Profit<b>${M(p)}</b></div><div class="k">Purchase<b>${M(pu)}</b></div><div class="k">Meter<b>${m}</b></div>${q?'':`<div class="k">Expense<b>${M(ex)}</b></div><div class="k" style="grid-column:1/-1">Net Profit<b class="${p-ex<0?'red':'grn'}">${M(p-ex)}</b></div>${carryHist(from,to,p-ex)}`}${socksHdr(a)}</div>${q?`<small style="margin-top:6px">"${E(hq)}" தேடல் முடிவுகள்: ${a.length} பதிவுகள். Expense / Net Profit தேடலில் காட்டப்படாது; CSV / WhatsApp / PDF தேதி வரம்புக்கானவை.</small>`:''}
@@ -343,7 +423,8 @@ function vHist(){
   <div id="hlBody" class="${hlOpen||q?'':'hide'}">${a.slice(0,hlN).map(x=>`<div class="row" style="display:block;padding:10px 0">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span><b>${E(x.item)}</b> • ${qtyS(x.item,x.meter)}</span><b>${M(x.sale)}</b></div>
     <div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--m)"><span>Purchase ${M(N(x.purchase)||N(x.rate)*N(x.meter))}</span><span class="${N(x.profit)<0?'red':'grn'}">Profit ${M(x.profit)}</span></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px"><small>${fd(x.date)}${x.place?' • 📍'+E(x.place):''} • ${E(x.paidBy)}${x.customer?' • '+E(x.customer):''}</small><span style="white-space:nowrap"><button class="d" style="background:#e3eceb;color:#0f766e" onclick="editEntry('${ek(x.id)}')">✏️</button> <button class="d" onclick="delEntry('${ek(x.id)}')">Delete</button></span></div></div>`).join('')||'<small>பதிவுகள் இல்லை</small>'}${more}</div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px"><small>${fd(x.date)}${x.place?' • 📍'+E(x.place):''}${x.station?' • 🚓'+E(x.station):''} • ${E(x.paidBy)}${x.customer?' • '+E(x.customer):''}</small><span style="white-space:nowrap"><button class="d" style="background:#e3eceb;color:#0f766e" onclick="editEntry('${ek(x.id)}')">✏️</button> <button class="d" onclick="delEntry('${ek(x.id)}')">Delete</button></span></div></div>`).join('')||'<small>பதிவுகள் இல்லை</small>'}${more}</div></div>
+  ${q?'':stCard()}
   ${q?'':monthCard()}
   ${q?'':itemCard()}`;
 }
@@ -366,7 +447,7 @@ function delEntry(id){id=dk(id);if(!confirm('இந்த Entry-ஐ delete ச�
 function csv(){
   const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
   const a=rd(KEY.entries).filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));
-  const t=[['Date','Place','Item','Meter','Sale','Purchase','Profit','Paid','Customer']].concat(a.map(x=>[x.date,x.place||'',x.item,x.meter,x.sale,x.purchase,x.profit,x.paidBy,x.customer||''])).map(r=>r.map(q).join(',')).join('\n');
+  const t=[['Date','Place','Item','Meter','Sale','Purchase','Profit','Paid','Customer','Station']].concat(a.map(x=>[x.date,x.place||'',x.item,x.meter,x.sale,x.purchase,x.profit,x.paidBy,x.customer||'',x.station||''])).map(r=>r.map(q).join(',')).join('\n');
   dl('Sales-'+today()+'.csv','\ufeff'+t,'text/csv');
 }
 
@@ -1381,7 +1462,7 @@ function plInline(ev){
   };
   if(it==='insertText'&&!(ev&&ev.isComposing))run();else plT=setTimeout(run,350);   // phone keyboard: சிறு இடைவெளிக்குப் பின்
 }
-function plNorm(){const i=$('ePlace');if(!i)return;const k=fold2(i.value),h=placeRank().find(p=>fold2(p.n)===k);if(h&&h.n!==i.value.trim())i.value=h.n;const b=$('plSug');if(b)setTimeout(()=>{b.innerHTML=''},250)}
+function plNorm(){const i=$('ePlace');if(!i)return;const k=fold2(i.value),h=placeRank().find(p=>fold2(p.n)===k);if(h&&h.n!==i.value.trim())i.value=h.n;stPlace('e');const b=$('plSug');if(b)setTimeout(()=>{b.innerHTML=''},250)}
 
 /* ---------- 📍 அடுத்த முறை நினைவூட்டல் (Place / GPS) ---------- */
 const fold2=t=>String(t||'').toLowerCase().replace(/[^a-z0-9\u0b80-\u0bff]/g,'');
@@ -1392,6 +1473,7 @@ function hintHtml(m,title,withKm){
   return `<div style="background:#eef7f5;border:1px solid #cfe4df;border-left:4px solid var(--gold);border-radius:12px;padding:8px 12px;margin-top:8px"><b style="font-size:13px">${title}</b>${lines}</div>`;
 }
 function plHint(){
+  stPlace('e');
   const box=$('plHint'),inp=$('ePlace');if(!box||!inp)return;
   const q=fold2(inp.value);
   if(q.length<3){box.innerHTML='';return}
@@ -2764,7 +2846,7 @@ async function polSearch(force){
 
 function vPolice(){
   const E2=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  let out=`<div class="card"><b>🚓 Police Station Finder</b>
+  let out=myStHtml()+`<div class="card"><b>🚓 Police Station Finder</b>
   <label>Place / Area</label><input id="pA" value="${E2(polArea)}" placeholder="Eloor" oninput="polArea=this.value" onkeydown="if(event.key==='Enter')polSearch()">
   <label>District (விருப்பம்)</label><input id="pD" value="${E2(polDist)}" placeholder="Kochi" oninput="polDist=this.value">
   <label>State (விருப்பம்)</label><input id="pS" value="${E2(polState)}" placeholder="Kerala" oninput="polState=this.value">
@@ -2774,7 +2856,7 @@ function vPolice(){
   if(polRes){
     const L=polRes.list;
     out+=`<div class="card"><b>📍 ${E2(polRes.place.split(',').slice(0,3).join(','))}</b><small>${L.length} Police Station கிடைத்தன${polRes.r?' ('+polRes.r+' km சுற்றளவு)':''} — அருகில் உள்ளவை முதலில் (தூரம் இந்த இடத்திலிருந்து)</small>${polRes.partial&&!polBusy?'<small class="red">⚠️ இவை விரைவு முடிவுகள்; முழுமையாக இல்லாமல் இருக்கலாம். <a href="javascript:void(0)" onclick="polSearch(true)">🔄 முழுத் தேடல்</a></small>':''}${polRes.cached?`<small>💾 சேமித்த முடிவு (${fd(ymd(new Date(polRes.cached)))}) <a href="javascript:void(0)" onclick="polSearch(true)">🔄 புதிதாகத் தேடு</a></small>`:''}`;
-    out+=L.slice(0,polShow).map((x,i)=>`<div class="row"><div><b>${E2(x.name)}</b>${i===0?'<small>⭐ மிக அருகில் உள்ளது</small>':''}${x.addr?`<small>${E2(x.addr)}</small>`:''}${x.phone?`<small>📞 <a href="tel:${E2(x.phone.split(';')[0].replace(/\s/g,''))}">${E2(x.phone)}</a></small>`:''}<small><a href="https://www.google.com/maps/dir/?api=1&destination=${x.la},${x.lo}" target="_blank" rel="noopener">🧭 Map / வழி</a></small>${polSaved(x)?polStayHtml(x):`<button class="s" style="padding:6px 10px" onclick="polToStay(${i})">➕ பயணக் குறிப்பில் சேர்</button>`}</div><b>${x.km<10?x.km.toFixed(1):Math.round(x.km)} km</b></div>`).join('')||'<small>50 km சுற்றளவில் தரவு இல்லை.</small>';
+    out+=L.slice(0,polShow).map((x,i)=>`<div class="row"><div><b>${E2(x.name)}</b>${i===0?'<small>⭐ மிக அருகில் உள்ளது</small>':''}${x.addr?`<small>${E2(x.addr)}</small>`:''}${x.phone?`<small>📞 <a href="tel:${E2(x.phone.split(';')[0].replace(/\s/g,''))}">${E2(x.phone)}</a></small>`:''}<small><a href="https://www.google.com/maps/dir/?api=1&destination=${x.la},${x.lo}" target="_blank" rel="noopener">🧭 Map / வழி</a></small>${polSaved(x)?polStayHtml(x):`<button class="s" style="padding:6px 10px" onclick="polToStay(${i})">➕ பயணக் குறிப்பில் சேர்</button>`} <button class="s" style="padding:6px 10px" onclick="stGoPol(${i})">🛒 இங்கே Sale</button></div><b>${x.km<10?x.km.toFixed(1):Math.round(x.km)} km</b></div>`).join('')||'<small>50 km சுற்றளவில் தரவு இல்லை.</small>';
     if(L.length>polShow)out+=`<button class="s" style="width:100%;margin-top:8px" onclick="polShow+=25;render()">மேலும் காட்டு (${L.length-polShow} மீதம்) ▼</button>`;
     out+='</div>';
   }
@@ -2782,12 +2864,13 @@ function vPolice(){
 }
 
 /* Police Finder முடிவை பயணக் குறிப்புகளில் சேர் */
-function polSaved(x){const n=fold2(x.name);return stays().some(v=>kindOf(v)==='police'&&(fold2(v.hotel)===n||(v.lat&&Math.abs(v.lat-x.la)<0.0005&&Math.abs(v.lon-x.lo)<0.0005)))}
-function polStayRec(x){const n=fold2(x.name);return stays().find(v=>kindOf(v)==='police'&&(fold2(v.hotel)===n||(v.lat&&Math.abs(v.lat-x.la)<0.0005&&Math.abs(v.lon-x.lo)<0.0005)))}
+/* பெயர் + GPS: வேறு ஊரில் உள்ள அதே பெயர் Station-ஐ (எ.கா. Town) குழப்பாது */
+function polStayRec(x){const k=stKey(x.name),l=stRecs(),km=v=>v.lat?geoKm(v.lat,v.lon,x.la,x.lo):null;return l.find(v=>v.lat&&km(v)<0.08)||l.find(v=>stKey(v.hotel)===k&&(v.lat?km(v)<=5:!stGen(k)))||null}
+const polSaved=x=>!!polStayRec(x);
 function polStayHtml(x){
   const v=polStayRec(x);if(!v)return '';
   const here=String(v.date)===today();
-  return `<small class="grn"><b>✔ பயணக் குறிப்புகளில் உள்ளது</b> • ${N(v.visits)||1} முறை • கடைசி: ${fd(v.date)}</small>${v.note?`<small>📝 ${E(v.note)}</small>`:''}${here?'<small class="grn">இன்று குறிக்கப்பட்டது</small>':`<button class="s" style="padding:6px 10px" onclick="polVisit('${String(v.id).replace(/'/g,'')}')">✅ இன்று போனேன்</button>`}`;
+  return `<small class="grn"><b>✔ பயணக் குறிப்புகளில் உள்ளது</b> • ${N(v.visits)||1} முறை • கடைசி: ${fd(v.date)}</small>${stLine(stStats()[v.id])}${v.note?`<small>📝 ${E(v.note)}</small>`:''}${here?'<small class="grn">இன்று குறிக்கப்பட்டது</small>':`<button class="s" style="padding:6px 10px" onclick="polVisit('${String(v.id).replace(/'/g,'')}')">✅ இன்று போனேன்</button>`}`;
 }
 function polVisit(id){stayVisit(id);render()}
 function polRestore(){
