@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V10.2</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V10.3</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -189,6 +189,7 @@ function vHome(){
   <small id="eCalc"></small><button onclick="saveEntry()">${ed?'Update Entry':'Save Entry'}</button>${ed?'<button class="s" onclick="editId=null;render()">Cancel</button>':''}</div>
   ${ed?'':mixHtml(it)}
   ${ed?'':promHomeHtml()}
+  ${ed?'':credHomeHtml()}
   ${ed?'':dashHtml(low)}
   ${ed?'':remAlertHtml()}
   ${ed?'':nearHtml()}
@@ -415,7 +416,7 @@ function carryHist(f,t,net){
   const cf=dcFin(net,f),done=!!shDone()[f];
   if(!cf.adj&&net>=0&&cf.fin<=0)return '';
   let h='';
-  if(cf.pend)h+=`<div class="k" style="grid-column:1/-1">⏳ வராத Credit Profit<b class="red">${M(-cf.pend)}</b><small>பணம் வந்த நாளில் கணக்கில் சேரும்</small></div>`;
+  if(cf.pend)h+=`<div class="k" style="grid-column:1/-1">⏳ வராத Credit Profit<b class="red">${M(-cf.pend)}</b><small>பணம் முழுவதும் வந்த நாளில் கணக்கில் சேரும்</small></div>`;
   if(cf.recv)h+=`<div class="k" style="grid-column:1/-1">✅ இன்று வந்த Credit Profit<b class="grn">${M(cf.recv)}</b></div>`.replace('இன்று',f===today()?'இன்று':'அன்று');
   if(cf.adj)h+=`${cf.carry===0?'':`<div class="k">${cf.carry<0?'முந்தைய பற்று':'முந்தைய இருப்பு (பங்கு எடுக்கவில்லை)'}<b class="${cf.carry<0?'red':'grn'}">${M(cf.carry)}</b></div>`}<div class="k"${cf.carry===0?' style="grid-column:1/-1"':''}>இறுதி Net Profit<b class="${cf.fin<0?'red':'grn'}">${M(cf.fin)}</b></div>`;
   if(cf.fin<0)h+=`<div class="k" style="grid-column:1/-1;background:#fff4e5">➡️ ${M(cf.fin)} பற்று அடுத்த நாளுக்குச் செல்கிறது (பங்கு இல்லை)</div>`;
@@ -720,6 +721,11 @@ function credTools(c){
   <button class="s" style="${st}" onclick="credCall('${k}')">📞 Call</button><button class="s" style="${st}" onclick="custRemind('${k}')">📤 Reminder</button>${p?`<button class="s" style="${st}" onclick="promCal('${k}')">${p.calId&&p.calDate===p.date?'📅 Calendar ✔':'📲 Phone Alert'}</button>`:''}</div>
   <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><small style="white-space:nowrap">📅 பணம் தரும் நாள்</small><input type="date" aria-label="பணம் தரும் நாள்" style="flex:1;min-width:0;padding:8px 10px" value="${p?p.date:''}" onchange="promSet('${k}',this.value)">${p?`<button class="d" aria-label="தேதி நீக்கு" onclick="promSet('${k}','')">✕</button>`:''}</div>
   ${p?`<small class="${promLeft(p.date)<=0?'red':'grn'}" style="margin-top:4px"><b>${promLbl(p.date)}</b></small>`:''}`;
+}
+/* Home: மீதிப் பாக்கி எப்போதும் தெரியும் (இன்று கேட்க வேண்டியவர்கள் மேலே தனி அட்டையில்) */
+function credHomeHtml(){
+  const all=credDue().sort(credSort),a=all.filter(c=>{const d=promDate(c.name);return !(d&&promLeft(d)<=0)});if(!a.length)return '';
+  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b>📒 வர வேண்டிய பாக்கி (${all.length})</b><b class="red" style="white-space:nowrap">${M(all.reduce((t,c)=>t+c.due,0))}</b></div>${a.slice(0,5).map(c=>{const d=promDate(c.name);return `<div class="row" role="button" style="cursor:pointer" onclick="credOpen('${ek(c.name.toLowerCase())}');scrollTo(0,0)"><div><b>${E(c.name)}</b><small>${c.paid>0.004?'மொத்தம் '+M(c.sale)+' • வந்தது '+M(c.paid):'இன்னும் பணம் வரவில்லை'}</small>${d?`<small class="grn">📅 ${fd(d)} • ${promLbl(d)}</small>`:''}</div><b class="red" style="white-space:nowrap">${M(c.due)} ›</b></div>`}).join('')}${a.length>5?`<small>மேலும் ${a.length-5} பேர் — Credit tab-ல் பார்க்கவும்.</small>`:''}</div>`;
 }
 function promHomeHtml(){
   const a=credDue().filter(c=>{const d=promDate(c.name);return d&&promLeft(d)<=0}).sort(credSort);if(!a.length)return '';
@@ -2336,7 +2342,8 @@ const SHD_K='spb_share_done',SHF_K='spb_share_from';
 const shDone=()=>{try{return JSON.parse(localStorage.getItem(SHD_K)||'{}')||{}}catch(e){return{}}};
 const shFrom=()=>{let f=localStorage.getItem(SHF_K);if(!f){f=today();try{localStorage.setItem(SHF_K,f)}catch(e){}}return f};
 function shMark(d,on){const o=shDone();if(on)o[d]=1;else delete o[d];localStorage.setItem(SHD_K,JSON.stringify(o));render()}
-/* Credit Profit: விற்ற நாளில் அல்ல, பணம் வந்த நாளில். பகுதி பணம் வந்தால் அதே விகிதத்தில். பழைய பாக்கி முதலில் கழியும்.
+/* Credit Profit: அந்த Bill-ன் பணம் முழுவதும் வந்த நாளில்தான் சேரும் (பகுதி பணம் வந்தால் சேராது).
+   ஒருவர் ஒரே நாளில் வாங்கியவை = ஒரே Bill. பழைய பாக்கி முதலில் கழியும்.
    CR_FROM-க்கு முந்தைய Credit விற்பனை பழைய முறையிலேயே (விற்ற நாளில்) — இருமுறை எண்ணாமல் இருக்க. */
 const CR_FROM='2026-12-21';
 function credProfit(){
@@ -2346,14 +2353,12 @@ function credProfit(){
   rd(KEY.pay).forEach(x=>{if(nm(x.customer))g(ck(x.customer)).p.push(x)});
   Object.values(by).forEach(({s,p})=>{
     s.sort(srt);const ps=p.sort(srt).map(x=>({d:String(x.date),a:N(x.amount)}));let i=0;
-    s.forEach(x=>{
-      const sd=String(x.date),amt=N(x.sale),on=sd>=CR_FROM;let left=amt;
-      if(on)add(pend,sd,N(x.profit));
-      while(left>0.004&&i<ps.length){
-        const t=Math.min(left,ps[i].a);
-        if(on&&t>0){const pr=N(x.profit)*t/amt;if(ps[i].d<=sd)add(pend,sd,-pr);else add(recv,ps[i].d,pr)}
-        left-=t;ps[i].a-=t;if(ps[i].a<=0.004)i++;
-      }
+    const bills=[];s.forEach(x=>{const d=String(x.date),l=bills[bills.length-1];if(l&&l.d===d){l.a+=N(x.sale);l.p+=N(x.profit)}else bills.push({d,a:N(x.sale),p:N(x.profit)})});
+    bills.forEach(x=>{
+      const on=x.d>=CR_FROM;let left=x.a,fin='';
+      while(left>0.004&&i<ps.length){const t=Math.min(left,ps[i].a);left-=t;ps[i].a-=t;if(t>0)fin=ps[i].d;if(ps[i].a<=0.004)i++}
+      if(!on||(left<=0.004&&fin<=x.d))return;            // பழைய முறை, அல்லது அன்றே முழுவதும் வந்தது
+      add(pend,x.d,x.p);if(left<=0.004)add(recv,fin,x.p);
     });
   });
   const r2=o=>{Object.keys(o).forEach(k=>{o[k]=Math.round(o[k]*100)/100;if(!o[k])delete o[k]});return o};
