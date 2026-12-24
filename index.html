@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V10.1</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V10.2</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -293,7 +293,7 @@ function stGo(o){sset('spb_v9_place',o.place);sset(STK,JSON.stringify({d:today()
 function stGoRec(id){const x=stRecs().find(z=>String(z.id)===dk(id));if(x)stGo({id:x.id,name:x.hotel,place:x.place||lastPlace()})}
 function stGoPol(i){
   const x=polRes&&polRes.list[i];if(!x)return;const v=polStayRec(x);if(v)return stGoRec(ek(v.id));
-  const nmO=nm(String(x.name).replace(/police\s*station|\bps\b/ig,' ').replace(/[,\-–]+\s*$/,'')),place=x.pl?x.pl:(x.km!=null&&x.km<=5)||!nmO||stGen(stKey(x.name))?nm(polArea)||lastPlace():nmO;
+  const nmO=nm(String(x.name).replace(/police\s*station|\bps\b/ig,' ').replace(/[,\-–]+\s*$/,'')),place=x.pl?x.pl:(x.km!=null&&x.km<=5)||!nmO||stGen(stKey(x.name))?polBase()||lastPlace():nmO;
   stGo({id:'',name:nm(x.name),place,la:x.la,lo:x.lo,phone:x.phone||''});
 }
 /* ⭐ என் Station-கள் + நானே சேர்ப்பது */
@@ -322,7 +322,7 @@ const stHit=(q,...f)=>{const k=fold2(q),k2=stKey(q);return !k||f.some(v=>{const 
 function myStRows(){
   const st=stStats(),a=stRecs().filter(x=>stHit(polName,x.hotel,x.place)).sort((x,y)=>((st[y.id]||{}).s||0)-((st[x.id]||{}).s||0)||String(y.date||'').localeCompare(String(x.date||'')));
   if(!a.length)return '<small style="margin-top:8px">'+(nm(polName)?'"'+E(nm(polName))+'" உங்கள் பட்டியலில் இல்லை.':'இன்னும் Station சேர்க்கவில்லை.')+'</small>';
-  return a.map(x=>`<div class="row" style="display:block"><b>🚓 ${E(x.hotel)}</b><small>📍 ${E(x.place||'')} • ${x.date?stVis(x)+' முறை • கடைசி: '+fd(x.date):'இன்னும் போகவில்லை'}</small>${stLine(st[x.id])}${x.note?`<small>📝 ${E(x.note)}</small>`:''}<div style="margin-top:6px"><button class="s" style="margin:0;padding:8px 12px;font-size:13px" onclick="stGoRec('${ek(x.id)}')">🛒 இங்கே Sale</button> <button class="s" aria-label="திருத்து" style="margin:0;padding:8px 12px;font-size:13px" onclick="tab='exp';stayEditStart('${ek(x.id)}')">✏️</button> <a style="margin-left:8px;font-size:13px" href="${mapUrl(x)}" target="_blank" rel="noopener">🧭 Map</a>${x.phone?` <a style="margin-left:8px;font-size:13px" href="tel:${E(String(x.phone).replace(/\s/g,''))}">📞 Call</a>`:''}</div></div>`).join('');
+  return a.map(x=>`<div class="row" style="display:block"><b>🚓 ${E(x.hotel)}</b><small>📍 ${E(x.place||'')} • ${x.date?stVis(x)+' முறை • கடைசி: '+fd(x.date):'இன்னும் போகவில்லை'}</small>${stLine(st[x.id])}${x.note?`<small>📝 ${E(x.note)}</small>`:''}<div style="margin-top:6px"><button class="s" style="margin:0;padding:8px 12px;font-size:13px" onclick="stGoRec('${ek(x.id)}')">🛒 இங்கே Sale</button> ${tripBtn('s'+x.id,`tripRec('${ek(x.id)}')`)} <button class="s" aria-label="திருத்து" style="margin:0;padding:8px 12px;font-size:13px" onclick="tab='exp';stayEditStart('${ek(x.id)}')">✏️</button> <a style="margin-left:8px;font-size:13px" href="${mapUrl(x)}" target="_blank" rel="noopener">🧭 Map</a>${x.phone?` <a style="margin-left:8px;font-size:13px" href="tel:${E(String(x.phone).replace(/\s/g,''))}">📞 Call</a>`:''}</div></div>`).join('');
 }
 function myStHtml(){return colCard('myst','⭐ என் Station-கள் ('+stRecs().length+')',`${nsF?nsForm():`<button class="s" style="width:100%" onclick="nsOpen('')">➕ புதிய Station சேர்</button>`}<div id="mystL">${myStRows()}</div>`)}
 function stCard(){
@@ -2754,7 +2754,7 @@ function monPdf(){
 }
 
 /* ---------- POLICE STATION FINDER ---------- */
-let polState='',polDist='',polArea='',polRes=null,polShow=25,polBusy=false,polMsg='',polName='';
+let polState='',polDist='',polArea='',polRes=null,polShow=25,polBusy=false,polMsg='',polName='',polMode='area',polF='';
 const polKm=(a,b,c,d)=>{const r=x=>x*Math.PI/180,R=6371,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 async function polGet(url,opt,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||25000);try{const r=await fetch(url,Object.assign({signal:c.signal},opt||{}));if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 const POL_EP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
@@ -2834,15 +2834,17 @@ async function polGeoNet(ar,di,st){
   try{return await Promise.any([nom,pho])}catch(e){return null}
 }
 /* பெயர் வடிகட்டி: பட்டியலின் அசல் வரிசை எண்ணுடன் */
-function polHits(){const L=(polRes&&polRes.list)||[],q=nm(polName);return L.map((x,i)=>[x,i]).filter(([x])=>(polRes.q!==undefined&&polRes.q===q)||stHit(q,x.name,x.addr))}
+function polHits(){const L=(polRes&&polRes.list)||[],q=nm(polName);return L.map((x,i)=>[x,i]).filter(([x])=>((polRes.q!==undefined&&polRes.q===q)||stHit(q,x.name,x.addr))&&(!polF||(polF==='v')===polBeen(x)))}
 function polRows(){
   const H=polHits(),q=nm(polName);
+  if(!H.length&&polF)return '<small style="margin-top:8px">'+(polF==='v'?'இங்கே நீங்கள் போன Station இல்லை.':'எல்லா Station-களுக்கும் போய்விட்டீர்கள் 👏')+'</small>';
   if(!H.length)return !polRes.list.length&&!q?'<small>50 km சுற்றளவில் தரவு இல்லை.</small>':`<small style="margin-top:8px">"${E(q)}" இந்தப் பட்டியலில் இல்லை.</small>${polBusy?'':`<button class="s" onclick="polByName()">🌐 இணையத்தில் தேடு</button> <button class="s" onclick="nsOpen(nm(polName))">➕ நானே சேர்க்க</button>`}`;
-  return H.slice(0,polShow).map(([x,i])=>`<div class="row"><div><b>${E(x.name)}</b>${i===0&&x.km!=null?'<small>⭐ மிக அருகில் உள்ளது</small>':''}${x.addr?`<small>${E(x.addr)}</small>`:''}${x.phone?`<small>📞 <a href="tel:${E(x.phone.split(';')[0].replace(/\s/g,''))}">${E(x.phone)}</a></small>`:''}<small><a href="https://www.google.com/maps/dir/?api=1&destination=${x.la},${x.lo}" target="_blank" rel="noopener">🧭 Map / வழி</a></small>${polSaved(x)?polStayHtml(x):`<button class="s" style="padding:6px 10px" onclick="polToStay(${i})">➕ பயணக் குறிப்பில் சேர்</button>`} <button class="s" style="padding:6px 10px" onclick="stGoPol(${i})">🛒 இங்கே Sale</button></div>${x.km==null?'':`<b>${x.km<10?x.km.toFixed(1):Math.round(x.km)} km</b>`}</div>`).join('')+(H.length>polShow?`<button class="s" style="width:100%;margin-top:8px" onclick="polShow+=25;render()">மேலும் காட்டு (${H.length-polShow} மீதம்) ▼</button>`:'');
+  return H.slice(0,polShow).map(([x,i])=>`<div class="row"><div><b>${polBeen(x)?'✅':'🆕'} ${E(x.name)}</b>${i===0&&x.km!=null?'<small>⭐ மிக அருகில் உள்ளது</small>':''}${x.addr?`<small>${E(x.addr)}</small>`:''}${x.phone?`<small>📞 <a href="tel:${E(x.phone.split(';')[0].replace(/\s/g,''))}">${E(x.phone)}</a></small>`:''}<small><a href="https://www.google.com/maps/dir/?api=1&destination=${x.la},${x.lo}" target="_blank" rel="noopener">🧭 Map / வழி</a></small>${polSaved(x)?polStayHtml(x):`<button class="s" style="padding:6px 10px" onclick="polToStay(${i})">➕ பயணக் குறிப்பில் சேர்</button>`} <button class="s" style="padding:6px 10px" onclick="stGoPol(${i})">🛒 இங்கே Sale</button> ${tripBtn(tripKeyPol(x),`tripPol(${i})`,'padding:6px 10px')}</div>${x.km==null?'':`<b style="white-space:nowrap">${x.km<10?x.km.toFixed(1):Math.round(x.km)} km</b>`}</div>`).join('')+(H.length>polShow?`<button class="s" style="width:100%;margin-top:8px" onclick="polShow+=25;render()">மேலும் காட்டு (${H.length-polShow} மீதம்) ▼</button>`:'');
 }
 function polNameIn(v){polName=v;polShow=25;const a=$('polL'),b=$('mystL');if(a&&polRes)a.innerHTML=polRows();if(b)b.innerHTML=myStRows()}
 /* Station பெயரால் இணையத் தேடல் (Nominatim, Photon): ஊருடன், பிறகு ஊர் இல்லாமல் */
 async function polByName(){
+  polMode='name';polF='';
   const q=nm(polName);if(!q)return alert('Station பெயர் உள்ளிடவும்.');if(polBusy)return;
   const ar=nm(polArea),di=nm(polDist),st=nm(polState),full=/police|காவல்|\bp\.?s\b/i.test(q)?q.replace(/\bp\.?s\b\.?/i,'Police Station'):q+' Police Station';
   polBusy=true;polMsg='🌐 "'+E(q)+'" தேடுகிறது…';polT0=Date.now();render();clearInterval(polTimer);polTimer=setInterval(polTick,1000);
@@ -2866,27 +2868,21 @@ async function polByName(){
   else polMsg=(n&&err>=n?'❌ இணையச் சேவை பதிலளிக்கவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.':'🔍 "'+E(q)+'" OpenStreetMap தரவில் இல்லை. ⭐ என் Station-கள் பகுதியில் ➕ மூலம் நீங்களே சேர்க்கலாம்.');
   render();
 }
-async function polSearch(force){
-  const st=polState.trim(),di=polDist.trim(),ar=polArea.trim();
-  if(polBusy)return;
-  if(!ar&&nm(polName))return polByName();
-  if(!ar){alert('Place / Area அல்லது Station பெயர் உள்ளிடவும் (எ.கா. Eloor).');return}
-  polBusy=true;polRes=null;polShow=25;polMsg='🔎 இடம் தேடுகிறது…';polT0=Date.now();render();
-  clearInterval(polTimer);polTimer=setInterval(polTick,1000);
-  try{
-    const g=await polGeo(ar,di,st);
-    if(!g){polMsg='❌ "'+[ar,di,st].filter(Boolean).join(', ')+'" என்ற இடம் கிடைக்கவில்லை (அல்லது இணையச் சேவை பதிலளிக்கவில்லை). எழுத்துப்பிழை பார்க்கவும் அல்லது District சேர்க்கவும்.';polBusy=false;clearInterval(polTimer);render();return}
-    const lat=g.lat,lon=g.lon,place=ar+' — '+g.name;
+/* ஒரு புள்ளியைச் சுற்றித் தேடல் (ஊர்த் தேடலுக்கும் "என் அருகில்"-க்கும் பொது) */
+async function polRun(lat,lon,place,force,ex){
+  ex=ex||{};
+  // என் அருகில்: OSM-ல் இல்லாத, நீங்களே சேர்த்த Station-களையும் காட்டு
+  const mg=l=>{if(!ex.near)return l;const has=v=>l.some(x=>polKm(x.la,x.lo,v.lat,v.lon)<0.08||(stKey(x.name)===stKey(v.hotel)&&polKm(x.la,x.lo,v.lat,v.lon)<=5));
+    return l.concat(stRecs().filter(v=>v.lat&&v.lon&&!has(v)).map(v=>({name:v.hotel,addr:v.place||'',pl:v.place||'',phone:v.phone||'',la:+v.lat,lo:+v.lon,km:polKm(lat,lon,+v.lat,+v.lon)})).filter(x=>x.km<=50)).sort((x,y)=>x.km-y.km)};
     let got=0,anyPartial=false,best=0,lastEmpty=null,pend=2;
-    try{localStorage.setItem('spb_pol_last',JSON.stringify({a:ar,d:di,s:st,lat,lon,place}))}catch(e){}
     const ck=r=>lat.toFixed(3)+','+lon.toFixed(3)+','+r;
     if(!force){const sc=polCacheGet(ck(50),true)||polCacheGet(ck(25),true)||polCacheGet(ck(10),true);   // பழைய சேமிப்பு உடனே காட்டு
-      if(sc&&sc.list&&sc.list.length){polRes={place,list:sc.list,r:0,cached:sc.t,src:'cache',partial:false};render()}}
+      if(sc&&sc.list&&sc.list.length){polRes={...ex,place,list:mg(sc.list),r:0,cached:sc.t,src:'cache',partial:false};render()}}
     const apply=(r,x)=>{
       if(r<best)return;
-      if(!x.list.length&&r<50){lastEmpty={place,list:[],r,cached:x.cached,src:x.src,partial:anyPartial};return}
+      if(!x.list.length&&r<50){lastEmpty={...ex,place,list:mg([]),r,cached:x.cached,src:x.src,partial:anyPartial};return}
       best=r;got=r;if(x.src==='photon'||x.src==='nominatim')anyPartial=true;
-      polRes={place,list:x.list,r,cached:x.cached,src:x.src,partial:anyPartial};
+      polRes={...ex,place,list:mg(x.list),r,cached:x.cached,src:x.src,partial:anyPartial};
       polMsg=r<50&&pend>0?'🔄 '+r+' km முடிவுகள் காட்டப்படுகின்றன — 50 km வரை தேடுகிறது…':'';render();
     };
     polMsg='🚓 Police Station தேடுகிறது…';render();
@@ -2900,24 +2896,147 @@ async function polSearch(force){
     if(best===0&&polRes&&polRes.src==='cache')polMsg='⚠️ இணையச் சேவை பிஸி. சேமித்த பழைய முடிவுகள் காட்டப்படுகின்றன.';
     else if(best>0&&best<50)polMsg='⚠️ 50 km வரை தேட முடியவில்லை (சேவை பிஸி). '+best+' km வரை உள்ளவை காட்டப்படுகின்றன.';
     if(polRes&&!polMsg.startsWith('⚠️'))polMsg='';
+}
+async function polSearch(force){
+  const st=polState.trim(),di=polDist.trim(),ar=polArea.trim();
+  if(polBusy)return;
+  if(force&&polMode==='near')return polNear(true);
+  polMode='area';
+  if(!ar&&nm(polName))return polByName();
+  if(!ar){alert('Place / Area அல்லது Station பெயர் உள்ளிடவும் (எ.கா. Eloor).');return}
+  polBusy=true;polRes=null;polShow=25;polMsg='🔎 இடம் தேடுகிறது…';polT0=Date.now();render();
+  clearInterval(polTimer);polTimer=setInterval(polTick,1000);
+  try{
+    const g=await polGeo(ar,di,st);
+    if(!g){polMsg='❌ "'+[ar,di,st].filter(Boolean).join(', ')+'" என்ற இடம் கிடைக்கவில்லை (அல்லது இணையச் சேவை பதிலளிக்கவில்லை). எழுத்துப்பிழை பார்க்கவும் அல்லது District சேர்க்கவும்.';polBusy=false;clearInterval(polTimer);render();return}
+    const lat=g.lat,lon=g.lon,place=ar+' — '+g.name;
+    try{localStorage.setItem('spb_pol_last',JSON.stringify({a:ar,d:di,s:st,lat,lon,place}))}catch(e){}
+    await polRun(lat,lon,place,force);
   }catch(e){polMsg='❌ Police Station தரவுச் சேவைகள் (Overpass, Photon) இப்போது பதிலளிக்கவில்லை. இவை இலவசச் சேவைகள், சில நேரம் பிஸியாக இருக்கும். சில வினாடி கழித்து மீண்டும் முயற்சிக்கவும்.'}
   polBusy=false;clearInterval(polTimer);render();
-  if(nm(polName)&&polRes&&!polHits().length)await polByName();   // சுற்றளவுப் பட்டியலில் இல்லை: பெயரால் தேடு
+  if(nm(polName)&&polRes&&!polF&&!polHits().length)await polByName();   // சுற்றளவுப் பட்டியலில் இல்லை: பெயரால் தேடு
+}
+
+/* ---------- 📍 என் அருகில் ---------- */
+const polRetry=()=>polMode==='near'||nm(polArea)?polSearch(true):polByName();
+const polBase=()=>polRes&&polRes.near?nm(polRes.town):nm(polArea);
+const polBeen=x=>{const v=polStayRec(x);return !!(v&&v.date)};
+async function curPos(ms){
+  if(nearPos&&Date.now()-nearPos.t<120000)return nearPos;
+  if(!navigator.geolocation)throw new Error('இந்த phone-ல் GPS கிடைக்கவில்லை');
+  try{const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:ms||15000,maximumAge:60000}));return nearPos={lat:p.coords.latitude,lon:p.coords.longitude,t:Date.now()}}
+  catch(e){throw new Error(e&&e.code===1?'Location அனுமதி தேவை. Chrome Settings-ல் Location-ஐ Allow செய்யவும்.':'இடம் கிடைக்கவில்லை. Phone-ல் Location ON செய்து மீண்டும் முயற்சிக்கவும்.')}
+}
+async function polNear(force){
+  if(polBusy)return;polMode='near';polBusy=true;polRes=null;polF='';polName='';polShow=25;polMsg='📍 உங்கள் இடத்தைப் பெறுகிறது…';polT0=Date.now();render();
+  clearInterval(polTimer);polTimer=setInterval(polTick,1000);
+  try{
+    const g=await curPos(),ex={near:true,town:''};
+    const rv=polGet('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=en&lat='+g.lat+'&lon='+g.lon,{headers:{Accept:'application/json'}},8000).then(j=>{const a=(j&&j.address)||{};ex.town=a.town||a.city||a.village||a.municipality||a.suburb||a.county||'';}).catch(()=>{});
+    try{await polRun(g.lat,g.lon,'நீங்கள் இருக்கும் இடம்',force,ex)}
+    catch(e){
+      const l=stRecs().filter(v=>v.lat).map(v=>({name:v.hotel,addr:v.place||'',pl:v.place||'',phone:v.phone||'',la:+v.lat,lo:+v.lon,km:polKm(g.lat,g.lon,+v.lat,+v.lon)})).filter(x=>x.km<=50).sort((a,b)=>a.km-b.km);
+      if(l.length)polRes={...ex,place:'நீங்கள் இருக்கும் இடம்',list:l,r:50,src:'mine',partial:false};
+      polMsg=l.length?'⚠️ இணையச் சேவை பிஸி. உங்கள் பட்டியலில் உள்ளவை மட்டும் காட்டப்படுகின்றன.':'❌ Police Station தரவுச் சேவைகள் இப்போது பதிலளிக்கவில்லை. சில வினாடி கழித்து மீண்டும் முயற்சிக்கவும்.';
+    }
+    await rv;if(polRes&&polRes.near&&ex.town){polRes.town=ex.town;polRes.place='நீங்கள் இருக்கும் இடம் — '+ex.town}
+  }catch(e){polMsg='❌ '+E(e.message||e)}
+  polBusy=false;clearInterval(polTimer);render();
+  const c=$('polCard')||$('polMsgBox');if(c&&tab==='police')window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+scrollY-120),behavior:'smooth'});
+}
+
+/* ---------- 🗺️ பயணத் திட்டம் ---------- */
+const TRIPK='spb_trip';
+const tripGet=()=>{try{const t=JSON.parse(localStorage.getItem(TRIPK)||'null');return t&&Array.isArray(t.l)?t:{l:[]}}catch(e){return{l:[]}}};
+const tripPut=t=>sset(TRIPK,JSON.stringify(t));
+const tripKeyPol=x=>{const v=polStayRec(x);return v?'s'+v.id:'p'+(+x.la).toFixed(4)+','+(+x.lo).toFixed(4)};
+/* Item-ன் தற்போதைய பயணக் குறிப்பு (Sale பதிந்ததும் உருவாகியிருக்கலாம்) */
+function tripRecOf(i){return stRecs().find(x=>'s'+x.id===i.k)||(i.la?polStayRec(i):null)||(i.k[0]==='p'?stFind(i.name,i.place):null)}
+const tripDone=i=>stVis(tripRecOf(i))>N(i.v0);
+const tripHas=k=>tripGet().l.some(i=>i.k===k||(()=>{const v=i.k[0]==='p'&&tripRecOf(i);return v&&'s'+v.id===k})());
+function tripBtn(k,fn,st){const on=tripHas(k);return `<button class="s" style="margin:0;font-size:13px;${st||'padding:8px 12px'}${on?';background:var(--g);color:#fff':''}" onclick="${fn}">${on?'🗺️ சேர்ந்தது ✓':'🗺️ திட்டத்தில் சேர்'}</button>`}
+function tripTog(o){
+  const t=tripGet(),n=t.l.length;t.l=t.l.filter(i=>{const v=tripRecOf(i);return i.k!==o.k&&!(v&&'s'+v.id===o.k)});
+  if(t.l.length===n){if(n>=25)return alert('ஒரு பயணத்தில் 25 Station வரை சேர்க்கலாம்.');t.l.push(o);remToast('🗺️ '+o.name+' திட்டத்தில் சேர்ந்தது ('+t.l.length+').')}
+  tripPut(t);render();
+}
+function tripRec(id){const x=stRecs().find(z=>String(z.id)===dk(id));if(x)tripTog({k:'s'+x.id,name:x.hotel,place:x.place||'',la:x.lat||0,lo:x.lon||0,phone:x.phone||'',v0:stVis(x)})}
+function tripPol(i){
+  const x=polRes&&polRes.list[i];if(!x)return;const v=polStayRec(x);
+  const own=nm(String(x.name).replace(/police\s*station|\bps\b/ig,' ')),pl=x.pl||((x.km!=null&&x.km<=5)||!own||stGen(stKey(x.name))?polBase():own);
+  tripTog({k:tripKeyPol(x),name:v?v.hotel:nm(x.name),place:v?v.place||'':pl||'',la:x.la,lo:x.lo,phone:(v&&v.phone)||String(x.phone||'').split(';')[0].trim(),v0:stVis(v)});
+}
+function tripDel(k){const t=tripGet();t.l=t.l.filter(i=>i.k!==dk(k));tripPut(t);render()}
+function tripMv(k,d){const t=tripGet(),p=t.l.map((i,x)=>x).filter(x=>!tripDone(t.l[x])),a=p.findIndex(x=>t.l[x].k===dk(k)),b=a+d;if(a<0||b<0||b>=p.length)return;[t.l[p[a]],t.l[p[b]]]=[t.l[p[b]],t.l[p[a]]];tripPut(t);render()}
+function tripClear(){if(!confirm('பயணத் திட்டத்தைக் காலி செய்யவா?\n\nStation-களும் Sale பதிவுகளும் அழியாது.'))return;localStorage.removeItem(TRIPK);render()}
+function tripWent(k){
+  const i=tripGet().l.find(x=>x.k===dk(k));if(!i)return;const v=tripRecOf(i);let a=stays();
+  if(v){if(String(v.date)===today()){remToast('✔ இன்று ஏற்கெனவே குறிக்கப்பட்டுள்ளது.');return}a=a.map(x=>x.id===v.id?{...x,date:today(),visits:stVis(x)+1}:x)}
+  else{const n={id:Date.now(),kind:'police',place:i.place||lastPlace(),hotel:i.name,phone:i.phone||'',rent:0,note:'',date:today(),visits:1};if(i.la){n.lat=+(+i.la).toFixed(6);n.lon=+(+i.lo).toFixed(6)}a.unshift(n)}
+  if(wr(STAYK,a))render();
+}
+function tripSale(k){const i=tripGet().l.find(x=>x.k===dk(k));if(!i)return;const v=tripRecOf(i);if(v)return stGoRec(ek(v.id));stGo({id:'',name:i.name,place:i.place||lastPlace(),la:i.la,lo:i.lo,phone:i.phone||''})}
+/* மிகக் குறைந்த நேர்கோட்டுத் தூர வரிசை: அருகில் உள்ளது முதலில், பிறகு 2-opt */
+function tripBest(l,s){
+  const d=(a,b)=>polKm(a.la,a.lo,b.la,b.lo),rest=l.slice(),o=[];let c=s||rest[0];
+  while(rest.length){let m=0;rest.forEach((x,i)=>{if(d(c,x)<d(c,rest[m]))m=i});c=rest.splice(m,1)[0];o.push(c)}
+  const len=q=>q.reduce((t,x,i)=>t+(i?d(q[i-1],x):s?d(s,x):0),0);let ok=true,g=0;
+  while(ok&&g++<60){ok=false;for(let i=0;i<o.length-1;i++)for(let j=i+1;j<o.length;j++){const q=o.slice(0,i).concat(o.slice(i,j+1).reverse(),o.slice(j+1));if(len(q)<len(o)-0.001){o.splice(0,o.length,...q);ok=true}}}
+  return o;
+}
+async function tripSort(){
+  const m=t=>{const e=$('trS');if(e)e.textContent=t};m('📍 உங்கள் இடத்தைப் பெறுகிறது…');
+  let s=null,er='';try{const g=await curPos(10000);s={la:g.lat,lo:g.lon}}catch(e){er=e.message}
+  const t=tripGet(),dn=t.l.filter(tripDone),pd=t.l.filter(i=>!tripDone(i)),w=pd.filter(i=>i.la);
+  t.l=dn.concat(tripBest(w,s),pd.filter(i=>!i.la));t.s=s;tripPut(t);render();
+  remToast(s?'✅ நீங்கள் இருக்கும் இடத்திலிருந்து வரிசைப்படுத்தப்பட்டது.':'⚠️ '+er+' முதல் Station-லிருந்து வரிசைப்படுத்தப்பட்டது.');
+}
+const tripPt=i=>i.la?(+i.la).toFixed(6)+','+(+i.lo).toFixed(6)  :[String(i.name).replace(/\bp\.?\s?s\b\.?/i,'Police Station'),i.place].filter(Boolean).join(', ');
+/* Google Maps ஒரு இணைப்பில் 9 இடைநிறுத்தம் + 1 முடிவு வரை */
+function tripUrls(p){
+  const u=[];for(let i=0;i<p.length;i+=10){const c=p.slice(i,i+10),w=c.slice(0,-1);u.push('https://www.google.com/maps/dir/?api=1&travelmode=driving'+(i?'&origin='+encodeURIComponent(tripPt(p[i-1])):'')+'&destination='+encodeURIComponent(tripPt(c[c.length-1]))+(w.length?'&waypoints='+encodeURIComponent(w.map(tripPt).join('|')):''))}
+  return u;
+}
+function tripHtml(){
+  const t=tripGet(),dn=t.l.filter(tripDone),pd=t.l.filter(i=>!tripDone(i));
+  if(OP.trip===undefined&&pd.length)OP.trip=true;
+  if(!t.l.length)return colCard('trip','🗺️ பயணத் திட்டம்','<small>கீழே உள்ள Station-களில் <b>🗺️ திட்டத்தில் சேர்</b> தட்டவும். App அருகில் உள்ளதிலிருந்து வரிசைப்படுத்தி, Google Maps-ல் ஒரே பயணமாகத் திறக்கும்.</small>');
+  const g=pd.filter(i=>i.la),km=g.reduce((a,x,i)=>a+(i?polKm(g[i-1].la,g[i-1].lo,x.la,x.lo):t.s?polKm(t.s.la,t.s.lo,x.la,x.lo):0),0),U=tripUrls(pd),b='margin:0;padding:8px 10px;font-size:13px';
+  return colCard('trip',`🗺️ பயணத் திட்டம் (${dn.length}/${t.l.length} முடிந்தது)`,
+   (pd.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${pd.length>1?`<button class="s" style="margin:0" onclick="tripSort()">🔀 வரிசைப்படுத்து</button>`:''}${U.map((u,i)=>`<button style="margin:0" data-u="${E(u)}" onclick="window.open(this.dataset.u,'_blank','noopener')">🧭 வழி காட்டு${U.length>1?' '+(i+1):''}</button>`).join('')}</div><small id="trS">${km>0.1?'நேர்கோட்டுத் தூரம் சுமார் '+Math.round(km)+' km. சாலைத் தூரம் இதைவிட அதிகம்; Google Maps-ல் பார்க்கவும்.':''}</small>`:'<div class="grn" style="margin-top:8px;font-weight:700">🎉 எல்லா Station-களும் முடிந்தன!</div>')
+   +pd.map((i,x)=>`<div class="row" style="display:block"><b>${x+1}. ${E(i.name)}</b><small>📍 ${E(i.place||'')}${i.la?'':' • GPS இல்லை, பெயரால் தேடும்'}</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="s" style="${b}" onclick="tripWent('${ek(i.k)}')">✅ போனேன்</button><button class="s" style="${b}" onclick="tripSale('${ek(i.k)}')">🛒 Sale</button>${i.phone?`<button class="s" style="${b}" data-p="${E(i.phone.replace(/[^\d+]/g,''))}" onclick="location.href='tel:'+this.dataset.p">📞</button>`:''}${x?`<button class="s" aria-label="மேலே" style="${b}" onclick="tripMv('${ek(i.k)}',-1)">▲</button>`:''}${x<pd.length-1?`<button class="s" aria-label="கீழே" style="${b}" onclick="tripMv('${ek(i.k)}',1)">▼</button>`:''}<button class="d" aria-label="நீக்கு" onclick="tripDel('${ek(i.k)}')">✕</button></div></div>`).join('')
+   +dn.map(i=>`<div class="row"><div><b class="grn">✅ ${E(i.name)}</b><small>📍 ${E(i.place||'')}</small></div></div>`).join('')
+   +`<button class="s" onclick="tripClear()">🧹 திட்டத்தைக் காலி செய்</button>`);
+}
+
+/* ---------- ⏰ மீண்டும் போக வேண்டியவை ---------- */
+const revDays=()=>N(localStorage.getItem('spb_rev_days'))||30;
+function revList(){
+  const st=stStats(),t=new Date(today()+'T00:00:00'),min=revDays(),en=rd(KEY.entries).filter(x=>!x.station),pc={};
+  const pl=p=>{const k=fold2(p);if(!k)return 0;if(pc[k]===undefined)pc[k]=en.reduce((a,x)=>a+(stNear(x.place,p)?N(x.sale):0),0);return pc[k]};
+  return stRecs().filter(x=>x.date).map(x=>{const r=st[x.id],last=r&&r.last>x.date?r.last:x.date,n=r?Object.keys(r.d).length:0;return{x,r,last,days:Math.round((t-new Date(last+'T00:00:00'))/864e5),avg:n?r.s/n:0,ps:r?0:pl(x.place)}})
+   .filter(o=>o.days>=min).sort((a,b)=>b.avg-a.avg||b.ps-a.ps||b.days-a.days);
+}
+function revHtml(){
+  if(!stRecs().some(x=>x.date))return '';const a=revList();
+  return colCard('rev',`⏰ மீண்டும் போக வேண்டியவை (${a.length})`,`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${[15,30,45,60].map(d=>`<button type="button" class="xc ${revDays()===d?'on':''}" style="margin:0" onclick="sset('spb_rev_days','${d}');render()">${d} நாள்+</button>`).join('')}</div><small>அதிகம் விற்ற Station மேலே.</small>`
+   +(a.slice(0,30).map(o=>`<div class="row" style="display:block"><b>🚓 ${E(o.x.hotel)}</b><small>📍 ${E(o.x.place||'')} • <b class="red">${o.days} நாள் ஆகிறது</b> (${fd(o.last)})</small>${o.r?`<small>💰 ஒரு முறைக்குச் சராசரி Sale <b>${M(Math.round(o.avg))}</b> • மொத்தம் ${M(o.r.s)}</small>`:o.ps?`<small>📍 ${E(o.x.place)} ஊரில் மொத்த Sale ${M(o.ps)} (Station குறிக்காத பதிவுகள்)</small>`:'<small>Sale பதிவு இல்லை</small>'}${o.x.note?`<small>📝 ${E(o.x.note)}</small>`:''}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${tripBtn('s'+o.x.id,`tripRec('${ek(o.x.id)}')`)}${o.x.phone?`<button class="s" style="margin:0;padding:8px 12px;font-size:13px" data-p="${E(String(o.x.phone).replace(/[^\d+]/g,''))}" onclick="location.href='tel:'+this.dataset.p">📞 Call</button>`:''}</div></div>`).join('')||`<small style="margin-top:8px">${revDays()} நாளுக்கு மேல் போகாத Station இல்லை.</small>`));
 }
 
 function vPolice(){
   const E2=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  let out=myStHtml()+`<div class="card"><b>🚓 Police Station Finder</b>
+  let out=tripHtml()+revHtml()+myStHtml()+`<div class="card"><b>🚓 Police Station Finder</b>
   <label>Place / Area</label><input id="pA" value="${E2(polArea)}" placeholder="Eloor" oninput="polArea=this.value" onkeydown="if(event.key==='Enter')polSearch()">
   <label>District (விருப்பம்)</label><input id="pD" value="${E2(polDist)}" placeholder="Kochi" oninput="polDist=this.value">
   <label>State (விருப்பம்)</label><input id="pS" value="${E2(polState)}" placeholder="Kerala" oninput="polState=this.value">
   <label>🚓 Station பெயர் (விருப்பம்)</label><input id="pNm" value="${E2(polName)}" placeholder="Binanipuram" autocomplete="off" oninput="polNameIn(this.value)" onkeydown="if(event.key==='Enter')polSearch()">
-  <button onclick="polSearch()" ${polBusy?'disabled':''}>🔎 தேடு</button>
+  <button onclick="polSearch()" ${polBusy?'disabled':''}>🔎 தேடு</button> <button class="s" onclick="polNear()" ${polBusy?'disabled':''}>📍 என் அருகில்</button>
   <small>Station பெயர் மட்டும் எழுதியும் தேடலாம். Place / Area உள்ளிட்டால், அந்த இடத்தைச் சுற்றி 50 km-க்குள் உள்ள Police Station-கள் அருகில் உள்ளவை முதலில் காட்டப்படும். District, State ஒரே பெயர் உள்ள வேறு ஊரைத் தவிர்க்க மட்டுமே (OpenStreetMap தரவு; நேர்கோட்டு தூரம்; இணையம் தேவை).</small></div>`;
-  if(polMsg)out+=`<div class="card"><small id="polMsgBox">${polMsg}</small>${!polBusy&&(polMsg.startsWith('❌')||polMsg.startsWith('⚠️'))?'<button class="s" onclick="nm(polArea)?polSearch(true):polByName()">🔁 மீண்டும் முயற்சி</button>':''}</div>`;
+  if(polMsg)out+=`<div class="card"><small id="polMsgBox">${polMsg}</small>${!polBusy&&(polMsg.startsWith('❌')||polMsg.startsWith('⚠️'))?'<button class="s" onclick="polRetry()">🔁 மீண்டும் முயற்சி</button>':''}</div>`;
   if(polRes){
     const L=polRes.list;
-    out+=`<div class="card"><b>📍 ${E2(polRes.place.split(',').slice(0,3).join(','))}</b><small>${L.length} Police Station கிடைத்தன${polRes.src==='name'?'':(polRes.r?' ('+polRes.r+' km சுற்றளவு)':'')+' — அருகில் உள்ளவை முதலில் (தூரம் இந்த இடத்திலிருந்து)'}</small>${polRes.partial&&!polBusy?'<small class="red">⚠️ இவை விரைவு முடிவுகள்; முழுமையாக இல்லாமல் இருக்கலாம். <a href="javascript:void(0)" onclick="polSearch(true)">🔄 முழுத் தேடல்</a></small>':''}${polRes.cached?`<small>💾 சேமித்த முடிவு (${fd(ymd(new Date(polRes.cached)))}) <a href="javascript:void(0)" onclick="polSearch(true)">🔄 புதிதாகத் தேடு</a></small>`:''}`;
+    out+=`<div class="card" id="polCard"><b>📍 ${E2(polRes.place.split(',').slice(0,3).join(','))}</b><small>${L.length} Police Station கிடைத்தன${polRes.src==='name'?'':(polRes.r?' ('+polRes.r+' km சுற்றளவு)':'')+' — அருகில் உள்ளவை முதலில் (தூரம் இந்த இடத்திலிருந்து)'}</small>${polRes.partial&&!polBusy?'<small class="red">⚠️ இவை விரைவு முடிவுகள்; முழுமையாக இல்லாமல் இருக்கலாம். <a href="javascript:void(0)" onclick="polSearch(true)">🔄 முழுத் தேடல்</a></small>':''}${polRes.cached?`<small>💾 சேமித்த முடிவு (${fd(ymd(new Date(polRes.cached)))}) <a href="javascript:void(0)" onclick="polSearch(true)">🔄 புதிதாகத் தேடு</a></small>`:''}`;
+    out+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${[['','எல்லாம்'],['n','🆕 போகாதவை'],['v','✅ போனவை']].map(c=>`<button type="button" class="xc ${polF===c[0]?'on':''}" style="margin:0" onclick="polF='${c[0]}';polShow=25;render()">${c[1]}</button>`).join('')}</div>`;
     out+='<div id="polL">'+polRows()+'</div>';
     out+='</div>';
   }
@@ -2943,7 +3062,7 @@ function polRestore(){
 }
 function polToStay(i){
   const x=polRes&&polRes.list[i];if(!x)return;
-  const place=x.pl||nm(polArea)||nm(polDist);
+  const place=x.pl||polBase()||nm(polDist);
   stayEd=null;stayKind='police';stayGeo={lat:+(+x.la).toFixed(6),lon:+(+x.lo).toFixed(6)};stayImg=null;stayImgDel=false;
   tab='exp';OP.stay=true;render();
   const set=(id,v)=>{const e=$(id);if(e)e.value=v};
