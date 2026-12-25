@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V10.7</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V10.8</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -483,7 +483,7 @@ function vHist(){
   ${from&&from===to?'':histSpan(a,q)}
   <div class="g" style="margin-top:8px"><div class="k">Sale<b>${M(s)}</b></div><div class="k">Profit<b>${M(p)}</b></div><div class="k">Purchase<b>${M(pu)}</b></div><div class="k">Meter<b>${m}</b></div>${q?'':`<div class="k">Expense<b>${M(ex)}</b></div><div class="k" style="grid-column:1/-1">Net Profit<b class="${p-ex<0?'red':'grn'}">${M(p-ex)}</b></div>${carryHist(from,to,p-ex)}`}${socksHdr(a)}${wait.length?`<div class="k" style="grid-column:1/-1;background:#fff4e5">⏳ பணம் முழுவதும் வராத Credit (${wait.length})<b class="red">${M(ws)}</b><small>Profit ${M(wp)} • மேலே உள்ள கணக்கில் சேரவில்லை. முழுப் பணம் வந்த நாளில் சேரும்.</small></div>`:''}</div>${q?`<small style="margin-top:6px">"${E(hq)}" தேடல் முடிவுகள்: ${a.length} பதிவுகள். Expense / Net Profit தேடலில் காட்டப்படாது; CSV / WhatsApp / PDF தேதி வரம்புக்கானவை.</small>`:''}
   <button class="s" onclick="csv()">⬇️ CSV</button> <button class="s" onclick="repShare()">📤 WhatsApp</button> <button class="s" onclick="repPdf()">🖨️ PDF</button></div>
-  <div class="card"><div onclick="hlToggle()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><b>📜 Entries (${L.length})</b><span id="hlArr" style="color:var(--g);font-weight:700;font-size:13px">${hlOpen||q?'▲ மூடு':'▼ பார்க்க'}</span></div>
+  <div class="card"><div onclick="hlToggle()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><b>📜 Entries (${L.length})</b><span id="hlArr" style="color:var(--g);font-weight:700;font-size:13px">${hlOpen||q?'▲ Close':'▼ View'}</span></div>
   <div id="hlBody" class="${hlOpen||q?'':'hide'}">${L.slice(0,hlN).map(x=>`<div class="row" style="display:block;padding:10px 0${x._g?';opacity:.72':''}">${x._g?`<small class="${x._g==='w'?'red':'grn'}"><b>${x._g==='w'?'⏳ பணம் முழுவதும் வரவில்லை — கணக்கில் சேரவில்லை':'➡️ '+fd(x._g)+' தேதியில் Sale வரவு வைக்கப்பட்டது'}</b></small>`:''}
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span><b>${E(x.item)}</b> • ${qtyS(x.item,x.meter)}</span><b>${M(x.sale)}</b></div>
     <div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--m)"><span>Purchase ${M(N(x.purchase)||N(x.rate)*N(x.meter))}</span><span class="${N(x.profit)<0?'red':'grn'}">Profit ${M(x.profit)}</span></div>
@@ -558,7 +558,7 @@ function vStock(){
   <label>Low stock alert (விருப்பம்)</label><input id="sMin" type="number" inputmode="decimal">
   <label>அலகு</label><select id="sUnit"><option value="">தானாக (Socks = எண்ணிக்கை)</option><option value="m">மீட்டர் (m)</option><option value="pcs">எண்ணிக்கை (Number)</option></select>
   <button onclick="saveItem()">Save</button></div>
-  <div class="card"><div onclick="slToggle()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><b>📦 Stock பட்டியல் (${it.length} Items)</b><span id="slArr" style="color:var(--g);font-weight:700;font-size:13px">${slOpen||iEdit||sOut||sIn?'▲ மூடு':'▼ பார்க்க'}</span></div>${stockTotHtml()}
+  <div class="card"><div onclick="slToggle()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><b>📦 Stock பட்டியல் (${it.length} Items)</b><span id="slArr" style="color:var(--g);font-weight:700;font-size:13px">${slOpen||iEdit||sOut||sIn?'▲ Close':'▼ View'}</span></div>${stockTotHtml()}
   <div id="slBody" class="${slOpen||iEdit||sOut||sIn?'':'hide'}">${stockRows(it)}</div></div>`;
 }
 function iAct(k,idx){
@@ -1137,8 +1137,8 @@ function applyRestore(s){
 
 /* ---------- HOME DASHBOARD / DATE SUMMARY / DUA / INSTALL ---------- */
 const OP={};
-const colCard=(id,title,body,force)=>{const o=OP[id]||force;return `<div class="card"><div onclick="colToggle('${id}')" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><b>${title}</b><span id="${id}Arr" style="color:var(--g);font-weight:700;font-size:13px">${o?'▲ மூடு':'▼ பார்க்க'}</span></div><div id="${id}Body" class="${o?'':'hide'}">${body}</div></div>`};
-function colToggle(id){OP[id]=!OP[id];$(id+'Body').classList.toggle('hide',!OP[id]);$(id+'Arr').textContent=OP[id]?'▲ மூடு':'▼ பார்க்க'}
+const colCard=(id,title,body,force)=>{const o=OP[id]||force;return `<div class="card"><div onclick="colToggle('${id}')" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><b>${title}</b><span id="${id}Arr" style="color:var(--g);font-weight:700;font-size:13px">${o?'▲ Close':'▼ View'}</span></div><div id="${id}Body" class="${o?'':'hide'}">${body}</div></div>`};
+function colToggle(id){OP[id]=!OP[id];$(id+'Body').classList.toggle('hide',!OP[id]);$(id+'Arr').textContent=OP[id]?'▲ Close':'▼ View'}
 let hq='',_hf=0,slOpen=false,hlOpen=false,deOpen=false,deD=today(),ip=null,xSel=today(),iEdit=null,sOut=null,sIn=null;
 const EXPN=['Breakfast','Car Rent','Cigarette','Dinner','Juice','Lunch','Mansoor','Room Rent','Petrol','Snacks','Tea','Vada','Samsa','Auto','Train Ticket','Metro Ticket','Haircut','Tollgate','Water','Yesterday Dinner'];
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1154,7 +1154,7 @@ function dBox(){
 function dashHtml(low){
   return `${low.length?`<div class="card red"><b>⚠️ Low Stock</b>${low.map(i=>`<small>${E(i.name)}: ${qtyS(i.name,stockOf(i.name))}</small>`).join('')}</div>`:''}
   <div class="card" id="dBox" role="button" style="cursor:pointer" onclick="histOpen()">${dBox()}</div>
-  <div class="card"><div onclick="deToggle()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><b>📋 Day-end Report</b><span id="deArr" style="color:var(--g);font-weight:700;font-size:13px">${deOpen?'▲ மூடு':'▼ பார்க்க'}</span></div>
+  <div class="card"><div onclick="deToggle()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><b>📋 Day-end Report</b><span id="deArr" style="color:var(--g);font-weight:700;font-size:13px">${deOpen?'▲ Close':'▼ View'}</span></div>
   <div id="deBody" class="${deOpen?'':'hide'}">
   <div class="g"><div><label>தேதி</label><input type="date" id="deIn" value="${deD}" onchange="deD=this.value||today();$('deBox').innerHTML=deBox()"></div><div style="align-self:end"><button class="s" style="margin:0;width:100%" onclick="deD=today();$('deIn').value=deD;$('deBox').innerHTML=deBox()">Today</button></div></div>
   <div id="deBox">${deOpen?deBox():''}</div>
@@ -1199,13 +1199,13 @@ function deBox(){
   <div class="k" style="margin-top:10px">கையில் Cash (மதிப்பீடு)<b class="${d.hand<0?'red':'grn'}">${M(d.hand)}</b><small>Cash விற்பனை + Cash வசூல் − Cash Expense</small></div>`;
 }
 function slToggle(){
-  slOpen=!slOpen;$('slBody').classList.toggle('hide',!slOpen);$('slArr').textContent=slOpen?'▲ மூடு':'▼ பார்க்க';
+  slOpen=!slOpen;$('slBody').classList.toggle('hide',!slOpen);$('slArr').textContent=slOpen?'▲ Close':'▼ View';
 }
 function hlToggle(){
-  hlOpen=!hlOpen;$('hlBody').classList.toggle('hide',!hlOpen);$('hlArr').textContent=hlOpen?'▲ மூடு':'▼ பார்க்க';
+  hlOpen=!hlOpen;$('hlBody').classList.toggle('hide',!hlOpen);$('hlArr').textContent=hlOpen?'▲ Close':'▼ View';
 }
 function deToggle(){
-  deOpen=!deOpen;$('deBody').classList.toggle('hide',!deOpen);$('deArr').textContent=deOpen?'▲ மூடு':'▼ பார்க்க';
+  deOpen=!deOpen;$('deBody').classList.toggle('hide',!deOpen);$('deArr').textContent=deOpen?'▲ Close':'▼ View';
   if(deOpen)$('deBox').innerHTML=deBox();
 }
 function deText(){
