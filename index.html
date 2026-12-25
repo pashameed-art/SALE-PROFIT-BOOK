@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V10.9</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V11.0</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -201,7 +201,7 @@ function names(){return ledger().map(c=>c.name).sort()}
 
 /* ---------- HOME ---------- */
 function vHome(){
-  const bb=bkLowHtml()+backupBanner()+storageBanner();
+  const bb=bkLowHtml()+backupBanner()+storageBanner()+(editId===null?futHtml():'');
   const t=today(),en=sEnt().filter(x=>x.date===t),ex=rd(KEY.exp).filter(x=>x.date===t);
   const s=en.reduce((a,x)=>a+N(x.sale),0),p=en.reduce((a,x)=>a+N(x.profit),0),e=ex.reduce((a,x)=>a+N(x.amount),0),mt=en.reduce((a,x)=>a+mq(x),0);
   const it=rd(KEY.items).slice().sort((a,b)=>a.name.localeCompare(b.name));
@@ -247,17 +247,23 @@ function saveEntry(){
   if(!(meter>0))return alert('Meter உள்ளிடவும்.');
   if(!(sale>=0)||$('eSale').value==='')return alert('Sale தொகை உள்ளிடவும்.');
   if(paid==='Credit'&&!cus)return alert('Credit-க்கு Customer பெயர் தேவை.');
+  const o0=editId!==null?rd(KEY.entries).find(x=>String(x.id)===editId):null;
+  if(!dOk($('eDate').value||today(),o0?String(o0.date):''))return;
   if(paid==='Credit'&&!saveMob(cus,$('eMob').value))return;
   const prom=paid==='Credit'?$('eProm').value:'';
   const a=rd(KEY.entries),old=editId!==null?a.find(x=>String(x.id)===editId):null;
   const st=stockOf(item)+(old&&old.item===item?N(old.meter):0);
   if(meter>st&&!confirm(`Stock ${qtyS(item,st)} மட்டுமே உள்ளது. ${qtyS(item,meter)} விற்கவா? (Stock minus ஆகும்)`))return;
   const rate=old&&old.item===item?N(old.rate)||it.rate:it.rate,purchase=rate*meter;
+  if((sale-purchase<-0.004||sale===0)&&!(old&&old.item===item&&N(old.meter)===meter&&N(old.sale)===sale)&&!confirm((sale===0?'⚠️ Sale தொகை ₹0!':'⚠️ நஷ்டத்தில் விற்பனை!')+'\n\nSale '+M(sale)+' • Purchase '+M(purchase)+(purchase>sale?'\nநஷ்டம் '+M(purchase-sale):'')+'\n\nதொடரவா?'))return;
+  if(old){const same=paid==='Credit'&&nm(old.customer).toLowerCase()===cus.toLowerCase(),f=credFree(old,same?sale:0);
+    if(f&&!confirm('⚠️ '+f.name+' ஏற்கெனவே தந்த '+M(f.free)+', இந்த மாற்றத்தால் '+credFreeTxt(f)+'.\n\nஅந்த Payment தேவையில்லை என்றால் Credit பக்கத்தில் நீக்கவும்.\n\nதொடரவா?'))return}
+  const adv=paid==='Credit'&&!old?advOf(cus):0;
   const place=nm($('ePlace').value)||'Kadayanallur';sset('spb_v9_place',place);
   const stn=stPrep('e',place),b={date:$('eDate').value||today(),place,item,meter,rate,sale,paidBy:paid,purchase,profit:sale-purchase};
   if(old){const n={...old,...b};if(paid==='Credit')n.customer=cus;else{delete n.customer;delete n.sdate}if(stn){n.station=stn.name;n.stId=stn.id}else{delete n.station;delete n.stId}a[a.indexOf(old)]=n;editId=null}
   else{const n={id:Date.now(),...b,time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true})};if(paid==='Credit')n.customer=cus;if(stn){n.station=stn.name;n.stId=stn.id}a.unshift(n)}
-  if(!wr(KEY.entries,a))return;if(stn||!old)stCommit(stn,place,b.date);if(prom)promSave(cus,prom);render();credCalEnsure();
+  if(!wr(KEY.entries,a))return;if(old)sdClean();if(stn||!old)stCommit(stn,place,b.date);if(prom)promSave(cus,prom);render();credCalEnsure();advToast(cus,adv);
 }
 function editEntry(id){editId=dk(id);mixOpen=false;tab='home';render();scrollTo(0,0)}
 
@@ -419,19 +425,21 @@ function saveMixed(){
   if(al.T!==null&&!(al.T>=0))return alert('சரியான Amount உள்ளிடவும்.');
   rows.forEach(r=>{r.item=r.it.name});
   if(paid==='Credit'&&!cus)return alert('Credit-க்கு Customer பெயர் தேவை.');
+  if(!dOk($('mDt').value||today()))return;
   if(paid==='Credit'&&!saveMob(cus,$('mMob').value))return;
   const need={};rows.forEach(r=>need[r.item]=(need[r.item]||0)+r.m);
   const short=Object.keys(need).filter(k=>need[k]>stockOf(k));
   if(short.length&&!confirm('Stock போதாது: '+short.map(k=>k+' ('+qtyS(k,stockOf(k))+')').join(', ')+'. தொடரவா? (Stock minus ஆகும்)'))return;
-  const loss=rows.filter(r=>r.profit<0);
-  if(loss.length&&!confirm('இந்த Items நஷ்டத்தில் உள்ளன: '+loss.map(r=>r.item).join(', ')+'. தொடரவா?'))return;
+  const loss=rows.filter(r=>r.sale-r.cost<-0.004||!(r.sale>0));
+  if(loss.length&&!confirm('⚠️ இந்த Items நஷ்டத்தில் / ₹0-ல் உள்ளன:\n\n'+loss.map(r=>r.item+' • Sale '+M(r.sale)+(r.cost>r.sale?' • நஷ்டம் '+M(r.cost-r.sale):'')).join('\n')+'\n\nதொடரவா?'))return;
+  const adv=paid==='Credit'?advOf(cus):0;
   const place=nm($('mPl').value)||'Kadayanallur';sset('spb_v9_place',place);
   const a=rd(KEY.entries),now=Date.now(),date=$('mDt').value||today(),gid='MS'+now,time=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true}),stn=stPrep('m',place);
   rows.forEach((r,i)=>{const it=r.it;
     const n={id:now+i,date,place,item:r.item,meter:r.m,rate:it.rate,sale:r.sale,paidBy:paid,purchase:r.cost,profit:r.sale-r.cost,time,mixedGroup:gid};
     if(paid==='Credit')n.customer=cus;if(stn){n.station=stn.name;n.stId=stn.id}a.unshift(n)});
   const prom=paid==='Credit'?$('mProm').value:'';
-  if(!wr(KEY.entries,a))return;stCommit(stn,place,date);mixOpen=false;mx=[];mxF=null;mxAmt='';if(prom)promSave(cus,prom);render();credCalEnsure();
+  if(!wr(KEY.entries,a))return;stCommit(stn,place,date);mixOpen=false;mx=[];mxF=null;mxAmt='';if(prom)promSave(cus,prom);render();credCalEnsure();advToast(cus,adv);
 }
 
 /* ---------- HISTORY + REPORT ---------- */
@@ -507,7 +515,93 @@ function monthCard(){
   return colCard('ml','📅 மாத வாரியாக',`<small>மாதத்தைத் தட்டினால் அந்த மாதப் பதிவுகள் மேலே வரும்</small>${ks.map(k=>{const o=m[k],n=o.p-o.e,y=k.slice(0,4),mo=+k.slice(5,7),last=new Date(+y,mo,0).getDate();
     return `<div class="row" onclick="from='${k}-01';to='${k}-${String(last).padStart(2,'0')}';render();scrollTo(0,0)"><div><b>${MN[mo-1]||k} ${y}</b><small>Sale ${M(o.s)} • ${Math.round(o.mt*100)/100} m</small><small>Profit ${M(o.p)} • Expense ${M(o.e)}</small></div><div style="text-align:right"><b class="${n<0?'red':'grn'}">${M(n)}</b><small>Net Profit</small></div></div>`}).join('')||'<small>பதிவுகள் இல்லை</small>'}`);
 }
-function delEntry(id){id=dk(id);if(!confirm('இந்த Entry-ஐ delete செய்யவா?'))return;wr(KEY.entries,rd(KEY.entries).filter(x=>String(x.id)!==id));render()}
+/* ---------- பதிவுப் பாதுகாப்பு ---------- */
+const dValid=d=>/^\d{4}-\d\d-\d\d$/.test(String(d||''))&&!isNaN(new Date(d+'T00:00:00'));
+/* தேதிச் சோதனை: வருங்காலம் = தடை; 60 நாளுக்கு முந்தையது = கேள்வி (Edit-ல் மாறாத தேதிக்குக் கேள்வி இல்லை) */
+function dOk(d,same,noOld){
+  if(!dValid(d)){alert('சரியான தேதியைத் தேர்ந்தெடுக்கவும்.');return false}
+  if(d>today()){alert('⛔ '+fd(d)+' வருங்காலத் தேதி. Save செய்ய முடியாது.\n\nதேதியைச் சரி செய்யவும் (இன்று '+fd(today())+').');return false}
+  if(noOld||d===same)return true;
+  const n=Math.round((new Date(today()+'T00:00:00')-new Date(d+'T00:00:00'))/864e5);
+  return n<=60||confirm('⚠️ '+fd(d)+' — இது '+n+' நாளுக்கு முந்தைய தேதி. சரியா?');
+}
+/* இந்த Credit பதிவு போனால் / மாறினால் (ns = புதிய Sale தொகை) தனியாக நிற்கும் Payment எவ்வளவு */
+function credFree(x,ns){
+  if(!x||x.paidBy!=='Credit')return null;
+  const b=sCalc().bills.find(z=>z.x.some(v=>String(v.id)===String(x.id)));if(!b)return null;
+  const free=Math.round(Math.max(0,b.sale-b.left-(b.sale-N(x.sale)+N(ns)))*100)/100;if(!(free>0.004))return null;
+  const c=ledger().find(z=>z.name.toLowerCase()===b.k);
+  return{k:b.k,name:c?c.name:nm(x.customer),free,due:Math.round(((c?c.due:0)-N(x.sale)+N(ns))*100)/100};
+}
+const credFreeTxt=f=>f.due<-0.004?'முன்பணம் '+M(-f.due)+' ஆக நிற்கும்':'மற்ற பாக்கியில் கழியும் (மீதி '+M(Math.max(0,f.due))+')';
+/* free தொகைக்கு எந்த Payment: அதே தொகை உள்ள கடைசி Payment, இல்லையென்றால் கடைசியிலிருந்து */
+function credPick(f){
+  const l=rd(KEY.pay).filter(p=>nm(p.customer).toLowerCase()===f.k).sort((a,b)=>String(b.date).localeCompare(String(a.date))||N(b.id)-N(a.id)),ex=l.find(p=>Math.abs(N(p.amount)-f.free)<0.005);
+  if(ex)return[{p:ex,a:N(ex.amount)}];
+  let r=f.free;const o=[];for(const p of l){if(r<=0.004)break;const a=Math.min(r,N(p.amount));if(a>0)o.push({p,a:Math.round(a*100)/100});r-=a}return o;
+}
+/* பணம் முழுவதும் வராத Bill-களில் பழைய Sales date இருக்கக்கூடாது */
+function sdClean(){const un=new Set(sPend().map(x=>String(x.id))),e=rd(KEY.entries);if(e.some(x=>x.sdate&&un.has(String(x.id))))wr(KEY.entries,e.map(x=>{if(!x.sdate||!un.has(String(x.id)))return x;const y={...x};delete y.sdate;return y}))}
+function delEntry(id){
+  id=dk(id);const x=rd(KEY.entries).find(v=>String(v.id)===id);if(!x)return;
+  const f=credFree(x,0);if(f)return deAsk(x,f);
+  if(!confirm('இந்த Entry-ஐ delete செய்யவா?\n\n'+fd(x.date)+' • '+x.item+' • '+M(x.sale)))return;
+  wr(KEY.entries,rd(KEY.entries).filter(v=>String(v.id)!==id));sdClean();promClean();render();
+}
+let _de=null;
+function deClose(){const o=$('deModal');if(o)o.remove();_de=null}
+function deAsk(x,f){
+  deClose();const pk=credPick(f);_de={id:String(x.id),pk};const o=document.createElement('div');o.id='deModal';
+  o.style.cssText='position:fixed;inset:0;z-index:59;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px';
+  o.innerHTML=`<div role="dialog" aria-label="Credit Sale delete" style="background:#fff;border-radius:18px;padding:18px;width:100%;max-width:400px;max-height:88vh;overflow:auto;box-shadow:0 8px 30px #0005"><b style="font-size:17px">🗑️ Credit Sale-ஐ delete செய்யவா?</b>
+  <small style="margin-top:6px">${fd(x.date)} • ${E(x.item)} • ${M(x.sale)}</small>
+  <div class="k" style="margin-top:10px;background:#fff4e5">⚠️ ${E(f.name)} இதற்கு ஏற்கெனவே தந்தது<b class="red">${M(f.free)}</b></div>
+  <button style="width:100%;margin-top:12px" onclick="deOk(false)">💰 பணம் உண்மையில் வந்தது — வைத்திரு</button><small>${E(f.name)}: ${credFreeTxt(f)}</small>
+  <button class="d" style="width:100%;margin-top:12px;padding:13px" onclick="deOk(true)">🗑️ Payment-ஐயும் நீக்கு</button><small>${pk.map(z=>fd(z.p.date)+' • '+E(z.p.mode||'')+' • '+M(z.a)+(z.a<N(z.p.amount)-0.004?' ('+M(z.p.amount)+'-லிருந்து குறையும்)':'')).join('<br>')}</small>
+  <button class="s" style="width:100%;margin-top:12px" onclick="deClose()">Cancel</button></div>`;
+  document.body.appendChild(o);
+}
+function deOk(pay){
+  const d=_de;deClose();if(!d)return;
+  _trG='g'+Date.now();
+  try{
+    if(pay){
+      /* ஒரு Payment-ன் ஒரு பகுதி மட்டும் என்றால் முதலில் பிரித்து, அந்தப் பகுதியை நீக்கு (Undo செய்ய முடியும்) */
+      const del=new Set();let l=rd(KEY.pay),sp=false;
+      d.pk.forEach((z,i)=>{const am=N(z.p.amount);if(z.a<am-0.004){const nid=Date.now()+i;l=l.map(p=>String(p.id)===String(z.p.id)?{...p,amount:Math.round((am-z.a)*100)/100}:p);l.push({...z.p,id:nid,amount:z.a});del.add(String(nid));sp=true}else del.add(String(z.p.id))});
+      if(sp&&!wr(KEY.pay,l))return;
+      if(!wr(KEY.pay,l.filter(p=>!del.has(String(p.id)))))return;
+    }
+    wr(KEY.entries,rd(KEY.entries).filter(v=>String(v.id)!==d.id));
+  }finally{_trG=null}
+  sdClean();promClean();render();credCalEnsure();
+}
+/* ---- Purchase Bill: Stock பதிவும் Supplier தொகையும் ---- */
+const isBill=(p,x)=>{
+  if(!p||!p.bill||!x||x.type!=='Stock In'||nm(p.supplier).toLowerCase()!==nm(x.sup).toLowerCase())return false;
+  const b=N(p.id)-9999,i=N(x.id);if(i>=b&&i<b+500)return true;
+  return !!x.bill&&p.bill===x.bill&&!rd(KEY.stock).some(s=>N(s.id)>=b&&N(s.id)<b+500&&nm(s.sup)===nm(p.supplier));
+};
+const billOf=x=>x&&x.sup?rd(PK.Supplier).find(p=>isBill(p,x)):null;
+/* Stock பதிவுகள் நீங்குவதால் ஒரு வரியும் இல்லாமல் போகும் Bill-கள் */
+function billEnd(gone,left){const m=new Map();gone.forEach(x=>{const p=billOf(x);if(p&&!left.some(y=>isBill(p,y)))m.set(String(p.id),p)});return[...m.values()]}
+const billTxt=p=>nm(p.supplier)+' • Bill '+p.bill+' • '+M(p.amount);
+function billDrop(ps){return confirm('🤝 Supplier கணக்கிலும் இந்த Bill தொகை உள்ளது:\n\n'+ps.map(billTxt).join('\n')+'\n\nஅதையும் நீக்கவா?\n\nOK = Supplier தொகையும் நீங்கும்\nCancel = Stock மட்டும் நீங்கும், Supplier தொகை அப்படியே நிற்கும்')}
+/* ---- தவறான (வருங்கால) தேதியில் ஏற்கெனவே உள்ள பதிவுகள் ---- */
+const FUTK=()=>[[KEY.entries,'Sale'],[KEY.exp,'Expense'],[KEY.stock,'Stock'],[KEY.pay,'Payment'],[PK.Mansoor,'Mansoor'],[PK.Mydeen,'Mydeen'],[PK.Supplier,'Supplier'],['spb_v4_car','Car']];
+function futList(){const t=today(),o=[];FUTK().forEach(([k,l],i)=>rd(k).forEach(x=>{const d=String(x&&x.date||'');if(d>t||(dValid(d)&&d<'2015'))o.push({i,l,x})}));return o}
+function futHtml(){
+  const a=futList();if(!a.length)return '';
+  return `<div class="card" style="border:2px solid #d9534f"><b class="red">⚠️ தவறான தேதியில் உள்ள பதிவுகள் (${a.length})</b><small>இவை இன்றைய கணக்கில் சேரவில்லை. சரியான தேதியைத் தேர்ந்து மாற்றவும், அல்லது நீக்கவும்.</small>
+  ${a.slice(0,10).map((z,n)=>`<div style="border-top:1px solid var(--ln);padding:10px 0"><b>${z.l} • ${fd(z.x.date)}</b><small>${E(z.x.item||z.x.name||z.x.customer||z.x.supplier||z.x.note||'')} ${z.x.sale!==undefined?M(z.x.sale):z.x.amount!==undefined?M(z.x.amount):z.x.meter!==undefined?qtyS(z.x.item,z.x.meter):''}</small>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="date" id="fu${n}" value="${today()}" style="flex:1;margin:0"><button style="margin:0" onclick="futFix(${z.i},'${ek(z.x.id)}',${n})">✅ மாற்று</button><button class="d" onclick="futDel(${z.i},'${ek(z.x.id)}')">🗑️</button></div></div>`).join('')}</div>`;
+}
+function futFix(i,id,n){const k=FUTK()[i][0],d=$('fu'+n).value;id=dk(id);if(!dOk(d))return;if(wr(k,rd(k).map(x=>String(x.id)===id?{...x,date:d}:x)))render()}
+function futDel(i,id){const k=FUTK()[i][0];if(k===KEY.entries)return delEntry(id);if(k===KEY.stock)return smDel(id);if(k===KEY.pay)return delPay(id);id=dk(id);if(!confirm('இந்த பதிவை Delete செய்யவா?'))return;wr(k,rd(k).filter(x=>String(x.id)!==id));render()}
+const dueLbl=c=>c.due<-0.004?'முன்பணம்':'பெற வேண்டியது',dueAmt=c=>c.due<-0.004?M(-c.due):M(c.due),dueLn=c=>(c.due<-0.004?'முன்பணம்: ':'மீதம்: ')+dueAmt(c);
+/* Credit விற்பனைக்கு முன் முன்பணம் இருந்தால் சொல் */
+const advOf=n=>{const c=ledger().find(x=>x.name.toLowerCase()===nm(n).toLowerCase());return c&&c.due<-0.004?-c.due:0};
+function advToast(n,adv){if(!(adv>0))return;const c=ledger().find(x=>x.name.toLowerCase()===nm(n).toLowerCase());if(c)remToast('💰 '+c.name+' முன்பணம் '+M(adv)+' கழிக்கப்பட்டது • '+dueLn(c))}
 function csv(){
   const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
   const a=sEnt().filter(inR).concat(sPend().filter(inR).map(x=>({...x,paidBy:'Credit (பணம் வரவில்லை)'})));
@@ -585,12 +679,14 @@ function itemUpdate(){
 function itemDel(n){
   const ne=rd(KEY.entries).filter(x=>x.item===n).length,sm=rd(KEY.stock).filter(x=>x.item===n).length;
   if(!confirm('"'+n+'" Item-ஐ Delete செய்யவா?\n\nStock பதிவுகள் ('+sm+') நீக்கப்படும். '+ne+' Sale பதிவுகள் History-ல் அப்படியே இருக்கும்.'))return;
-  wr(KEY.items,rd(KEY.items).filter(x=>x.name!==n));wr(KEY.stock,rd(KEY.stock).filter(x=>x.item!==n));
+  const sa=rd(KEY.stock),left=sa.filter(x=>x.item!==n),end=billEnd(sa.filter(x=>x.item===n),left),drop=end.length&&billDrop(end);
+  wr(KEY.items,rd(KEY.items).filter(x=>x.name!==n));stkDrop(left,drop?end:[]);
   if(iEdit===n)iEdit=null;if(sOut===n)sOut=null;if(sIn===n)sIn=null;render();
 }
 function stockInSave(){
   const n=sIn,m=N($('siM').value),p=N($('siP').value);
   if(!(m>0))return alert('Meter / எண்ணிக்கை உள்ளிடவும்.');
+  if(!dOk($('siD').value||today()))return;
   const s=rd(KEY.stock);s.unshift({id:Date.now(),date:$('siD').value||today(),item:n,meter:m,type:'Stock In',note:$('siR').value});wr(KEY.stock,s);
   if(p>0){const a=rd(KEY.items),it=a.find(x=>x.name===n);if(it&&it.rate!==p){it.rate=p;wr(KEY.items,a)}}
   sIn=null;render();
@@ -607,12 +703,23 @@ function stockTotHtml(){
 function stockOutSave(){
   const n=sOut,m=N($('soM').value);
   if(!(m>0))return alert('Meter உள்ளிடவும்.');
+  if(!dOk($('soD').value||today()))return;
   const st=stockOf(n);
   if(m>st&&!confirm('Stock '+qtyS(n,st)+' மட்டுமே உள்ளது. '+qtyS(n,m)+' குறைக்கவா? (Stock minus ஆகும்)'))return;
   const s=rd(KEY.stock);s.unshift({id:Date.now(),date:$('soD').value||today(),item:n,meter:m,type:'Stock Out',note:$('soR').value});wr(KEY.stock,s);
   sOut=null;render();
 }
-function smDel(id){id=dk(id);if(!confirm('இந்த Stock பதிவை Delete செய்யவா?'))return;wr(KEY.stock,rd(KEY.stock).filter(x=>String(x.id)!==id));render()}
+function smDel(id){
+  id=dk(id);const a=rd(KEY.stock),x=a.find(v=>String(v.id)===id);if(!x)return;
+  const left=a.filter(v=>v!==x),p=billOf(x),end=billEnd([x],left),n=p?left.filter(v=>isBill(p,v)).length:0,st=stockOf(x.item)-(x.type==='Stock Out'?-N(x.meter):N(x.meter));
+  if(!confirm('இந்த Stock பதிவை Delete செய்யவா?\n\n'+fd(x.date)+' • '+x.item+' • '+qtyS(x.item,x.meter)+(st<-0.004?'\n\n⚠️ Stock minus ஆகும் ('+qtyS(x.item,Math.round(st*100)/100)+')':'')+(p&&n?'\n\n⚠️ '+billTxt(p)+'\nஇந்த Bill-ல் மேலும் '+n+' பதிவு உள்ளது. Supplier தொகை தானாக மாறாது; தேவையென்றால் Party → Supplier-ல் மாற்றவும்.':'')))return;
+  const drop=end.length&&billDrop(end);
+  stkDrop(left,drop?end:[]);render();
+}
+function stkDrop(left,ps){
+  _trG=ps.length?'g'+Date.now():null;
+  try{const ids=new Set(ps.map(p=>String(p.id)));if(ids.size&&!wr(PK.Supplier,rd(PK.Supplier).filter(p=>!ids.has(String(p.id)))))return false;return wr(KEY.stock,left)}finally{_trG=null}
+}
 function saveItem(){
   const name=nm($('sName').value),rate=N($('sRate').value),qty=N($('sQty').value),min=N($('sMin').value);
   if(!name)return alert('Item Name உள்ளிடவும்.');
@@ -651,9 +758,9 @@ function vExp(){
 function addExp(){
   const other=xOther?nm($('xN').value):'',name=xPick.slice().sort((p,q)=>EXPN.indexOf(p)-EXPN.indexOf(q)).map(n=>{const ft=n==='Auto'&&$('xFT')?nm($('xFT').value):'';return ft?'Auto ('+ft+')':n}).concat(other?[other]:[]).join(', '),amount=N($('xA').value);
   if(!name||!(amount>0))return alert('Expense & Amount உள்ளிடவும்.');
-  const d=$('xD').value||today(),a=rd(KEY.exp);a.unshift({id:Date.now(),date:d,name,amount,paidBy:$('xP').value});if(!wr(KEY.exp,a))return;xPick=[];xOther=false;if(xSel)xSel=d;render();
+  const d=$('xD').value||today(),a=rd(KEY.exp);if(!dOk(d))return;a.unshift({id:Date.now(),date:d,name,amount,paidBy:$('xP').value});if(!wr(KEY.exp,a))return;xPick=[];xOther=false;if(xSel)xSel=d;render();
 }
-function delExp(id){id=dk(id);if(!confirm('Delete?'))return;wr(KEY.exp,rd(KEY.exp).filter(x=>String(x.id)!==id));render()}
+function delExp(id){id=dk(id);{const x=rd(KEY.exp).find(v=>String(v.id)===id);if(!x||!confirm('இந்த Expense-ஐ Delete செய்யவா?\n\n'+fd(x.date)+' • '+x.name+' • '+M(x.amount)))return}wr(KEY.exp,rd(KEY.exp).filter(x=>String(x.id)!==id));render()}
 
 /* ---------- CREDIT BOOK ---------- */
 function vCredit(){
@@ -666,7 +773,7 @@ function vCredit(){
     tx.sort((a,b)=>b.d.localeCompare(a.d));
     const bl=sCalc().bills.filter(b=>b.k===cbKey&&b.sale>0).slice().reverse();
     return `<div class="card"><button class="s" onclick="cbKey=null;render()">← Back</button>
-    <h3>${E(c.name)}</h3><div class="k">பெற வேண்டியது<b class="${c.due>0?'red':'grn'}">${M(c.due)}</b><small>Credit ${M(c.sale)} • Received ${M(c.paid)}</small></div>
+    <h3>${E(c.name)}</h3><div class="k">${dueLbl(c)}<b class="${c.due>0?'red':'grn'}">${dueAmt(c)}</b><small>Credit ${M(c.sale)} • Received ${M(c.paid)}</small></div>
     <label>Payment Amount ₹</label><input id="pA" type="number" inputmode="decimal" placeholder="${c.due>0?c.due:''}">
     <div class="g"><div><label>Date</label><input id="pD" type="date" value="${today()}"></div><div><label>Mode</label><select id="pM"><option>GPay</option><option>Cash</option></select></div></div>
     <button onclick="savePay('${ek(cbKey)}')">💰 Payment received</button>
@@ -680,7 +787,7 @@ function vCredit(){
   return `<div class="card"><div class="k">மொத்தம் பெற வேண்டியது<b class="red">${M(tot)}</b></div>
   <button class="s" onclick="duesShare()">📤 எல்லா நிலுவை பட்டியல் (WhatsApp)</button></div>
   ${tot>0?credCalCard():''}
-  ${colCard('cl','📒 நிலுவை பட்டியல் ('+open.length+')',`${open.map(c=>{const k=ek(c.name.toLowerCase());return `<div class="row" onclick="cbKey=dk('${k}');render()"><div><b>${E(c.name)}</b><small>கடைசி: ${fd(c.last)}</small></div><b class="${c.due>0?'red':'grn'}">${M(c.due)}</b></div>${c.due>0.004?`<div style="padding-bottom:12px">${credTools(c)}</div>`:''}`}).join('')||'<small>நிலுவை இல்லை ✓</small>'}`)}`;
+  ${colCard('cl','📒 நிலுவை பட்டியல் ('+open.length+')',`${open.map(c=>{const k=ek(c.name.toLowerCase());return `<div class="row" onclick="cbKey=dk('${k}');render()"><div><b>${E(c.name)}</b><small>கடைசி: ${fd(c.last)}</small></div><b class="${c.due>0?'red':'grn'}">${c.due<0?'<small style="text-align:right">முன்பணம்</small>':''}${dueAmt(c)}</b></div>${c.due>0.004?`<div style="padding-bottom:12px">${credTools(c)}</div>`:''}`}).join('')||'<small>நிலுவை இல்லை ✓</small>'}`)}`;
 }
 function custRemind(key){
   key=dk(key);
@@ -697,6 +804,7 @@ function savePay(k){
   k=dk(k);
   const c=ledger().find(x=>x.name.toLowerCase()===k),amt=N($('pA').value);
   if(!c||!(amt>0))return alert('சரியான Amount உள்ளிடவும்.');
+  if(!dOk($('pD').value||today()))return;
   if(amt>c.due+0.005&&!confirm('மீதத்தை விட அதிகம். Advance ஆக பதிவாகும். Save செய்யவா?'))return;
   const pay={id:Date.now(),date:$('pD').value||today(),customer:c.name,amount:Math.round(amt*100)/100,mode:$('pM').value,note:''},en=rd(KEY.entries),py=rd(KEY.pay);
   const was=new Set(credBills(en,py).filter(b=>b.done).map(b=>b.k+'|'+b.d)),now=credBills(en,py.concat([pay])).filter(b=>b.k===k&&b.done&&!was.has(b.k+'|'+b.d)&&b.sale>0);
@@ -732,7 +840,7 @@ function sdOk(v){
 }
 /* பின்னர் Sales date-ஐ மாற்ற */
 function sdEdit(k,d){k=dk(k);const b=sCalc().bills.find(z=>z.k===k&&z.d===d&&z.done);if(b)sdAsk([b],b.sd,v=>{if(sdPut([b],v))render()})}
-function delPay(id){id=dk(id);if(!confirm('Payment delete செய்யவா?'))return;if(!wr(KEY.pay,rd(KEY.pay).filter(p=>String(p.id)!==id)))return;{const un=new Set(sPend().map(x=>String(x.id))),e=rd(KEY.entries);if(e.some(x=>x.sdate&&un.has(String(x.id))))wr(KEY.entries,e.map(x=>{if(!x.sdate||!un.has(String(x.id)))return x;const y={...x};delete y.sdate;return y}))}render()}
+function delPay(id){id=dk(id);if(!confirm('Payment delete செய்யவா?'))return;if(!wr(KEY.pay,rd(KEY.pay).filter(p=>String(p.id)!==id)))return;sdClean();render()}
 function renameCus(old){
   old=dk(old);
   const nn=nm(prompt('புதிய / சரியான பெயர் (ஏற்கனவே உள்ள பெயர் கொடுத்தால் இரண்டும் இணையும்):',old)||'');
@@ -917,6 +1025,7 @@ function partySave(){
   const k=PK[pw],sup=pw==='Supplier',type=$('pT').value,date=$('pDt').value||today(),amount=N($('pAm').value),note=nm($('pN').value),supplier=sup?nm($('pS').value):'';
   if(sup&&!supplier)return alert('Supplier பெயர் உள்ளிடவும்.');
   if(!(amount>0))return alert('தொகையை உள்ளிடவும்.');
+  if(!dOk(date,pEdit!==null?String((rd(k).find(x=>String(x.id)===pEdit)||{}).date||''):''))return;
   const a=rd(k),r={type,date,amount,note};if(sup)r.supplier=supplier;
   if(pEdit!==null){const i=a.findIndex(x=>String(x.id)===pEdit);if(i>=0)a[i]={...a[i],...r};pEdit=null}
   else{
@@ -925,7 +1034,7 @@ function partySave(){
   }
   wr(k,a);render();
 }
-function partyDel(id){id=dk(id);if(!confirm('இந்த பதிவை Delete செய்யவா?'))return;wr(PK[pw],rd(PK[pw]).filter(x=>String(x.id)!==id));render()}
+function partyDel(id){id=dk(id);{const x=rd(PK[pw]).find(v=>String(v.id)===id);if(!x)return;const n=pw==='Supplier'&&x.bill?rd(KEY.stock).filter(v=>isBill(x,v)).length:0;if(!confirm('இந்த பதிவை Delete செய்யவா?\n\n'+fd(x.date)+' • '+(x.supplier?x.supplier+' • ':'')+M(x.amount)+(n?'\n\n⚠️ இந்த Bill-ன் '+n+' Stock பதிவு அப்படியே இருக்கும். Stock-ஐயும் குறைக்க Stock பக்கத்தில் நீக்கவும்.':'')))return}wr(PK[pw],rd(PK[pw]).filter(x=>String(x.id)!==id));render()}
 function setOpen(){
   const v=prompt('Mansoor Opening Balance ₹:',localStorage.getItem(OPEN)||'');
   if(v===null||v.trim()===''||!isFinite(Number(v)))return;
@@ -1015,10 +1124,10 @@ function custData(key){
 }
 function custShare(key){
   key=dk(key);const d=custData(key);if(!d)return;
-  share(['📒 '+d.c.name+' — Credit Statement ('+fd(today())+')','',...d.tx.map(r=>fd(r.d)+' – '+r.s+': '+r.a),'','Credit: '+M(d.c.sale),'Received: '+M(d.c.paid),'மீதம்: '+M(d.c.due)].join('\n'),d.mob)}
+  share(['📒 '+d.c.name+' — Credit Statement ('+fd(today())+')','',...d.tx.map(r=>fd(r.d)+' – '+r.s+': '+r.a),'','Credit: '+M(d.c.sale),'Received: '+M(d.c.paid),dueLn(d.c)].join('\n'),d.mob)}
 function custPdf(key){
   key=dk(key);const d=custData(key);if(!d)return;
-  pdf(d.c.name+' — Credit Statement '+fd(today()),tbl(['தேதி','விவரம்','தொகை'],d.tx.map(r=>[fd(r.d),r.s,r.a]))+'<p>Credit: '+M(d.c.sale)+' &nbsp; Received: '+M(d.c.paid)+' &nbsp; <b>மீதம்: '+M(d.c.due)+'</b></p>')}
+  pdf(d.c.name+' — Credit Statement '+fd(today()),tbl(['தேதி','விவரம்','தொகை'],d.tx.map(r=>[fd(r.d),r.s,r.a]))+'<p>Credit: '+M(d.c.sale)+' &nbsp; Received: '+M(d.c.paid)+' &nbsp; <b>'+dueLn(d.c)+'</b></p>')}
 function custMob(key){
   key=dk(key);
   const c=ledger().find(x=>x.name.toLowerCase()===key);if(!c)return;
@@ -2012,6 +2121,7 @@ function carxSave(){
   if(types.includes('Oil Change')&&!(km>0)){alert('Oil Change-க்கு Start Kilometres உள்ளிடவும்.');return}
   if(!(amount>0)&&!confirm('தொகை உள்ளிடவில்லை. அப்படியே சேமிக்கவா?'))return;
   const rec={types,type:types[0],name:types.includes('Other')?name:'',date,km:km>0?km:0,amount:amount>0?amount:0,note:nm($('cxN').value)};
+  if(!dOk(date,'',true))return;
   let a=carList();
   if(carEd!==null)a=a.map(x=>String(x.id)===String(carEd)?Object.assign({},x,rec):x);else a.unshift(Object.assign({id:'c'+Date.now()+Math.random().toString(36).slice(2,6)},rec));
   if(!wr(CARK,a))return;
@@ -2215,7 +2325,7 @@ function pbSave(){
   const wantParty=pb.party!==false,pAmt=pb.pAmt!=null?N(pb.pAmt):pbAmtDef();
   if(wantParty&&!nm(pb.sup))return alert('Supplier ledger-ல் சேர்க்க Supplier பெயர் உள்ளிடவும் (அல்லது அந்தப் பெட்டியை நீக்கவும்).');
   if(wantParty&&!(pAmt>0))return alert('Bill தொகை உள்ளிடவும் (அல்லது Supplier ledger பெட்டியை நீக்கவும்).');
-  const inv=nm(pb.inv),date=pb.date||today();
+  const inv=nm(pb.inv),date=pb.date||today();if(!dOk(date))return;
   if(inv&&rd(KEY.stock).some(x=>x.bill===inv&&(x.sup||'')===nm(pb.sup))&&!confirm('Bill எண் '+inv+' ஏற்கெனவே Stock-ல் சேர்க்கப்பட்டுள்ளது!\n\nமீண்டும் சேர்த்தால் Stock இரட்டிப்பாகும். அப்படியும் சேர்க்கவா?'))return;
   const tot=Math.round(act.reduce((t,r)=>t+N(r.q),0)*100)/100;
   const _sm=Math.round(act.filter(r=>pbUnit(r)!=='pcs').reduce((t,r)=>t+N(r.q),0)*100)/100,_sp=Math.round(act.filter(r=>pbUnit(r)==='pcs').reduce((t,r)=>t+N(r.q),0)*100)/100;
@@ -2725,6 +2835,7 @@ const TR_LBL={spb_v4_items:'Item',spb_v4_entries:'Sale',spb_v4_expenses:'Expense
 const trGet=()=>{try{const a=JSON.parse(localStorage.getItem(TRASH_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 const trSet=a=>{try{localStorage.setItem(TRASH_KEY,JSON.stringify(a));return true}catch(e){return false}};
 const trSame=(x,y)=>(x&&y&&x.id!==undefined&&y.id!==undefined)?String(x.id)===String(y.id):JSON.stringify(x)===JSON.stringify(y);
+let _trG=null;   // ஒன்றாக நீக்கியவை: Undo-வில் ஒன்றாகத் திரும்பும்
 function trashHook(k,a){
   if(!Array.isArray(a)||!/^(spb|saleProfitBook)/.test(k)||/trash|corrupt/.test(k))return null;
   const old=rd(k);
@@ -2734,7 +2845,7 @@ function trashHook(k,a){
   const now=Date.now(),lim=now-30*864e5;
   let t=trGet().filter(x=>x.at>lim);
   let last=null;
-  removed.forEach((r,i)=>{const rec=Object.assign({},r);if(rec.photo)delete rec.photo;last='t'+now+'_'+i;t.unshift({tid:last,key:k,rec,at:now})});
+  removed.forEach((r,i)=>{const rec=Object.assign({},r);if(rec.photo)delete rec.photo;last='t'+now+'_'+i+(_trG?k.slice(-6):'');t.unshift({tid:last,key:k,rec,at:now,...(_trG?{g:_trG}:{})})});
   trSet(t.slice(0,60));
   return last;
 }
@@ -2746,9 +2857,9 @@ function trDesc(x){
 }
 function trashRestore(tid){
   const t=trGet(),x=t.find(v=>v.tid===tid);if(!x)return;
-  const arr=rd(x.key);
-  if(!arr.some(o=>trSame(o,x.rec))){arr.unshift(x.rec);if(!wr(x.key,arr))return}
-  trSet(t.filter(v=>v.tid!==tid));
+  const gr=x.g?t.filter(v=>v.g===x.g):[x];
+  for(const y of gr){const arr=rd(y.key);if(!arr.some(o=>trSame(o,y.rec))){arr.unshift(y.rec);if(!wr(y.key,arr))return}}
+  {const s=new Set(gr.map(v=>v.tid));trSet(t.filter(v=>!s.has(v.tid)))}
   const b=document.getElementById('trBar');if(b)b.remove();
   render();
 }
@@ -2758,7 +2869,7 @@ function trashToast(tid){
   let b=document.getElementById('trBar');if(b)b.remove();
   b=document.createElement('div');b.id='trBar';
   b.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:60;background:#222;color:#fff;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:14px;box-shadow:0 4px 16px #0005';
-  const sp=document.createElement('span');sp.textContent='🗑️ நீக்கப்பட்டது: '+trDesc(x);
+  const sp=document.createElement('span');sp.textContent='🗑️ நீக்கப்பட்டது: '+trDesc(x)+(x.g?(n=>n>1?' (+'+(n-1)+')':'')(trGet().filter(v=>v.g===x.g).length):'');
   const bt=document.createElement('button');bt.className='s';bt.textContent='↩️ Undo';bt.onclick=()=>trashRestore(tid);
   b.appendChild(sp);b.appendChild(bt);document.body.appendChild(b);
   setTimeout(()=>{const e=document.getElementById('trBar');if(e&&e===b)e.remove()},8000);
@@ -3343,6 +3454,7 @@ function carModal(t,amt){
 function carSave(amt){
   const d=($('cDt')||{}).value;
   if(!d){alert('தேதி தேர்ந்தெடுக்கவும்.');return}
+  if(!dOk(d))return;
   if(!carIn(d)&&!confirm('இந்தத் தேதி வேலை நாட்களுக்கு ('+carCycLbl()+') வெளியே உள்ளது. அப்படியும் சேர்க்கவா?'))return;
   const a=rd(KEY.exp);
   if(a.some(x=>x.date===d&&isCarRent(x))&&!confirm('அந்தத் தேதியில் Car Rent ஏற்கெனவே உள்ளது. மீண்டும் சேர்க்கவா?'))return;
