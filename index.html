@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ta"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b6b5f"><link rel="manifest" href="./manifest.json"><title>Sale Profit Book V9</title>
+<meta name="theme-color" content="#0b6b5f"><link rel="manifest" href="./manifest.json"><title>Sale Profit Book</title>
 <style>
 :root{--g:#0b6b5f;--g2:#118f7e;--gd:#07463e;--gold:#c9a24b;--gold2:#e6c775;--bg:#f2f5f4;--c:#fff;--t:#14202b;--m:#667785;--r:#c0392b;--ok:#13804a;--ln:#e4ebe9;--tint:#e6f2ef;--sh:0 1px 2px #0b2a2610,0 6px 18px #0b2a2612}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V11.0</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V11.1</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -496,6 +496,7 @@ function vHist(){
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span><b>${E(x.item)}</b> • ${qtyS(x.item,x.meter)}</span><b>${M(x.sale)}</b></div>
     <div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--m)"><span>Purchase ${M(N(x.purchase)||N(x.rate)*N(x.meter))}</span><span class="${N(x.profit)<0?'red':'grn'}">Profit ${M(x.profit)}</span></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px"><small>${fd(x.date)}${x.odate&&!x._g?' • விற்றது '+fd(x.odate):''}${x.place?' • 📍'+E(x.place):''}${x.station?' • 🚓'+E(x.station):''} • ${E(x.paidBy)}${x.customer?' • '+E(x.customer):''}</small><span style="white-space:nowrap"><button class="d" style="background:#e3eceb;color:#0f766e" onclick="editEntry('${ek(x.id)}')">✏️</button> <button class="d" onclick="delEntry('${ek(x.id)}')">Delete</button></span></div></div>`).join('')||'<small>பதிவுகள் இல்லை</small>'}${more}</div></div>
+  ${q?'':plCard()}
   ${q?'':stCard()}
   ${q?'':monthCard()}
   ${q?'':itemCard()}`;
@@ -507,6 +508,18 @@ function itemCard(){
   return colCard('il','📊 Item வாரியாக ('+ks.length+')',`<small>மேலே தேர்ந்த தேதி வரம்புக்கு (தேர்வு இல்லையெனில் எல்லாம்). அதிக Sale மேலே.</small>${ks.map(k=>{const o=m[k];return `<div class="row"><div><b>${E(k)}</b><small>${qtyS(k,o.mt)} • ${o.n} பதிவு</small></div><div style="text-align:right"><b>${M(o.s)}</b><small>Profit ${M(o.p)}</small></div></div>`}).join('')||'<small>பதிவுகள் இல்லை</small>'}`);
 }
 const MN=['ஜனவரி','பிப்ரவரி','மார்ச்','ஏப்ரல்','மே','ஜூன்','ஜூலை','ஆகஸ்ட்','செப்டம்பர்','அக்டோபர்','நவம்பர்','டிசம்பர்'];
+/* 📍 ஊர் வாரியாக: தேர்ந்த தேதி வரம்புக்கு */
+function plStats(){
+  const o={};sEnt().filter(inR).forEach(x=>{const p=nm(x.place),k=fold2(p)||'-',r=o[k]||(o[k]={n:0,s:0,p:0,m:0,d:{},v:{}});r.n++;r.s+=N(x.sale);r.p+=N(x.profit);r.m+=mq(x);r.d[x.odate||x.date]=1;r.v[p]=(r.v[p]||0)+1});
+  return Object.values(o).map(r=>({...r,name:Object.entries(r.v).sort((a,b)=>b[1]-a[1])[0][0],days:Object.keys(r.d).length})).sort((a,b)=>b.s-a.s);
+}
+const plRng=()=>!from&&!to?'All':from===to?fd(from):(from?fd(from):'…')+' – '+(to?fd(to):'…');
+function plCard(){
+  const l=plStats();if(!l.length)return '';
+  return colCard('plc','📍 Place வாரியாக ('+l.length+')','<small>மேலே தேர்ந்த தேதி வரம்புக்கு. தட்டினால் அந்த ஊரின் பதிவுகள் வரும்.</small>'+l.slice(0,60).map(r=>`<div class="row" style="cursor:pointer" data-n="${E(r.name)}" onclick="if(this.dataset.n){hq=this.dataset.n;render();scrollTo(0,0)}"><div><b>${E(r.name||'(ஊர் குறிக்காதவை)')}</b><small>${r.n} பதிவு • ${r.days} நாள் • ஒரு நாள் சராசரி ${M(Math.round(r.s/r.days))}</small></div><div style="text-align:right"><b>${M(r.s)}</b><small class="${r.p<0?'red':''}">Profit ${M(r.p)}</small></div></div>`).join('')+'<button class="s" onclick="plShare()">📤 WhatsApp</button> <button class="s" onclick="plPdf()">🖨️ PDF</button>');
+}
+function plShare(){const l=plStats();if(!l.length)return;share(['📍 Place Report — '+plRng(),'',...l.map(r=>(r.name||'-')+': Sale '+M(r.s)+' • Profit '+M(r.p)+' • '+r.days+' நாள்'),'','Total Sale: '+M(l.reduce((t,r)=>t+r.s,0)),'Total Profit: '+M(l.reduce((t,r)=>t+r.p,0))].join('\n'))}
+function plPdf(){const l=plStats();if(!l.length)return;const T=k=>l.reduce((t,r)=>t+r[k],0);pdf('Place Report '+plRng(),tbl(['Place','Days','Entries','Sale','Profit'],l.map(r=>[r.name||'-',r.days,r.n,M(r.s),M(r.p)]).concat([['TOTAL','',T('n'),M(T('s')),M(T('p'))]])))}
 function monthCard(){
   const m={},g=k=>m[k]||(m[k]={s:0,p:0,mt:0,e:0});
   sEnt().forEach(x=>{const k=String(x.date).slice(0,7);if(k.length!==7)return;const o=g(k);o.s+=N(x.sale);o.p+=N(x.profit);o.mt+=mq(x)});
@@ -1044,7 +1057,14 @@ function setOpen(){
 /* ---------- BACKUP ---------- */
 const EXCL=/(^|[_-])pin([_-]|$)|autobackup|snapshot|protected|lastgdrive|last_gdrive|pre_restore/i;
 const bkApp=k=>/trash/i.test(k)?null:(/^(spb|saleProfitBook)/.test(k)&&!/(^|[_-])(pin|fp)([_-]|$)/i.test(k)&&!/carrent_asked|trash|pol_cache|spb_bk_/.test(k))?'Sale Profit Book':(/^massBikeV4_/.test(k)&&!EXCL.test(k))?'Bike':(/^homeExpenseLedger/.test(k)&&!EXCL.test(k))?'Home Expense':null;
-function snap(){const s={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&bkApp(k))s[k]=localStorage.getItem(k)}return {app:'SALE-PROFIT-BOOK',version:'9',kind:'all',createdAt:new Date().toISOString(),storage:s}}
+/* Backup அமைப்பின் எண். எதிர்காலத்தில் ஒரு data key-ன் பெயர் மாறினால்: BK_SCH-ஐ ஒன்று கூட்டி,
+   BK_MIG-ல் {to:புதிய எண், ren:{'பழைய key':'புதிய key'}} சேர்க்கவும். பழைய Backup தானாக மாற்றப்பட்டு Restore ஆகும். */
+const BK_SCH=1,BK_MIG=[];
+const appV=()=>{const e=document.querySelector('.ver');return e?e.textContent.replace(/^V/,''):''};
+function bkUp(st,from,mig){
+  const o={...st};(mig||BK_MIG).filter(m=>m.to>from).sort((a,b)=>a.to-b.to).forEach(m=>Object.keys(m.ren||{}).forEach(k=>{if(k in o){if(!(m.ren[k] in o))o[m.ren[k]]=o[k];delete o[k]}}));return o;
+}
+function snap(){const s={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&bkApp(k))s[k]=localStorage.getItem(k)}return {app:'SALE-PROFIT-BOOK',version:appV(),schema:BK_SCH,kind:'all',createdAt:new Date().toISOString(),storage:s}}
 const cntOf=k=>{try{const a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)?a.length:0}catch(e){return 0}};
 const allCounts=()=>'Sale Profit Book '+cntOf(KEY.entries)+' • Bike rentals '+cntOf('massBikeV4_rentals')+' • Home Exp '+cntOf('homeExpenseLedgerV1')+' • Fathima '+cntOf('homeExpenseLedgerFathimaV1');
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
@@ -1072,7 +1092,7 @@ function restore(){
   const r=new FileReader();r.onload=()=>{
     let d;try{d=JSON.parse(r.result)}catch(e){return alert('தவறான file.')}
     const s=d&&d.storage;if(!s||typeof s!=='object')return alert('இது Sale Profit Book backup அல்ல.');
-    applyRestore(s);
+    applyRestore(s,d);
   };r.readAsText(f);
 }
 
@@ -1225,10 +1245,13 @@ async function gRestore(id){
     if(!r.ok)throw new Error('File download ஆகவில்லை');
     const d=await r.json(),s=d&&d.storage;
     if(!s||typeof s!=='object')throw new Error('இது Sale Profit Book backup அல்ல');
-    applyRestore(s);
+    applyRestore(s,d);
   }catch(e){gs('❌ '+(e.message||e),false)}
 }
-function applyRestore(s){
+function applyRestore(s,d){
+  const sch=N(d&&d.schema)||1;
+  if(sch>BK_SCH)return alert('⛔ இந்த Backup புதிய App பதிப்பில் (V'+(d.version||'?')+') எடுக்கப்பட்டது. உங்கள் App V'+appV()+'.\n\nமுதலில் App-ஐப் புதுப்பித்துவிட்டு Restore செய்யவும். எதுவும் மாற்றப்படவில்லை.');
+  s=bkUp(s,sch);
   const ARR=/^(spb_v4_|spb_credit_|massBikeV4_(bikes|rentals|expenses|maintenance|challans)$|homeExpenseLedger(V1|FathimaV1)$|saleProfitBook(Mansoor|Mydeen|Supplier)V1$)/;
   const good=k=>{if(!ARR.test(k))return true;try{return Array.isArray(JSON.parse(s[k]))}catch(e){return false}};
   const skipped=Object.keys(s).filter(k=>typeof s[k]==='string'&&bkApp(k)&&!good(k));
@@ -1236,7 +1259,9 @@ function applyRestore(s){
   if(skipped.length)alert('⚠️ சேதமடைந்த பகுதிகள் தவிர்க்கப்பட்டன (தற்போதைய data அப்படியே இருக்கும்): '+skipped.join(', '));
   if(!ok.length){alert('இந்த file-ல் மீட்கக்கூடிய data இல்லை.');return}
   const apps=[...new Set(ok.map(bkApp))];
-  if(!confirm('இந்த backup-ல் உள்ளவை: '+apps.join(', ')+'.\n\nRestore செய்தால் இந்த app-களின் தற்போதைய data மாற்றப்படும்; backup-ல் இல்லாத app-களின் data மாறாது.\n\nதொடரவா? (முன்னதாக தற்போதைய எல்லா data-வின் backup file தானாக download ஆகும்.)'))return;
+  const cn=bkCount(s),cx=bkCount(snap().storage),cl=Object.keys(cn).filter(l=>cn[l]||cx[l]).map(l=>l+': '+cx[l]+' → '+(cn[l]||!ok.length?cn[l]:BK_L.some(z=>z[1]===l&&z[0] in s)?0:cx[l]+' (மாறாது)')),
+    none=apps.includes('Sale Profit Book')&&!cn.Sale&&cx.Sale;
+  if(!confirm((none?'⚠️⚠️ இந்த Backup-ல் Sale பதிவு எதுவும் இல்லை! உங்கள் App-ல் இப்போது '+cx.Sale+' உள்ளது. தவறான / பழைய file ஆக இருக்கலாம்.\n\n':'')+(d&&d.createdAt&&!isNaN(new Date(d.createdAt))?'📅 Backup எடுத்தது: '+new Date(d.createdAt).toLocaleString('en-IN')+'\n\n':'')+'பதிவுகள் (இப்போது → Restore பிறகு):\n'+cl.join('\n')+'\n\nஇந்த backup-ல் உள்ளவை: '+apps.join(', ')+'.\n\nRestore செய்தால் இந்த app-களின் தற்போதைய data மாற்றப்படும்; backup-ல் இல்லாத app-களின் data மாறாது.\n\nதொடரவா? (முன்னதாக தற்போதைய எல்லா data-வின் backup file தானாக download ஆகும்.)'))return;
   dl('SALE-PROFIT-BOOK-BEFORE-RESTORE-'+today()+'.json',JSON.stringify(snap(),null,1),'application/json');
   let failed=0;ok.forEach(k=>{try{localStorage.setItem(k,s[k])}catch(e){failed++}});
   if(failed){alert('⚠️ சேமிப்பிடம் போதவில்லை: '+failed+' பகுதிகள் மீட்கப்படவில்லை. முன்பு download ஆன backup file-ஐப் பத்திரமாக வைத்திருங்கள்.');}
