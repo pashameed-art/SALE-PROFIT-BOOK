@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="நினைவூட்டல்கள்" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V10.6</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V10.7</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -483,7 +483,7 @@ function vHist(){
   ${from&&from===to?'':histSpan(a,q)}
   <div class="g" style="margin-top:8px"><div class="k">Sale<b>${M(s)}</b></div><div class="k">Profit<b>${M(p)}</b></div><div class="k">Purchase<b>${M(pu)}</b></div><div class="k">Meter<b>${m}</b></div>${q?'':`<div class="k">Expense<b>${M(ex)}</b></div><div class="k" style="grid-column:1/-1">Net Profit<b class="${p-ex<0?'red':'grn'}">${M(p-ex)}</b></div>${carryHist(from,to,p-ex)}`}${socksHdr(a)}${wait.length?`<div class="k" style="grid-column:1/-1;background:#fff4e5">⏳ பணம் முழுவதும் வராத Credit (${wait.length})<b class="red">${M(ws)}</b><small>Profit ${M(wp)} • மேலே உள்ள கணக்கில் சேரவில்லை. முழுப் பணம் வந்த நாளில் சேரும்.</small></div>`:''}</div>${q?`<small style="margin-top:6px">"${E(hq)}" தேடல் முடிவுகள்: ${a.length} பதிவுகள். Expense / Net Profit தேடலில் காட்டப்படாது; CSV / WhatsApp / PDF தேதி வரம்புக்கானவை.</small>`:''}
   <button class="s" onclick="csv()">⬇️ CSV</button> <button class="s" onclick="repShare()">📤 WhatsApp</button> <button class="s" onclick="repPdf()">🖨️ PDF</button></div>
-  <div class="card"><div onclick="hlToggle()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><b>📜 பதிவுகள் (${L.length})</b><span id="hlArr" style="color:var(--g);font-weight:700;font-size:13px">${hlOpen||q?'▲ மூடு':'▼ பார்க்க'}</span></div>
+  <div class="card"><div onclick="hlToggle()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><b>📜 Entries (${L.length})</b><span id="hlArr" style="color:var(--g);font-weight:700;font-size:13px">${hlOpen||q?'▲ மூடு':'▼ பார்க்க'}</span></div>
   <div id="hlBody" class="${hlOpen||q?'':'hide'}">${L.slice(0,hlN).map(x=>`<div class="row" style="display:block;padding:10px 0${x._g?';opacity:.72':''}">${x._g?`<small class="${x._g==='w'?'red':'grn'}"><b>${x._g==='w'?'⏳ பணம் முழுவதும் வரவில்லை — கணக்கில் சேரவில்லை':'➡️ '+fd(x._g)+' தேதியில் Sale வரவு வைக்கப்பட்டது'}</b></small>`:''}
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span><b>${E(x.item)}</b> • ${qtyS(x.item,x.meter)}</span><b>${M(x.sale)}</b></div>
     <div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--m)"><span>Purchase ${M(N(x.purchase)||N(x.rate)*N(x.meter))}</span><span class="${N(x.profit)<0?'red':'grn'}">Profit ${M(x.profit)}</span></div>
@@ -796,7 +796,7 @@ function credTools(c){
 /* Home: மீதிப் பாக்கி எப்போதும் தெரியும் (இன்று கேட்க வேண்டியவர்கள் மேலே தனி அட்டையில்) */
 function credHomeHtml(){
   const all=credDue().sort(credSort),a=all.filter(c=>{const d=promDate(c.name);return !(d&&promLeft(d)<=0)});if(!a.length)return '';
-  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b>📒 வர வேண்டிய பாக்கி (${all.length})</b><b class="red" style="white-space:nowrap">${M(all.reduce((t,c)=>t+c.due,0))}</b></div>${a.slice(0,5).map(c=>{const d=promDate(c.name);return `<div class="row" role="button" style="cursor:pointer" onclick="credOpen('${ek(c.name.toLowerCase())}');scrollTo(0,0)"><div><b>${E(c.name)}</b><small>${c.paid>0.004?'மொத்தம் '+M(c.sale)+' • வந்தது '+M(c.paid):'இன்னும் பணம் வரவில்லை'}</small>${d?`<small class="grn">📅 ${fd(d)} • ${promLbl(d)}</small>`:''}</div><b class="red" style="white-space:nowrap">${M(c.due)} ›</b></div>`}).join('')}${a.length>5?`<small>மேலும் ${a.length-5} பேர் — Credit tab-ல் பார்க்கவும்.</small>`:''}</div>`;
+  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b>📒 Pending Credit (${all.length})</b><b class="red" style="white-space:nowrap">${M(all.reduce((t,c)=>t+c.due,0))}</b></div>${a.slice(0,5).map(c=>{const d=promDate(c.name);return `<div class="row" role="button" style="cursor:pointer" onclick="credOpen('${ek(c.name.toLowerCase())}');scrollTo(0,0)"><div><b>${E(c.name)}</b><small>${c.paid>0.004?'மொத்தம் '+M(c.sale)+' • வந்தது '+M(c.paid):'இன்னும் பணம் வரவில்லை'}</small>${d?`<small class="grn">📅 ${fd(d)} • ${promLbl(d)}</small>`:''}</div><b class="red" style="white-space:nowrap">${M(c.due)} ›</b></div>`}).join('')}${a.length>5?`<small>மேலும் ${a.length-5} பேர் — Credit tab-ல் பார்க்கவும்.</small>`:''}</div>`;
 }
 function promHomeHtml(){
   const a=credDue().filter(c=>{const d=promDate(c.name);return d&&promLeft(d)<=0}).sort(credSort);if(!a.length)return '';
@@ -1149,7 +1149,7 @@ const moStart=()=>today().slice(0,8)+'01';
 function histOpen(){from=to=today();hq='';tab='hist';render();scrollTo(0,0)}
 function dBox(){
   const t=today(),a=sEnt().filter(x=>x.date===t),S=k=>a.reduce((v,x)=>v+(k==='meter'?mq(x):N(x[k])),0);
-  return `<b>📅 இன்று</b><div class="g" style="margin-top:8px"><div class="k">📏 Meter<b>${Math.round(S('meter')*100)/100}</b></div><div class="k">💰 Sale<b>${M(S('sale'))}</b></div><div class="k">🧾 Purchase<b>${M(S('purchase'))}</b></div><div class="k">📈 Profit<b>${M(S('profit'))}</b></div></div>${(w=>w?`<small class="red" style="margin-top:8px">⏳ இன்றைய Credit ${M(w)} — முழுப் பணம் வந்ததும் சேரும்</small>`:'')(pendOn(t).reduce((v,x)=>v+N(x.sale),0))}<small style="margin-top:8px;text-align:right;color:var(--g);font-weight:700">📜 History-ல் பார்க்க ›</small>`;
+  return `<b>📅 Today</b><div class="g" style="margin-top:8px"><div class="k">📏 Meter<b>${Math.round(S('meter')*100)/100}</b></div><div class="k">💰 Sale<b>${M(S('sale'))}</b></div><div class="k">🧾 Purchase<b>${M(S('purchase'))}</b></div><div class="k">📈 Profit<b>${M(S('profit'))}</b></div></div>${(w=>w?`<small class="red" style="margin-top:8px">⏳ இன்றைய Credit ${M(w)} — முழுப் பணம் வந்ததும் சேரும்</small>`:'')(pendOn(t).reduce((v,x)=>v+N(x.sale),0))}<small style="margin-top:8px;text-align:right;color:var(--g);font-weight:700">📜 History-ல் பார்க்க ›</small>`;
 }
 function dashHtml(low){
   return `${low.length?`<div class="card red"><b>⚠️ Low Stock</b>${low.map(i=>`<small>${E(i.name)}: ${qtyS(i.name,stockOf(i.name))}</small>`).join('')}</div>`:''}
@@ -1611,7 +1611,7 @@ let vRec=null;
 const vLangGet=k=>localStorage.getItem('spb_vlang_'+k)||(k==='x'?'ta-IN':'en-IN');
 function vLangTog(k){const n=vLangGet(k)==='ta-IN'?'en-IN':'ta-IN';localStorage.setItem('spb_vlang_'+k,n);const b=$('v'+k+'L');if(b)b.textContent=vLangLbl(k)}
 const vLangLbl=k=>'🌐 '+(vLangGet(k)==='ta-IN'?'தமிழ்':'English');
-function vBar(k,fn){return `<div style="display:flex;gap:6px;align-items:center;margin:6px 0"><button type="button" class="s" onclick="${fn}()">🎤 சொல்லுங்கள்</button><button type="button" class="s" id="v${k}L" onclick="vLangTog('${k}')">${vLangLbl(k)}</button></div><small id="v${k}S"></small>`}
+function vBar(k,fn){return `<div style="display:flex;gap:6px;align-items:center;margin:6px 0"><button type="button" class="s" onclick="${fn}()">🎤 Speak</button><button type="button" class="s" id="v${k}L" onclick="vLangTog('${k}')">${vLangLbl(k)}</button></div><small id="v${k}S"></small>`}
 function vListen(k,cb){
   const st=$('v'+k+'S');
   if(!SRC){if(st)st.textContent='❌ இந்த browser-ல் குரல் வசதி இல்லை (Chrome தேவை).';return}
@@ -1797,7 +1797,7 @@ const remActive=()=>rems().filter(r=>!r.done).sort((a,b)=>String(a.due).localeCo
 function remAlertHtml(){
   const a=remActive().filter(r=>remDays(r)<=(r.before||3));
   if(!a.length)return '';
-  return `<div class="card red"><b>🔔 நினைவூட்டல் (${a.length})</b>${a.map(r=>remRow(r,false)).join('')}</div>`;
+  return `<div class="card red"><b>🔔 Reminders (${a.length})</b>${a.map(r=>remRow(r,false)).join('')}</div>`;
 }
 function remBody(){
   const ed=remEd!==null?rems().find(x=>String(x.id)===String(remEd)):null;
@@ -1814,7 +1814,7 @@ function remBody(){
   <div style="margin-top:12px">${act.length?act.map(r=>remRow(r,true)).join(''):'<small>நினைவூட்டல் எதுவும் இல்லை.</small>'}</div>
   <small>App திறக்கும்போது Home-ல் 🔔 காட்டும். 📅 Calendar ✔ உள்ளவற்றுக்கு, App மூடியிருந்தாலும் phone-ல் Google Calendar notification வரும் (Due-க்கு முன்பும், Due நாள் காலை 9:00 மணிக்கும்).</small>`;
 }
-function remHtml(){return colCard('rem','🔔 நினைவூட்டல்கள் ('+remActive().length+')',remBody())}
+function remHtml(){return colCard('rem','🔔 Reminders ('+remActive().length+')',remBody())}
 function remSave(){
   const title=nm($('rTt').value),due=$('rDu').value;
   if(!title||!due){alert('Title மற்றும் Due Date உள்ளிடவும்.');return}
@@ -2860,7 +2860,7 @@ function monBody(){
   <div style="display:flex;gap:8px;margin-top:10px"><button class="s" onclick="monShare()">📤 Share</button><button class="s" onclick="monPdf()">📄 PDF</button></div>`;
 }
 function monSet(v){hMon=v||'';const b=$('mRepB');if(b)b.innerHTML=monBody()}
-function monHtml(){return colCard('mon','📅 மாதாந்திர Report • 🏆 Top 5','<label>மாதம்</label><input type="month" value="'+(hMon||monNow())+'" onchange="monSet(this.value)"><div id="mRepB">'+monBody()+'</div>')}
+function monHtml(){return colCard('mon','📅 Monthly Report • 🏆 Top 5','<label>மாதம்</label><input type="month" value="'+(hMon||monNow())+'" onchange="monSet(this.value)"><div id="mRepB">'+monBody()+'</div>')}
 function monShare(){
   const m=hMon||monNow(),{g,T,e,top,xtop,ptop}=monData(m);
   if(!top.length){alert('இந்த மாதம் Sale பதிவு இல்லை.');return}
