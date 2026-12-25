@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V10.8</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V10.9</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -1301,7 +1301,23 @@ async function unlock(){
   if(ok)lockOk();
   else{lockTries++;$('lockPin').value='';if(lockTries>=5){lockUntil=Date.now()+30000;lockTries=0;$('lockMsg').textContent='5 முறை தவறு. 30 வினாடி காத்திருக்கவும்.'}else $('lockMsg').textContent='தவறான PIN ('+lockTries+'/5)'}
 }
+/* நாள் மாறினால் (App மூடாமல் இருந்தாலும்) படிவங்களின் தேதியும் புதிய நாளுக்கு மாறும் */
+let _day=today();
+function dayRoll(){
+  const t=today(),o=_day;if(t===o)return;_day=t;
+  try{
+    if(deD===o)deD=t;if(xSel===o)xSel=t;if(from===o&&to===o)from=to=t;if(dcDate===o)dcDate='';if(mxF&&mxF.dt===o)mxF.dt=t;
+    const ed=editId!==null||pEdit!==null||iEdit!==null||carEd!==null||stayEd!==null;
+    const busy=ed||!!document.querySelector('body>div[id$=Modal]')||[...document.querySelectorAll('#app input,#app textarea')].some(e=>!/^(date|checkbox|radio|file|hidden)$/.test(e.type)&&e.value!==e.defaultValue);
+    let ch=false;
+    if(!busy)render();
+    else[['eDate',editId],['mDt',null],['siD',null],['soD',null],['xF',null],['xD',null],['pD',null],['pDt',pEdit],['sDt',stayEd],['cxD',carEd]].forEach(([i,e])=>{const x=$(i);if(x&&e===null&&x.value===o){x.value=t;ch=true}});
+    if(ch||['home','exp','party','stock','credit'].includes(tab))remToast('📅 புதிய நாள்: தேதி '+fd(t)+' என மாறிவிட்டது.');
+  }catch(e){}
+}
+setInterval(()=>{if(!document.hidden)dayRoll()},20000);addEventListener('focus',dayRoll);
 document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)dayRoll();
   if(document.hidden){hiddenAt=Date.now()}
   else if(pinOn()&&hiddenAt&&Date.now()-hiddenAt>5*60*1000){sessionStorage.removeItem('spb_unlocked');lockShow()}
   else{setTimeout(carAsk,300);setTimeout(credAsk,700);setTimeout(autoBak,2500)}
