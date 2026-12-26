@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V11.1</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V11.2</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -87,12 +87,64 @@ const $=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=v=>{v=Number(v);return isFinite(v)?v:0};
 const M=n=>(N(n)<0?'−':'')+'₹'+Math.abs(N(n)).toLocaleString('en-IN',{maximumFractionDigits:2});
-const rd=k=>{try{const a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
-let _quotaAt=0;
-function quotaFail(){const n=Date.now();if(n-_quotaAt<4000)return;_quotaAt=n;alert('⚠️ சேமிப்பிடம் நிரம்பிவிட்டது! இந்த மாற்றம் சேமிக்கப்படவில்லை.\n\nBackup All எடுத்து, தேவையற்ற பழைய பதிவுகளை நீக்கிய பிறகு மீண்டும் முயற்சிக்கவும்.\n\nStorage is full — this change was NOT saved.')}
-const wr=(k,a)=>{try{const o=localStorage.getItem(k);if(o){try{JSON.parse(o)}catch(e){try{localStorage.setItem('spb_corrupt_'+k+'_'+Date.now(),o)}catch(e2){}}}}catch(e){}
+const rd=k=>{try{const a=JSON.parse(localStorage.getItem(k)||'[]');if(Array.isArray(a))return a;if(a!==null)ckFlag(k);return[]}catch(e){ckFlag(k);return[]}};
+const KLBL=k=>({spb_v4_items:'Item',spb_v4_entries:'Sale',spb_v4_expenses:'Expense',spb_v4_stock:'Stock',spb_credit_payments_v1:'Credit Payment',spb_credit_customers_v1:'Customer Mobile',spb_v4_stays:'Hotel / Station குறிப்பு',spb_v4_car:'Car செலவு',spb_v4_reminders:'Reminders',spb_v4_promise:'பணம் தரும் நாள்',spb_share_done:'பங்கு எடுத்த குறிப்பு',saleProfitBookMansoorV1:'Mansoor',saleProfitBookMydeenV1:'Mydeen',saleProfitBookSupplierV1:'Supplier',massBikeV4_bikes:'Mass Bike — வண்டிகள்',massBikeV4_rentals:'Mass Bike — வாடகை',massBikeV4_expenses:'Mass Bike — Expense',massBikeV4_maintenance:'Mass Bike — Maintenance',massBikeV4_challans:'Mass Bike — Challan',massBikeV4_jafer:'Mass Bike — Jafer',homeExpenseLedgerV1:'Home Expense',homeExpenseLedgerFathimaV1:'Home Expense — Fathima'})[k]||k;
+/* சேமிக்க முடியாதவை: ஒரே நேரத்தில் பல தோல்வி என்றாலும் எல்லாவற்றையும் ஒரே செய்தியில் பெயருடன் சொல்லும் */
+let _qf={},_qfT=0;
+function quotaFail(k){
+  const l=k?KLBL(k):'மாற்றம்';_qf[l]=(_qf[l]||0)+1;if(_qfT)return;
+  _qfT=setTimeout(()=>{const o=_qf,n=Object.values(o).reduce((a,b)=>a+b,0);_qf={};_qfT=0;
+    alert('⚠️ சேமிப்பிடம் நிரம்பிவிட்டது! '+n+' மாற்றம் சேமிக்கப்படவில்லை:\n\n'+Object.keys(o).map(x=>'❌ '+x+(o[x]>1?' × '+o[x]:'')).join('\n')+'\n\nBackup All எடுத்து, தேவையற்ற பழைய பதிவுகளை நீக்கிய பிறகு, இவற்றை மீண்டும் பதியவும்.')},60);
+}
+/* ---------- பழுதான data ----------
+   படிக்க முடியாத key-ஐக் காலி என்று காட்டி விடாமல் எச்சரி; சரி செய்யும் வரை அதன் மேல் எழுதாதே. */
+const CK_ARR=/^(spb_v4_|spb_credit_|massBikeV4_(bikes|rentals|expenses|maintenance|challans)$|homeExpenseLedger(V1|FathimaV1)$|saleProfitBook(Mansoor|Mydeen|Supplier)V1$)/,CK_OBJ=/^(spb_share_done|massBikeV4_jafer)$/;
+const ckBad=k=>{const v=localStorage.getItem(k);if(v===null)return false;try{const a=JSON.parse(v);if(a===null)return false;return CK_ARR.test(k)?!Array.isArray(a):typeof a!=='object'}catch(e){return true}};
+let _ck={},_ckNew=[],_ckT=0;
+function ckFlag(k){
+  if(_ck[k]||!(CK_ARR.test(k)||CK_OBJ.test(k)))return;_ck[k]=1;_ckNew.push(k);if(_ckT)return;
+  _ckT=setTimeout(()=>{const l=_ckNew;_ckNew=[];_ckT=0;render();
+    alert('⚠️ Data பழுதாகியுள்ளது:\n\n'+l.map(x=>'❌ '+KLBL(x)).join('\n')+'\n\nஇந்தப் பகுதி காலியாகத் தெரியும், ஆனால் data இன்னும் phone-ல் உள்ளது. சரி செய்யும் வரை இதில் புதிய பதிவு சேமிக்கப்படாது.\n\nமேலே உள்ள சிவப்பு அட்டையில் மீட்கவும்.')},50);
+}
+const ckList=()=>Object.keys(_ck).filter(k=>{if(ckBad(k))return true;delete _ck[k];return false});
+const ckAny=()=>ckList().length>0;
+function ckScan(){for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(CK_ARR.test(k)||CK_OBJ.test(k))&&ckBad(k))ckFlag(k)}}
+/* பழுதான பட்டியலில் முழுமையாக உள்ள பதிவுகளை மட்டும் எடு */
+function ckSalv(raw){
+  const out=[];let i=0;raw=String(raw||'');
+  while((i=raw.indexOf('{',i))>=0){
+    let d=0,q=false,j=i,ok=false;
+    for(const m=Math.min(raw.length,i+20000);j<m;j++){const c=raw[j];if(q){if(c==='\\')j++;else if(c==='"')q=false}else if(c==='"')q=true;else if(c==='{')d++;else if(c==='}'&&--d===0){ok=true;break}}
+    let v=null;if(ok)try{v=JSON.parse(raw.slice(i,j+1))}catch(e){}
+    if(v&&(v.id!==undefined||v.name!==undefined||v.key!==undefined)){out.push(v);i=j+1}else i++;
+  }
+  return out;
+}
+const _ckS={};
+const ckGet=k=>{const v=localStorage.getItem(k);if(!_ckS[k]||_ckS[k].v!==v)_ckS[k]={v,l:CK_ARR.test(k)?ckSalv(v):[]};return _ckS[k].l};
+function ckHtml(){
+  const l=ckList();if(!l.length)return '';
+  return `<div class="card" style="border:2px solid #d9534f"><b class="red">⚠️ பழுதான data (${l.length})</b><small>காலியாகத் தெரிந்தாலும் data அழியவில்லை. சரி செய்யும் வரை இந்தப் பகுதியில் எதுவும் சேமிக்கப்படாது; Auto Backup-ம் நிற்கும்.</small>
+  ${l.map(k=>{const n=ckGet(k).length;return `<div style="border-top:1px solid var(--ln);padding:10px 0"><b>❌ ${E(KLBL(k))}</b><small>${fmtKB(String(localStorage.getItem(k)).length)}${n?' • முழுமையாக உள்ள பதிவுகள்: '+n:''}</small>
+  ${n?`<button style="width:100%" onclick="ckFix('${k}')">🛠️ ${n} பதிவுகளை மீட்டு எடு</button>`:''}<button class="s" onclick="ckDl('${k}')">⬇️ Download</button> <button class="d" style="padding:12px 14px;margin-top:8px" onclick="ckEmpty('${k}')">காலியாகத் தொடங்கு</button></div>`}).join('')}
+  <button class="s" style="width:100%" onclick="tab='bak';render();gShowList()">♻️ Drive Backup-லிருந்து மீட்க</button></div>`;
+}
+function ckDl(k){dl('SALE-PROFIT-BOOK-BROKEN-'+k+'-'+today()+'.txt',localStorage.getItem(k)||'','text/plain')}
+function ckFix(k){
+  const l=ckGet(k).slice();if(!l.length||!ckBad(k))return;
+  if(!confirm(KLBL(k)+': '+l.length+' பதிவுகள் மீட்கப்படும். பழுதான இடத்தில் இருந்த பதிவு விடுபடலாம்; பிறகு சரிபார்க்கவும்.\n\n(பழுதான data முதலில் file ஆக download ஆகும்.)\n\nதொடரவா?'))return;
+  ckDl(k);try{localStorage.setItem(k,JSON.stringify(l))}catch(e){return quotaFail(k)}
+  render();alert('✅ '+KLBL(k)+': '+l.length+' பதிவுகள் மீட்கப்பட்டன.\n\nகடைசிப் பதிவுகள் சரியாக உள்ளனவா என்று பார்க்கவும். விடுபட்டிருந்தால் Drive Backup-லிருந்து மீட்கலாம்.');
+}
+function ckEmpty(k){
+  if(!confirm('⚠️ '+KLBL(k)+' பகுதியைக் காலியாகத் தொடங்கவா?\n\nமுதலில் Drive Backup-ஐ முயற்சிப்பது நல்லது.'))return;
+  if(!confirm('இறுதி உறுதி: '+KLBL(k)+' காலியாகும். (பழுதான data file ஆக download ஆகும்.)'))return;
+  ckDl(k);localStorage.removeItem(k);render();
+}
+const wr=(k,a)=>{
+  if((CK_ARR.test(k)||CK_OBJ.test(k))&&ckBad(k)){ckFlag(k);alert('⛔ சேமிக்கப்படவில்லை: '+KLBL(k)+' data பழுதாகியுள்ளது.\n\nமேலே உள்ள சிவப்பு அட்டையில் முதலில் மீட்கவும்.');return false}
   let tid=null;try{tid=trashHook(k,a)}catch(e){}
-  try{localStorage.setItem(k,JSON.stringify(a));if(k===KEY.entries||k===KEY.exp||k===KEY.pay)shChkSoon();if(tid)setTimeout(()=>{try{trashToast(tid)}catch(e){}},0);return true}catch(e){quotaFail();return false}};
+  try{localStorage.setItem(k,JSON.stringify(a));if(k===KEY.entries||k===KEY.exp||k===KEY.pay)shChkSoon();if(tid)setTimeout(()=>{try{trashToast(tid)}catch(e){}},0);return true}catch(e){quotaFail(k);return false}};
 const sset=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const ydy=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -554,7 +606,7 @@ function credPick(f){
   let r=f.free;const o=[];for(const p of l){if(r<=0.004)break;const a=Math.min(r,N(p.amount));if(a>0)o.push({p,a:Math.round(a*100)/100});r-=a}return o;
 }
 /* பணம் முழுவதும் வராத Bill-களில் பழைய Sales date இருக்கக்கூடாது */
-function sdClean(){const un=new Set(sPend().map(x=>String(x.id))),e=rd(KEY.entries);if(e.some(x=>x.sdate&&un.has(String(x.id))))wr(KEY.entries,e.map(x=>{if(!x.sdate||!un.has(String(x.id)))return x;const y={...x};delete y.sdate;return y}))}
+function sdClean(){if(ckAny())return;const un=new Set(sPend().map(x=>String(x.id))),e=rd(KEY.entries);if(e.some(x=>x.sdate&&un.has(String(x.id))))wr(KEY.entries,e.map(x=>{if(!x.sdate||!un.has(String(x.id)))return x;const y={...x};delete y.sdate;return y}))}
 function delEntry(id){
   id=dk(id);const x=rd(KEY.entries).find(v=>String(v.id)===id);if(!x)return;
   const f=credFree(x,0);if(f)return deAsk(x,f);
@@ -872,7 +924,7 @@ function renameCus(old){
 /* ---------- 📒 CREDIT: பணம் தரும் நாள் + தினமும் 11 AM / 7 PM ---------- */
 const PROMK='spb_v4_promise',CSLOT_K='spb_cred_slot',CCAL_K='spb_cred_cal',CRED_HRS=[11,19];
 const proms=()=>rd(PROMK).filter(x=>x&&x.key);
-const promPut=a=>sset(PROMK,JSON.stringify(a));
+const promPut=a=>{if(ckBad(PROMK)){ckFlag(PROMK);return false}const k=sset(PROMK,JSON.stringify(a));if(!k)quotaFail(PROMK);return k};
 const promOf=n=>{const k=nm(n).toLowerCase();return proms().find(x=>x.key===k)||null};
 const promDate=n=>{const p=promOf(n);return p&&p.date||''};
 const promLeft=d=>Math.round((new Date(d+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);
@@ -897,6 +949,7 @@ function promSet(k,v){
 }
 /* முழுவதும் செலுத்தியவர்களின் தேதியை நீக்கு */
 function promClean(){
+  if(ckAny())return;
   const on=new Set(credDue().map(c=>c.name.toLowerCase())),a=proms(),gone=a.filter(x=>!on.has(x.key));if(!gone.length)return;
   promPut(a.filter(x=>on.has(x.key)));gone.forEach(x=>{if(x.calId)credCalDrop(x.calId)});
 }
@@ -955,7 +1008,7 @@ async function credCalDrop(id){try{await calApi('DELETE',id);return true}catch(e
 let credBusy=false;
 /* ON + பாக்கி உண்டு → தினசரி 11 / 7 நிகழ்வுகள்; பாக்கி இல்லை அல்லது OFF → நீக்கு */
 async function credCalEnsure(){
-  if(credBusy)return;const want=credCalOn()&&credDue().length>0,c0=credCal();
+  if(credBusy||ckAny())return;const want=credCalOn()&&credDue().length>0,c0=credCal();
   if(!CRED_HRS.some(h=>want?!c0['h'+h]:c0['h'+h]))return;
   credBusy=true;
   try{
@@ -1193,7 +1246,9 @@ const gFile=async(tok,id)=>{const r=await fetch('https://www.googleapis.com/driv
 function bkPrune(l){const seen={};return l.filter((x,i)=>{const m=x.name.slice(GPRE.length,GPRE.length+7),first=!seen[m];seen[m]=1;return i>=GKEEP&&!first})}
 let gBusy=false;
 async function gBackup(auto){
-  if(gBusy)return false;gBusy=true;
+  if(gBusy)return false;
+  if(ckAny()&&(auto||!confirm('⚠️ சில data பழுதாகியுள்ளது ('+ckList().map(KLBL).join(', ')+').\n\nஇப்போது எடுக்கும் Backup-ல் அந்தப் பகுதி சரியாக இருக்காது. அப்படியும் எடுக்கவா?\n\n(பழைய Backup எதுவும் நீக்கப்படாது.)')))return false;
+  gBusy=true;
   try{
     gs('Google Drive-உடன் இணைகிறது…');
     const tok=await gToken(),now=new Date(),pad=n=>String(n).padStart(2,'0');
@@ -1216,7 +1271,7 @@ async function gBackup(auto){
       const dated=(await gList(tok)).filter(x=>x.name.indexOf(GPRE)===0).sort((a,b)=>a.name<b.name?1:-1),prev=dated.find(x=>x.id!==id&&x.name<name);
       if(prev){const d=bkDrop(bkCount((JSON.parse(await gFile(tok,prev.id))||{}).storage),cnt);if(d.length&&!bkGet('spb_bk_low'))sset('spb_bk_low',JSON.stringify({d,prev:prev.name,at:now.toISOString()}))}
       // பதிவுகள் குறைந்திருந்தால், நீங்கள் உறுதி செய்யும் வரை பழைய Backup எதையும் நீக்காது
-      if(!bkGet('spb_bk_low'))for(const f of bkPrune(dated)){if(f.id===id)continue;await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(f.id),{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}
+      if(!bkGet('spb_bk_low')&&!ckAny())for(const f of bkPrune(dated)){if(f.id===id)continue;await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(f.id),{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}
     }catch(e){}
     if(!auto||tab==='bak')render();gs('✅ Backup முடிந்தது, Drive-ல் படித்துச் சரிபார்க்கப்பட்டது.');
     if(bkGet('spb_bk_low'))abBar('⚠️ பதிவுகள் குறைந்துள்ளன. Backup tab-ல் பார்க்கவும்.');
@@ -1255,7 +1310,9 @@ function applyRestore(s,d){
   const ARR=/^(spb_v4_|spb_credit_|massBikeV4_(bikes|rentals|expenses|maintenance|challans)$|homeExpenseLedger(V1|FathimaV1)$|saleProfitBook(Mansoor|Mydeen|Supplier)V1$)/;
   const good=k=>{if(!ARR.test(k))return true;try{return Array.isArray(JSON.parse(s[k]))}catch(e){return false}};
   const skipped=Object.keys(s).filter(k=>typeof s[k]==='string'&&bkApp(k)&&!good(k));
-  const ok=Object.keys(s).filter(k=>typeof s[k]==='string'&&bkApp(k)&&good(k));
+  let ok=Object.keys(s).filter(k=>typeof s[k]==='string'&&bkApp(k)&&good(k));
+  const bad=ckList(),hit=ok.filter(k=>bad.includes(k));
+  if(hit.length&&confirm('பழுதான பகுதி: '+hit.map(KLBL).join(', ')+'\n\nஅதை மட்டும் இந்த Backup-லிருந்து மீட்கவா?\n\nOK = பழுதானது மட்டும் (மற்ற data மாறாது)\nCancel = Backup-ல் உள்ள எல்லாம்')){ok=hit;s=Object.fromEntries(hit.map(k=>[k,s[k]]))}
   if(skipped.length)alert('⚠️ சேதமடைந்த பகுதிகள் தவிர்க்கப்பட்டன (தற்போதைய data அப்படியே இருக்கும்): '+skipped.join(', '));
   if(!ok.length){alert('இந்த file-ல் மீட்கக்கூடிய data இல்லை.');return}
   const apps=[...new Set(ok.map(bkApp))];
@@ -2566,7 +2623,7 @@ const shDone=()=>{try{return JSON.parse(localStorage.getItem(SHD_K)||'{}')||{}}c
 const shFrom=()=>{let f=localStorage.getItem(SHF_K);if(!f){f=today();try{localStorage.setItem(SHF_K,f)}catch(e){}}return f};
 /* பங்கு எடுத்த நாளின் பதிவு: {f: அப்போதைய இறுதி Net, n: எத்தனை பேர், x: பிறகு மாறிய தொகை, w/id: Party பதிவு} */
 const sr2=v=>Math.round(v*100)/100;
-const shPut=o=>{try{localStorage.setItem(SHD_K,JSON.stringify(o));return true}catch(e){return false}};
+const shPut=o=>{if(ckBad(SHD_K)){ckFlag(SHD_K);return false}try{localStorage.setItem(SHD_K,JSON.stringify(o));return true}catch(e){quotaFail(SHD_K);return false}};
 /* d-க்கு முந்தைய நாட்கள்: c = அடுத்த கணக்குக்குச் செல்வது, x = பங்கு எடுத்த பிறகு மாறியது */
 function shWalk(d){
   const net={},dn=shDone(),fr=shFrom(),x={},fin={};
@@ -2582,10 +2639,11 @@ function shWalk(d){
 }
 const dcCarry=d=>shWalk(d).c;
 /* பழைய குறிப்புகளுக்கு (தொகை இல்லாதவை) இன்றைய கணக்கையே அடிப்படையாகப் பதி */
-function shMig(){try{const o=shDone(),ks=Object.keys(o).sort(),w=shWalk();let ch=false;ks.forEach(k=>{if(typeof o[k]!=='object'||!o[k]){o[k]={f:Math.max(0,w.fin[k]||0),n:dcN(),x:Math.min(0,w.fin[k]||0)};ch=true}});if(ch)shPut(o);shChk(true)}catch(e){}}
+function shMig(){if(ckAny())return;try{const o=shDone(),ks=Object.keys(o).sort(),w=shWalk();let ch=false;ks.forEach(k=>{if(typeof o[k]!=='object'||!o[k]){o[k]={f:Math.max(0,w.fin[k]||0),n:dcN(),x:Math.min(0,w.fin[k]||0)};ch=true}});if(ch)shPut(o);shChk(true)}catch(e){}}
 let _shT=0;
 function shChkSoon(){clearTimeout(_shT);_shT=setTimeout(()=>shChk(),30)}
 function shChk(quiet){
+  if(ckAny())return;   // பழுதான data-வை வைத்து வித்தியாசம் கணக்கிடாதே
   try{
     const o=shDone(),ks=Object.keys(o).filter(k=>o[k]&&typeof o[k]==='object').sort();if(!ks.length)return;
     const x=shWalk().x;let hit=null;
@@ -2597,6 +2655,7 @@ function shChk(quiet){
 }
 const shLater=d=>Object.keys(shDone()).filter(k=>k>d).sort()[0]||'';
 function shMark(d,on,who){
+  if(ckAny())return alert('⛔ பழுதான data-வை முதலில் மீட்கவும் ('+ckList().map(KLBL).join(', ')+'). அதுவரை பங்கு கணக்கு சரியாக இருக்காது.');
   const o=shDone();
   if(on){
     const w=shWalk(),f=w.fin[d]||0;if(!(f>0))return;
@@ -2609,7 +2668,8 @@ function shMark(d,on,who){
     if(has&&!wr(PK[q.w],l.filter(z=>String(z.id)!==String(q.id))))return;
     delete o[d];
   }
-  shPut(o);shChk(true);render();
+  if(!shPut(o)){if(on&&o[d].w)wr(PK[o[d].w],rd(PK[o[d].w]).filter(z=>String(z.id)!==String(o[d].id)));render();return}
+  shChk(true);render();
   if(on)remToast('✅ பங்கு பதிந்தது'+(o[d].w?' • '+o[d].w+' Party-ல் '+M(sr2(o[d].f/o[d].n)):''));
 }
 const SHW_K='spb_share_who';
@@ -3418,6 +3478,7 @@ async function autoBak(){
   try{
     if(!autoBakOn()||autoBakBusy)return;
     if(pinOn()&&sessionStorage.getItem('spb_unlocked')!=='1')return;
+    if(ckAny())return;   // பழுதான data நல்ல Backup-களை இடம்பெயர்க்கக் கூடாது
     if(!navigator.onLine)return;
     if(!rd(KEY.entries).length&&!rd(KEY.exp).length)return;
     // நான்கு நேரங்கள்: 0–12, 12–16, 16–20, 20–24
@@ -3503,13 +3564,13 @@ function carAsk(){
 /* ---------- SHELL ---------- */
 function render(){
   const v={home:vHome,hist:vHist,stock:vStock,exp:vExp,credit:vCredit,party:vParty,bike:()=>'',hexp:()=>'',police:vPolice,car:vCar,bak:vBak}[tab];
-  $('app').innerHTML=v();{const lg=false,bk=tab==='bike',hx=tab==='hexp';$('app').style.display=(lg||bk||hx)?'none':'';$('bkW').style.display=bk?'block':'none';$('hxW').style.display=hx?'block':'none';if(hx&&!$('hxF').getAttribute('src'))$('hxF').setAttribute('src','https://pashameed-art.github.io/Home-Expense-Ledger/');if(bk&&!$('bkF').getAttribute('src'))$('bkF').setAttribute('src','https://pashameed-art.github.io/Mass-Bike/')}try{const d=new Date();$('hd').textContent=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]+', '+d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]+' '+d.getFullYear()}catch(e){}if(tab==='home'){calc();if(mixOpen)mxTot()}
+  $('app').innerHTML=(x=>ckHtml()+x)(v());{const lg=false,bk=tab==='bike',hx=tab==='hexp';$('app').style.display=(lg||bk||hx)?'none':'';$('bkW').style.display=bk?'block':'none';$('hxW').style.display=hx?'block':'none';if(hx&&!$('hxF').getAttribute('src'))$('hxF').setAttribute('src','https://pashameed-art.github.io/Home-Expense-Ledger/');if(bk&&!$('bkF').getAttribute('src'))$('bkF').setAttribute('src','https://pashameed-art.github.io/Mass-Bike/')}try{const d=new Date();$('hd').textContent=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]+', '+d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]+' '+d.getFullYear()}catch(e){}if(tab==='home'){calc();if(mixOpen)mxTot()}
   if(_hf&&tab==='hist'){const i=$('hQ');if(i){i.focus();const l=i.value.length;try{i.setSelectionRange(l,l)}catch(e){}}}_hf=0;
   const go=k=>`tab='${k}';cbKey=null;editId=null;mixOpen=false;iEdit=null;sOut=null;hq='';render();scrollTo(0,0)`;
   const nb=k=>{const x=TABS.find(v=>v[0]===k),p=x[1].split(' ');return `<button class="${k===tab?'on':''}" onclick="${go(k)}"><span class="ic">${p[0]}</span><span>${p.slice(1).join(' ')}</span></button>`};
   $('nav').innerHTML=`<div class="nr">${['home','hist','stock','exp','credit','party','bak'].map(nb).join('')}</div><div class="nr apps"><span class="lbl">Apps</span>${['bike','hexp','police'].map(nb).join('')}</div>`;  try{bellUpd()}catch(e){}
   try{plHint();nearUpd()}catch(e){}
 }
-try{polRestore()}catch(e){}shMig();render();lockIfNeeded();setTimeout(shareIn,500);setTimeout(carAsk,600);setTimeout(credAsk,1000);setTimeout(autoBak,3000);
+try{polRestore()}catch(e){}ckScan();shMig();render();lockIfNeeded();setTimeout(shareIn,500);setTimeout(carAsk,600);setTimeout(credAsk,1000);setTimeout(autoBak,3000);
 </script><script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('./sw-v9.js').catch(function(){})});</script>
 </body></html>
