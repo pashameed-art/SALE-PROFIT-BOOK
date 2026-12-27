@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V11.5</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V11.6</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -1134,7 +1134,7 @@ function vBak(){
   const gl=localStorage.getItem('spb_last_gdrive_backup_at');
   return bkLowHtml()+`<div class="card"><b>☁️ Backup All — Google Drive</b><small>${allCounts()}</small><small>Last: ${gl?new Date(gl).toLocaleString('en-IN'):'இன்னும் இல்லை'}</small>${bkInfoHtml()}<small id="gSt"></small>
   <button onclick="gBackup()">☁️ Backup Now</button> <button class="s" onclick="gShowList()">♻️ Restore</button>
-  <div style="margin-top:10px"><button class="s" onclick="autoBakTog()">🔄 தினசரி Auto Backup: ${autoBakOn()?'ON ✅':'OFF'}</button><small>App திறக்கும்போது ஒரு நாளுக்கு 4 முறை தானாக எடுக்கும்: காலை, மதியம் 12-க்குப் பிறகு, மாலை 4-க்குப் பிறகு, இரவு 8-க்குப் பிறகு. App மூடியிருந்தால் எடுக்காது; அடுத்து திறக்கும்போது எடுக்கும். கடைசி 40 Backup-ம், மாதத்துக்கு ஒன்றும் Drive-ல் இருக்கும்.</small></div><div id="gList"></div></div>
+  <div style="margin-top:10px"><button class="s" onclick="autoBakTog()">🔄 தினசரி Auto Backup: ${autoBakOn()?'ON ✅':'OFF'}</button><small>App திறக்கும்போது ஒரு நாளுக்கு 2 முறை தானாக எடுக்கும்: காலை (5 மணிக்குப் பிறகு முதல்முறை திறக்கும்போது), இரவு 8-க்குப் பிறகு. App மூடியிருந்தால் எடுக்காது; அடுத்து திறக்கும்போது எடுக்கும். கடைசி 40 Backup-ம், மாதத்துக்கு ஒன்றும் Drive-ல் இருக்கும்.</small></div><div id="gList"></div></div>
   <div class="card"><b>💾 Backup All — File</b><small>${allCounts()}</small><small>Last: ${lb?new Date(lb).toLocaleString('en-IN'):'இன்னும் இல்லை'}</small>
   <button onclick="backup()">⬇️ Backup file download</button>
   <label>♻️ Restore (JSON file)</label><input type="file" id="rf" accept=".json,application/json">
@@ -3493,8 +3493,8 @@ async function autoBak(){
     if(ckAny())return;   // பழுதான data நல்ல Backup-களை இடம்பெயர்க்கக் கூடாது
     if(!navigator.onLine)return;
     if(!rd(KEY.entries).length&&!rd(KEY.exp).length)return;
-    // நான்கு நேரங்கள்: 0–12, 12–16, 16–20, 20–24
-    const bs=d=>{const h=d.getHours();return ymd(d)+'-'+(h<12?1:h<16?2:h<20?3:4)},t=bs(new Date()),gl=localStorage.getItem('spb_last_gdrive_backup_at');
+    // இரண்டு நேரங்கள்: காலை 5 முதல், இரவு 8 முதல் (நள்ளிரவு முதல் காலை 5 வரை = முந்தைய இரவு)
+    const bs=d=>{const h=d.getHours();return h<5?ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-1))+'-2':ymd(d)+'-'+(h<20?1:2)},t=bs(new Date()),gl=localStorage.getItem('spb_last_gdrive_backup_at');
     if(gl&&bs(new Date(gl))===t)return;
     if(autoBakTried===t)return;
     autoBakTried=t;autoBakBusy=true;
