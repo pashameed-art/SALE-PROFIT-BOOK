@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V11.7</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V11.8</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -87,7 +87,7 @@ const N=v=>{v=Number(v);return isFinite(v)?v:0};
 const R2=v=>{v=N(v);return(v<0?-1:1)*Math.round(Math.abs(v)*100+1e-6)/100||0};
 const M=n=>(R2(n)<0?'−':'')+'₹'+Math.abs(R2(n)).toLocaleString('en-IN',{maximumFractionDigits:2});
 const rd=k=>{try{const a=JSON.parse(localStorage.getItem(k)||'[]');if(Array.isArray(a))return a;if(a!==null)ckFlag(k);return[]}catch(e){ckFlag(k);return[]}};
-const KLBL=k=>({spb_v4_items:'Item',spb_v4_entries:'Sale',spb_v4_expenses:'Expense',spb_v4_stock:'Stock',spb_credit_payments_v1:'Credit Payment',spb_credit_customers_v1:'Customer Mobile',spb_v4_stays:'Hotel / Station குறிப்பு',spb_v4_car:'Car செலவு',spb_v4_reminders:'Reminders',spb_v4_promise:'பணம் தரும் நாள்',spb_share_done:'பங்கு எடுத்த குறிப்பு',saleProfitBookMansoorV1:'Mansoor',saleProfitBookMydeenV1:'Mydeen',saleProfitBookSupplierV1:'Supplier',spb_v9_place:'கடைசி ஊர்',massBikeV4_bikes:'Mass Bike — வண்டிகள்',massBikeV4_rentals:'Mass Bike — வாடகை',massBikeV4_expenses:'Mass Bike — Expense',massBikeV4_maintenance:'Mass Bike — Maintenance',massBikeV4_challans:'Mass Bike — Challan',massBikeV4_jafer:'Mass Bike — Jafer',massBikeV4_ownerPays:'Mass Bike — Owner Payment',massBikeV4_fineChecks:'Mass Bike — Fine Check',homeExpenseLedgerV1:'Home Expense',homeExpenseLedgerFathimaV1:'Home Expense — Fathima'})[k]||k;
+const KLBL=k=>({spb_v4_items:'Item',spb_v4_entries:'Sale',spb_v4_expenses:'Expense',spb_v4_stock:'Stock',spb_credit_payments_v1:'Credit Payment',spb_credit_customers_v1:'Customer Mobile',spb_v4_stays:'Hotel / Station குறிப்பு',spb_v4_car:'Car செலவு',spb_v4_trips:'Trip கணக்கு',spb_v4_reminders:'Reminders',spb_v4_promise:'பணம் தரும் நாள்',spb_share_done:'பங்கு எடுத்த குறிப்பு',saleProfitBookMansoorV1:'Mansoor',saleProfitBookMydeenV1:'Mydeen',saleProfitBookSupplierV1:'Supplier',spb_v9_place:'கடைசி ஊர்',massBikeV4_bikes:'Mass Bike — வண்டிகள்',massBikeV4_rentals:'Mass Bike — வாடகை',massBikeV4_expenses:'Mass Bike — Expense',massBikeV4_maintenance:'Mass Bike — Maintenance',massBikeV4_challans:'Mass Bike — Challan',massBikeV4_jafer:'Mass Bike — Jafer',massBikeV4_ownerPays:'Mass Bike — Owner Payment',massBikeV4_fineChecks:'Mass Bike — Fine Check',homeExpenseLedgerV1:'Home Expense',homeExpenseLedgerFathimaV1:'Home Expense — Fathima'})[k]||k;
 /* சேமிக்க முடியாதவை: ஒரே நேரத்தில் பல தோல்வி என்றாலும் எல்லாவற்றையும் ஒரே செய்தியில் பெயருடன் சொல்லும் */
 let _qf={},_qfT=0;
 function quotaFail(k){
@@ -827,7 +827,7 @@ function vExp(){
   <input id="xFT" class="${xPick.includes('Auto')?'':'hide'}" placeholder="Auto: From - To (எ.கா. Tirunelveli - Tenkasi)" style="margin-top:8px">
   <input id="xN" class="${xOther?'':'hide'}" placeholder="புதிய Expense பெயர்" style="margin-top:8px"><label>Amount ₹</label><input id="xA" type="number" inputmode="decimal">
   <label>Paid By</label><select id="xP"><option>GPay</option><option>Cash</option></select><button onclick="addExp()">Add</button></div>
-  ${colCard('xl','💸 Expense பட்டியல் ('+af.length+')',`${a.map(x=>`<div class="row"><div>${E(x.name)}<small>${fd(x.date)}${x.paidBy?' • '+(x.paidBy==='GPay'?'📱 GPay':'💵 Cash'):''}</small></div><div>${M(x.amount)} <button class="d" onclick="delExp('${ek(x.id)}')">✕</button></div></div>`).join('')||'<small>இந்த தேதியில் Expense இல்லை</small>'}${af.length>xlN?`<button class="s" style="width:100%" onclick="xlN+=50;render()">மேலும் 50 ▼ (${af.length-xlN} மீதம்)</button>`:''}`)}
+  ${colCard('xl','💸 Expense பட்டியல் ('+af.length+')',`${a.map(x=>`<div class="row"><div>${E(x.name)}<small>${fd(x.date)}${x.paidBy?' • '+(x.paidBy==='GPay'?'📱 GPay':'💵 Cash'):''}${x.note?' • '+E(x.note):''}${x.trip&&taBy(x.trip)?' • 🧳 '+E(taBy(x.trip).name):''}</small></div><div>${M(x.amount)} <button class="d" onclick="delExp('${ek(x.id)}')">✕</button></div></div>`).join('')||'<small>இந்த தேதியில் Expense இல்லை</small>'}${af.length>xlN?`<button class="s" style="width:100%" onclick="xlN+=50;render()">மேலும் 50 ▼ (${af.length-xlN} மீதம்)</button>`:''}`)}
   ${brk}`;
 }
 function addExp(){
@@ -1249,7 +1249,7 @@ async function gList(tok){
   return f.filter(x=>/^SALE-PROFIT-BOOK-/i.test(x.name||''));
 }
 /* Backup-ல் உள்ள பதிவு எண்ணிக்கை — சரிபார்ப்பு மற்றும் "திடீர் குறைவு" எச்சரிக்கைக்கு */
-const BK_L=[['spb_v4_entries','Sale'],['spb_v4_expenses','Expense'],['spb_v4_items','Item'],['spb_v4_stock','Stock'],['spb_credit_payments_v1','Credit Payment'],['saleProfitBookMansoorV1','Mansoor'],['saleProfitBookMydeenV1','Mydeen'],['saleProfitBookSupplierV1','Supplier'],['spb_v4_car','Car'],['massBikeV4_rentals','Bike'],['homeExpenseLedgerV1','Home Exp'],['homeExpenseLedgerFathimaV1','Fathima']];
+const BK_L=[['spb_v4_entries','Sale'],['spb_v4_expenses','Expense'],['spb_v4_items','Item'],['spb_v4_stock','Stock'],['spb_credit_payments_v1','Credit Payment'],['saleProfitBookMansoorV1','Mansoor'],['saleProfitBookMydeenV1','Mydeen'],['saleProfitBookSupplierV1','Supplier'],['spb_v4_car','Car'],['spb_v4_trips','Trip'],['massBikeV4_rentals','Bike'],['homeExpenseLedgerV1','Home Exp'],['homeExpenseLedgerFathimaV1','Fathima']];
 function bkCount(st){const o={};BK_L.forEach(([k,l])=>{let n=0;try{const a=JSON.parse((st||{})[k]||'[]');n=Array.isArray(a)?a.length:0}catch(e){}o[l]=n});return o}
 const bkDrop=(old,now)=>Object.keys(old).filter(l=>{const d=old[l]-now[l];return (d>=5&&d>old[l]*.1)||(old[l]>=3&&now[l]===0)}).map(l=>l+' '+old[l]+' → '+now[l]);
 const bkGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
@@ -1514,7 +1514,7 @@ function dayRoll(){
     const busy=ed||!!document.querySelector('body>div[id$=Modal]')||[...document.querySelectorAll('#app input,#app textarea')].some(e=>!/^(date|checkbox|radio|file|hidden)$/.test(e.type)&&e.value!==e.defaultValue);
     let ch=false;
     if(!busy)render();
-    else[['eDate',editId],['mDt',null],['siD',null],['soD',null],['xF',null],['xD',null],['pD',null],['pDt',pEdit],['sDt',stayEd],['cxD',carEd]].forEach(([i,e])=>{const x=$(i);if(x&&e===null&&x.value===o){x.value=t;ch=true}});
+    else[['eDate',editId],['mDt',null],['siD',null],['soD',null],['xF',null],['xD',null],['pD',null],['pDt',pEdit],['taD',taX==='new'?null:taX],['sDt',stayEd],['cxD',carEd]].forEach(([i,e])=>{const x=$(i);if(x&&e===null&&x.value===o){x.value=t;ch=true}});
     if(ch||['home','exp','party','stock','credit'].includes(tab))remToast('📅 புதிய நாள்: தேதி '+fd(t)+' என மாறிவிட்டது.');
   }catch(e){}
 }
@@ -2929,7 +2929,7 @@ function credDueHtml(){
 
 /* ---------- 🗑️ குப்பைத் தொட்டி (Undo) ---------- */
 const TRASH_KEY='spb_trash_v1';
-const TR_LBL={spb_v4_items:'Item',spb_v4_entries:'Sale',spb_v4_expenses:'Expense',spb_v4_stock:'Stock',spb_credit_payments_v1:'Credit Payment',spb_credit_customers_v1:'Credit Customer',spb_v4_stays:'தங்கும் இடம்',spb_v4_car:'Car செலவு',saleProfitBookMansoorV1:'Mansoor',saleProfitBookMydeenV1:'Mydeen',saleProfitBookSupplierV1:'Supplier'};
+const TR_LBL={spb_v4_items:'Item',spb_v4_entries:'Sale',spb_v4_expenses:'Expense',spb_v4_stock:'Stock',spb_credit_payments_v1:'Credit Payment',spb_credit_customers_v1:'Credit Customer',spb_v4_stays:'தங்கும் இடம்',spb_v4_car:'Car செலவு',spb_v4_trips:'Trip கணக்கு',saleProfitBookMansoorV1:'Mansoor',saleProfitBookMydeenV1:'Mydeen',saleProfitBookSupplierV1:'Supplier'};
 const trGet=()=>{try{const a=JSON.parse(localStorage.getItem(TRASH_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 const trSet=a=>{try{localStorage.setItem(TRASH_KEY,JSON.stringify(a));return true}catch(e){return false}};
 const trSame=(x,y)=>(x&&y&&x.id!==undefined&&y.id!==undefined)?String(x.id)===String(y.id):JSON.stringify(x)===JSON.stringify(y);
@@ -3367,9 +3367,155 @@ function revHtml(){
    +(a.slice(0,30).map(o=>`<div class="row" style="display:block"><b>🚓 ${E(o.x.hotel)}</b><small>📍 ${E(o.x.place||'')} • <b class="red">${o.days} நாள் ஆகிறது</b> (${fd(o.last)})</small>${o.r?`<small>💰 ஒரு முறைக்குச் சராசரி Sale <b>${M(Math.round(o.avg))}</b> • மொத்தம் ${M(o.r.s)}</small>`:o.ps?`<small>📍 ${E(o.x.place)} ஊரில் மொத்த Sale ${M(o.ps)} (Station குறிக்காத பதிவுகள்)</small>`:'<small>Sale பதிவு இல்லை</small>'}${o.x.note?`<small>📝 ${E(o.x.note)}</small>`:''}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${tripBtn('s'+o.x.id,`tripRec('${ek(o.x.id)}')`)}${o.x.phone?`<button class="s" style="margin:0;padding:8px 12px;font-size:13px" data-p="${E(String(o.x.phone).replace(/[^\d+]/g,''))}" onclick="location.href='tel:'+this.dataset.p">📞 Call</button>`:''}</div></div>`).join('')||`<small style="margin-top:8px">${revDays()} நாளுக்கு மேல் போகாத Station இல்லை.</small>`));
 }
 
+/* ================= 🧳 TRIP கணக்கு =================
+   Trip செலவு = சாதாரண Expense பதிவுதான், அதில் trip (Trip id), tc (வகை), note மட்டும் கூடுதல்.
+   அதனால் Day Close / Net / பங்கு அந்தந்த நாளின் செலவை ஒரே முறை கழிக்கும்; Trip கணக்கு அதே பதிவைப் படிக்கும் மட்டும்.
+   Trip: {id,name,a,b,s,e,cars,rent,cs,ce,rentM} (cs–ce = வாடகை நாட்கள், rentM = கையால் போட்ட மொத்தம்) */
+const TACK='spb_v4_trips';
+const TA_C=[['petrol','⛽ Petrol','Petrol'],['toll','🛣️ Toll','Tollgate'],['stay','🏨 தங்கும் செலவு','Room Rent'],['food','🍛 சாப்பாடு','சாப்பாடு'],['other','📦 வேற','Other']];
+let taO=null,taF=null,taX=null,taC='petrol';   // திறந்த Trip, Trip படிவம், செலவுப் படிவம், வகை
+const taList=()=>rd(TACK),taBy=id=>taList().find(t=>String(t.id)===String(id))||null;
+const taDays=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5)+1;
+const taAdd=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return ymd(x)};
+const taCat=x=>{if(x.tc)return x.tc;const n=String(x.name||'').toLowerCase();return /petrol|diesel|பெட்ரோல்|டீசல்/.test(n)?'petrol':/toll/.test(n)?'toll':/room|hotel|lodge|தங்க/.test(n)?'stay':/breakfast|lunch|dinner|tea|snack|vada|samsa|juice|water|food|சாப்பாடு/.test(n)?'food':'other'};
+const taLbl=c=>(TA_C.find(z=>z[0]===c)||TA_C[4])[1];
+function taCalc(t){
+  const inT=d=>d>=t.s&&d<=t.e,cs=t.cs||t.s,ce=t.ce||t.e,days=taDays(t.s,t.e),cd=taDays(cs,ce);
+  const sl=sEnt().filter(x=>inT(x.odate||x.date)).map(x=>({...x,sd:x.odate||x.date})),wait=sPend().filter(x=>inT(x.date));
+  const pu=x=>N(x.purchase)||N(x.rate)*N(x.meter),sale=R2(sl.reduce((q,x)=>q+N(x.sale),0)),pur=R2(sl.reduce((q,x)=>q+pu(x),0)),gross=R2(sale-pur);
+  const all=rd(KEY.exp),own=x=>x.trip!==undefined&&String(x.trip)===String(t.id),free=x=>!x.trip||!taBy(x.trip);
+  const ex=all.filter(x=>own(x)&&!isCarRent(x)).sort((p,q)=>String(p.date).localeCompare(String(q.date))||N(p.id)-N(q.id));
+  const rp=all.filter(x=>isCarRent(x)&&(own(x)||(free(x)&&x.date>=cs&&x.date<=ce)));
+  const loose=all.filter(x=>free(x)&&!isCarRent(x)&&inT(x.date)).sort((p,q)=>String(p.date).localeCompare(String(q.date)));
+  const rAuto=R2(cd*N(t.cars)*N(t.rent)),man=t.rentM!==undefined&&t.rentM!==null&&t.rentM!=='',rent=man?R2(t.rentM):rAuto,rPost=R2(rp.reduce((q,x)=>q+N(x.amount),0));
+  const cat={};TA_C.forEach(c=>cat[c[0]]=0);ex.forEach(x=>{const c=taCat(x);cat[c in cat?c:'other']+=N(x.amount)});TA_C.forEach(c=>cat[c[0]]=R2(cat[c[0]]));
+  const exT=R2(rent+ex.reduce((q,x)=>q+N(x.amount),0)),net=R2(gross-exT);
+  const g={};sl.forEach(x=>{const nmz=nm(x.station)||nm(x.place)||'(குறிக்காதவை)',k=fold2(nmz),o=g[k]||(g[k]={n:nmz,pl:nm(x.station)?nm(x.place):'',c:0,s:0,p:0,u:0});o.c++;o.s+=N(x.sale);o.u+=pu(x)});
+  const st=Object.values(g).map(o=>({...o,s:R2(o.s),u:R2(o.u),p:R2(o.s-o.u)})).sort((p,q)=>q.s-p.s);
+  /* வாடகை இன்னும் பதியாத நாட்கள் (இன்று வரை) */
+  const has=new Set(rp.map(x=>x.date)),miss=[];for(let i=0;i<cd;i++){const d=taAdd(cs,i);if(d<=today()&&!has.has(d))miss.push({d,a:R2(R2(rent*(i+1)/cd)-R2(rent*i/cd))})}
+  return{days,cs,ce,cd,sl,wait,waitS:R2(wait.reduce((q,x)=>q+N(x.sale),0)),sale,pur,gross,ex,cat,rent,rAuto,man,rPost,miss:miss.filter(x=>x.a>0),loose,exT,net,avg:R2(net/days),st};
+}
+const taRng=t=>fd(t.s)+' – '+fd(t.e),taWay=t=>[t.a,t.b].filter(Boolean).join(' → ');
+function taHtml(){
+  const l=taList().slice().sort((p,q)=>String(q.s).localeCompare(String(p.s))||N(q.id)-N(p.id)),o=taO&&l.find(t=>String(t.id)===String(taO));
+  let h;
+  if(taF!==null)h=taForm(taF==='new'?null:taBy(taF));
+  else if(o)h=taDet(o);
+  else h=`<small>ஒரு பயணத்தின் விற்பனை, செலவு, நிகர லாபம். Sale, Purchase தேதியை வைத்துத் தானாக வரும்.</small><button style="width:100%" onclick="taEdit('new')">➕ புதிய Trip</button>`+(l.map(t=>{const c=taCalc(t),td=today();return `<div class="k" style="margin-top:10px;cursor:pointer" onclick="taOpen('${ek(t.id)}')"><div style="display:flex;justify-content:space-between;gap:10px"><span style="min-width:0;font-weight:800;font-size:15px">🧳 ${E(t.name)}</span><span style="text-align:right;font-weight:800;font-size:16px;white-space:nowrap" class="${c.net<0?'red':'grn'}">${M(c.net)}</span></div><small>${taWay(t)?E(taWay(t))+' • ':''}${taRng(t)} • ${c.days} நாள்${t.s<=td&&td<=t.e?' • 🟢 நடக்கிறது':t.s>td?' • 🗓️ வரப்போவது':''}</small></div>`}).join('')||'<small style="margin-top:10px">இன்னும் Trip இல்லை.</small>');
+  return colCard('tacc','🧳 Trip கணக்கு ('+l.length+')',h);
+}
+function taGo(){OP.tacc=true;render();setTimeout(()=>{const e=$('taccBody');if(e){const h=document.querySelector('header');scrollTo(0,Math.max(0,e.parentElement.getBoundingClientRect().top+scrollY-(h?h.offsetHeight:70)-10))}},30)}
+function taOpen(id){taO=id===null?null:dk(id);taF=null;taX=null;taGo()}
+function taEdit(id){taF=id==='new'?'new':dk(id);taX=null;taGo()}
+function taForm(t){
+  const v=t||{name:'',a:'Kadayanallur',b:'',s:today(),e:today(),cars:1,rent:carAmt()||600},f=(id,l,x)=>`<label>${l}</label><input id="${id}" ${x}>`;
+  return `<b>${t?'✏️ Trip-ஐ மாற்று':'➕ புதிய Trip'}</b>
+  ${f('tN','Trip பெயர்',`value="${E(v.name)}" placeholder="எ.கா. டிசம்பர் சுற்று" maxlength="60"`)}
+  <div class="g"><div>${f('tA','எங்கிருந்து',`value="${E(v.a||'')}"`)}</div><div>${f('tB','எங்கே',`value="${E(v.b||'')}" placeholder="சென்னை"`)}</div>
+  <div>${f('tS','Start தேதி',`type="date" value="${v.s}" oninput="taPrev()"`)}</div><div>${f('tE','End தேதி',`type="date" value="${v.e}" oninput="taPrev()"`)}</div>
+  <div>${f('tC','கார் எண்ணிக்கை',`type="number" inputmode="numeric" min="0" value="${N(v.cars)}" oninput="taPrev()"`)}</div><div>${f('tR','ஒரு நாள் வாடகை ₹',`type="number" inputmode="decimal" min="0" value="${N(v.rent)}" oninput="taPrev()"`)}</div></div>
+  <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" id="tK" style="width:22px;height:22px;margin:0;flex:none" ${v.cs||v.ce?'checked':''} onchange="$('tKb').classList.toggle('hide',!this.checked);taPrev()"><span>வாடகை நாட்கள் வேறு (எ.கா. 1 – 20)</span></label>
+  <div id="tKb" class="${v.cs||v.ce?'':'hide'}"><div class="g"><div>${f('tCs','வாடகை முதல்',`type="date" value="${v.cs||v.s}" oninput="taPrev()"`)}</div><div>${f('tCe','வாடகை வரை',`type="date" value="${v.ce||v.e}" oninput="taPrev()"`)}</div></div></div>
+  ${f('tM','Car Rent மொத்தம் ₹ (கையால் மாற்ற மட்டும்; காலி = தானாக)',`type="number" inputmode="decimal" min="0" value="${v.rentM===undefined||v.rentM===null?'':v.rentM}" oninput="taPrev()"`)}
+  <div class="k" id="tP" style="margin-top:10px">${taPrevH(v.s,v.e,v.cs||v.s,v.ce||v.e,v.cars,v.rent,v.rentM)}</div>
+  <button style="width:100%" onclick="taSave()">💾 Save</button><button class="s" style="width:100%" onclick="taF=null;taGo()">Cancel</button>`;
+}
+function taPrevH(s,e,cs,ce,c,r,m){
+  if(!dValid(s)||!dValid(e)||e<s)return '⚠️ End தேதி, Start தேதிக்கு முன்னால் இருக்கக்கூடாது';if(!dValid(cs)||!dValid(ce)||ce<cs)return '⚠️ வாடகைத் தேதிகளைச் சரிபார்க்கவும்';
+  const d=taDays(cs,ce),a=R2(d*N(c)*N(r)),mn=m!==undefined&&m!==null&&String(m)!=='';
+  return `நாட்கள்: <span style="font-weight:800">${taDays(s,e)}</span><small>Car Rent: ${d} நாள் × ${N(c)} கார் × ${M(r)} = ${mn?'<s>'+M(a)+'</s> <b style="display:inline;font-size:inherit">'+M(m)+'</b> (கையால்)':'<b style="display:inline;font-size:inherit">'+M(a)+'</b>'}</small>`;
+}
+function taPrev(){const k=$('tK').checked;$('tP').innerHTML=taPrevH($('tS').value,$('tE').value,k?$('tCs').value:$('tS').value,k?$('tCe').value:$('tE').value,$('tC').value,$('tR').value,$('tM').value)}
+function taSave(){
+  const o=taF!=='new'?taBy(taF):null,name=nm($('tN').value),s=$('tS').value,e=$('tE').value,k=$('tK').checked,cs=k?$('tCs').value:s,ce=k?$('tCe').value:e,cars=N($('tC').value),rent=N($('tR').value),m=$('tM').value;
+  if(taF!=='new'&&!o){taF=null;taO=null;render();return alert('⚠️ இந்த Trip ஏற்கெனவே நீக்கப்பட்டுவிட்டது.')}
+  if(!name)return alert('Trip பெயர் உள்ளிடவும்.');
+  for(const [d,l] of [[s,'Start'],[e,'End'],[cs,'வாடகை முதல்'],[ce,'வாடகை வரை']])if(!dValid(d)||d<'2015-01-01'||d>taAdd(today(),366))return alert(l+' தேதியைச் சரிபார்க்கவும்.');
+  if(e<s)return alert('End தேதி, Start தேதிக்கு முன்னால் இருக்கக்கூடாது.');if(ce<cs)return alert('வாடகை முடியும் தேதி, தொடங்கும் தேதிக்கு முன்னால் இருக்கக்கூடாது.');
+  if(taDays(s,e)>366||taDays(cs,ce)>366)return alert('ஒரு Trip 366 நாட்களுக்கு மேல் இருக்கக்கூடாது.');
+  if(!(cars>=0&&cars===Math.round(cars)&&cars<=50))return alert('கார் எண்ணிக்கை சரியாக இல்லை.');if(!(rent>=0)||(m!==''&&!(N(m)>=0)))return alert('வாடகைத் தொகை சரியாக இல்லை.');
+  const a=taList(),ov=a.find(t=>t!==o&&!(o&&String(t.id)===String(o.id))&&t.s<=e&&t.e>=s);
+  if(ov&&!confirm('⚠️ "'+ov.name+'" Trip-ம் ('+taRng(ov)+') இதே தேதிகளில் உள்ளது.\n\nஅந்த நாட்களின் Sale இரண்டு Trip-லும் வரும். தொடரவா?'))return;
+  const n={id:o?o.id:Date.now(),name,a:nm($('tA').value),b:nm($('tB').value),s,e,cars,rent};if(k&&(cs!==s||ce!==e)){n.cs=cs;n.ce=ce}if(m!=='')n.rentM=R2(m);
+  if(o)a[a.findIndex(t=>String(t.id)===String(o.id))]=n;else a.push(n);
+  if(!wr(TACK,a))return;taF=null;taO=String(n.id);taGo();
+}
+function taDel(id){
+  id=dk(id);const t=taBy(id);if(!t)return;
+  if(!confirm('"'+t.name+'" Trip-ஐ நீக்கவா?\n\nSale, Expense பதிவுகள் நீங்காது; Trip கணக்கு மட்டும் நீங்கும்.'))return;
+  if(wr(TACK,taList().filter(x=>String(x.id)!==id))){taO=null;taX=null;taGo()}
+}
+function taDet(t){
+  const c=taCalc(t),id=ek(t.id),K=(l,v,cl,w)=>`<div class="k"${w?' style="grid-column:1/-1"':''}>${l}<b class="${cl||''}">${v}</b></div>`,ln=(l,v,cl)=>`<div class="row"><span>${l}</span><b class="${cl||''}">${v}</b></div>`;
+  const rp=R2(c.rent-c.rPost);
+  return `<button class="s" onclick="taOpen(null)">← எல்லா Trip</button>
+  <div style="font-weight:800;font-size:18px;margin-top:10px">🧳 ${E(t.name)}</div><small>${taWay(t)?E(taWay(t))+' • ':''}${taRng(t)}</small>
+  <div class="g" style="margin-top:8px">${K('Sale',M(c.sale))}${K('Purchase',M(c.pur))}${K('Gross (Sale − Purchase)',M(c.gross),c.gross<0?'red':'grn')}${K('மொத்த செலவு',M(c.exT),'red')}${K('Trip Net',M(c.net),c.net<0?'red':'grn',1)}${K('நாட்கள்',c.days)}${K('ஒரு நாள் சராசரி',M(c.avg),c.avg<0?'red':'grn')}</div>
+  ${c.wait.length?`<small class="red">⏳ பணம் முழுவதும் வராத Credit ${M(c.waitS)} (${c.wait.length}) இதில் சேரவில்லை. பணம் வந்ததும் தானாகச் சேரும்.</small>`:''}
+  <div style="margin-top:6px"><button class="s" onclick="taCsv('${id}')">⬇️ CSV</button> <button class="s" onclick="taShare('${id}')">📤 WhatsApp</button> <button class="s" onclick="taPdf('${id}')">🖨️ PDF</button></div>
+  <div style="margin-top:14px;font-weight:800;font-size:15px">🚓 Station வாரியாக விற்பனை</div>
+  ${c.st.map(o=>`<div class="row"><div><b>${E(o.n)}</b><small>${o.pl&&o.pl!==o.n?'📍'+E(o.pl)+' • ':''}${o.c} பதிவு</small></div><div style="text-align:right"><b>${M(o.s)}</b><small class="${o.p<0?'red':''}">Gross ${M(o.p)}</small></div></div>`).join('')||'<small>இந்தத் தேதிகளில் Sale இல்லை</small>'}
+  <div style="margin-top:14px;font-weight:800;font-size:15px">💸 செலவு</div>
+  ${ln('🚗 Car Rent'+`<small>${c.man?'கையால் போட்டது':c.cd+' நாள் × '+N(t.cars)+' கார் × '+M(t.rent)}${t.cs?' • '+fd(c.cs)+' – '+fd(c.ce):''}</small>`,M(c.rent))}
+  ${TA_C.filter(z=>c.cat[z[0]]).map(z=>ln(z[1],M(c.cat[z[0]]))).join('')}${ln('<b>மொத்தம்</b>',M(c.exT),'red')}
+  ${c.rent||c.rPost?`<div class="k" style="margin-top:8px;font-size:13px">🚗 Car Rent: Expense-ல் பதிந்தது ${M(c.rPost)} / ${M(c.rent)}<small>${Math.abs(rp)<0.01?'✅ முழுவதும் பதிந்தாகிவிட்டது':rp<0?'⚠️ Expense-ல் '+M(-rp)+' அதிகமாக உள்ளது. Trip கணக்கில் '+M(c.rent)+' மட்டுமே கழிகிறது.':c.miss.length?'Day Close, தினசரி Net-ல் கழிய வேண்டுமென்றால் Expense-லும் பதிய வேண்டும். இங்கே இரண்டு முறை கழியாது.':today()<c.ce?'மீதி நாட்கள் இன்னும் வரவில்லை.':'⚠️ '+M(rp)+' வித்தியாசம் உள்ளது.'}</small>${rp>0.009&&c.miss.length?`<button class="s" onclick="taRent('${id}')">📅 பதியாத ${c.miss.length} நாளின் வாடகையைப் பதி (${M(c.miss.reduce((q,x)=>q+x.a,0))})</button>`:''}</div>`:''}
+  ${taX!==null?taXForm(t):`<button style="width:100%" onclick="taXOpen('new')">➕ செலவு சேர்</button>`}
+  <div style="margin-top:14px;font-weight:800;font-size:15px">📋 செலவுப் பட்டியல் (${c.ex.length})</div>
+  ${c.ex.map(x=>`<div class="row"><div style="min-width:0"><b>${taLbl(taCat(x))}</b><small>${fd(x.date)}${taNm(x)?' • '+E(taNm(x)):''}${x.date<t.s||x.date>t.e?' • ⚠️ Trip தேதிக்கு வெளியே':''}</small></div><div style="white-space:nowrap"><b>${M(x.amount)}</b> <button class="d" style="background:#e3eceb;color:#0f766e;min-width:42px;min-height:42px" aria-label="Edit" onclick="taXOpen('${ek(x.id)}')">✏️</button> <button class="d" style="min-width:42px;min-height:42px" aria-label="Delete" onclick="taXDel('${ek(x.id)}')">🗑️</button></div></div>`).join('')||'<small>Car Rent தவிர வேறு செலவு இல்லை</small>'}
+  ${c.loose.length?`<div class="k" style="margin-top:12px;background:#fff4e5"><span style="font-weight:800">இந்தத் தேதிகளில் Trip-ல் சேராத Expense (${c.loose.length}) • ${M(c.loose.reduce((q,x)=>q+N(x.amount),0))}</span><small>Trip செலவு என்றால் ➕ தட்டவும். புதிய பதிவு உருவாகாது, அதே பதிவு Trip-லும் காட்டும்.</small>${c.loose.slice(0,40).map(x=>`<div class="row"><div>${E(x.name)}<small>${fd(x.date)}</small></div><div style="white-space:nowrap">${M(x.amount)} <button class="d" style="background:#e3eceb;color:#0f766e;min-width:42px;min-height:42px" aria-label="Trip-ல் சேர்" onclick="taTag('${id}','${ek(x.id)}')">➕</button></div></div>`).join('')}<button class="s" onclick="taTag('${id}',null)">➕ எல்லாவற்றையும் சேர்</button></div>`:''}
+  <div style="margin-top:14px"><button class="s" onclick="taEdit('${id}')">✏️ Trip மாற்று</button> <button class="d" style="padding:12px 14px" onclick="taDel('${id}')">🗑️ Trip நீக்கு</button></div>`;
+}
+/* காட்ட: குறிப்பு; இல்லையென்றால் வகையின் பொதுப் பெயர் அல்லாத Expense பெயர் */
+const taNm=x=>{const d=(TA_C.find(z=>z[0]===taCat(x))||[])[2];return [x.name&&x.name!==d?x.name:'',x.note||''].filter(Boolean).join(' • ')};
+function taXOpen(id){taX=id==='new'?'new':dk(id);const x=taX==='new'?null:rd(KEY.exp).find(z=>String(z.id)===taX);if(taX!=='new'&&!x){taX=null;return render()}if(x)taC=taCat(x);render();setTimeout(()=>{const e=$('taXf');if(e)e.scrollIntoView({block:'center'})},30)}
+function taXForm(t){
+  const x=taX==='new'?null:rd(KEY.exp).find(z=>String(z.id)===taX),td=today(),d=x?x.date:td<t.s?td:td>t.e?t.e:td;
+  return `<div class="k" id="taXf" style="margin-top:10px"><span style="font-weight:800">${x?'✏️ செலவை மாற்று':'➕ Trip செலவு'}</span>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${TA_C.map(z=>`<button type="button" class="xc${taC===z[0]?' on':''}" style="margin:0" data-c="${z[0]}" onclick="taC='${z[0]}';document.querySelectorAll('#taXf .xc').forEach(b=>b.classList.toggle('on',b===this))">${z[1]}</button>`).join('')}</div>
+  <label>தேதி</label><input type="date" id="taD" value="${d}"><label>தொகை ₹</label><input type="number" inputmode="decimal" id="taA" value="${x?N(x.amount):''}"><label>குறிப்பு (விருப்பம்)</label><input id="taN" maxlength="80" value="${x?E(x.note||''):''}">
+  <label>Paid By</label><select id="taP">${['GPay','Cash'].map(p=>`<option${x&&x.paidBy===p?' selected':''}>${p}</option>`).join('')}</select>
+  <button style="width:100%" onclick="taXSave()">💾 Save</button><button class="s" style="width:100%" onclick="taX=null;render()">Cancel</button></div>`;
+}
+function taXSave(){
+  const t=taBy(taO);if(!t)return;const a=rd(KEY.exp),i=taX==='new'?-1:a.findIndex(z=>String(z.id)===taX),o=i>=0?a[i]:null,d=$('taD').value,am=R2($('taA').value),note=nm($('taN').value);
+  if(taX!=='new'&&!o){taX=null;render();return alert('⚠️ இந்தச் செலவு ஏற்கெனவே நீக்கப்பட்டுவிட்டது.')}
+  if(!(am>0))return alert('தொகையை உள்ளிடவும்.');if(!dOk(d,o?String(o.date):''))return;
+  if((d<t.s||d>t.e)&&!confirm(fd(d)+' — இது Trip தேதிகளுக்கு ('+taRng(t)+') வெளியே உள்ளது. அப்படியும் சேர்க்கவா?'))return;
+  const def=TA_C.find(z=>z[0]===taC)[2],n={...(o||{id:Date.now()}),date:d,amount:am,paidBy:$('taP').value,name:o&&taCat(o)===taC?o.name:def,trip:t.id,tc:taC};if(note)n.note=note;else delete n.note;
+  if(o)a[i]=n;else a.unshift(n);
+  if(!wr(KEY.exp,a))return;taX=null;render();
+}
+function taXDel(id){
+  id=dk(id);const a=rd(KEY.exp),x=a.find(z=>String(z.id)===id);if(!x)return;
+  if(!confirm(taLbl(taCat(x))+' • '+fd(x.date)+' • '+M(x.amount)+'\n\nஇந்தச் செலவை நீக்கவா?\n\n(Expense பட்டியலிலிருந்தும் நீங்கும்; இரண்டும் ஒரே பதிவு.)'))return;
+  if(wr(KEY.exp,a.filter(z=>String(z.id)!==id))){taX=null;render()}
+}
+function taTag(tid,id){
+  const t=taBy(dk(tid));if(!t)return;const set=new Set(id===null?taCalc(t).loose.map(x=>String(x.id)):[dk(id)]);
+  if(id===null&&!confirm(set.size+' Expense-ஐயும் "'+t.name+'" Trip-ல் சேர்க்கவா?'))return;
+  if(wr(KEY.exp,rd(KEY.exp).map(x=>set.has(String(x.id))?{...x,trip:t.id,tc:taCat(x)}:x)))render();
+}
+function taRent(id){
+  const t=taBy(dk(id));if(!t)return;const m=taCalc(t).miss;if(!m.length)return;
+  if(!confirm('🚗 Car Rent '+m.length+' நாட்களுக்கு, அந்தந்தத் தேதியில் Expense-ல் பதியவா?\n\n'+fd(m[0].d)+(m.length>1?' … '+fd(m[m.length-1].d):'')+'\nமொத்தம் '+M(m.reduce((q,x)=>q+x.a,0))))return;
+  const a=rd(KEY.exp),b=Date.now();m.forEach((x,i)=>a.unshift({id:b+i,date:x.d,name:'Car Rent',amount:x.a,paidBy:'GPay',trip:t.id,tc:'rent'}));
+  if(wr(KEY.exp,a)){render();remToast('✅ '+m.length+' நாளின் Car Rent பதிந்தது.')}
+}
+function taSum(t,c){return[['நாட்கள்',c.days],['Sale',c.sale],['Purchase',c.pur],['Gross',c.gross],['Car Rent',c.rent],...TA_C.map(z=>[z[1].replace(/^\S+ /,''),c.cat[z[0]]]),['மொத்த செலவு',c.exT],['Trip Net',c.net],['ஒரு நாள் சராசரி Net',c.avg]]}
+function taCsv(id){
+  const t=taBy(dk(id));if(!t)return;const c=taCalc(t),q=v=>{let z=String(v==null?'':v);if(typeof v==='string'&&/^[=+@-]/.test(z))z="'"+z;return '"'+z.replace(/"/g,'""')+'"'};
+  const L=[['Trip',t.name],['வழி',taWay(t)],['தேதி',taRng(t)],[],...taSum(t,c),[],['STATION வாரியாக'],['Station','Place','Entries','Sale','Purchase','Gross'],...c.st.map(o=>[o.n,o.pl,o.c,o.s,o.u,o.p]),[],['செலவு'],['Date','வகை','தொகை','குறிப்பு','Paid'],[fd(c.cs)+' - '+fd(c.ce),'Car Rent',c.rent,c.man?'கையால்':c.cd+' x '+N(t.cars)+' x '+N(t.rent),''],...c.ex.map(x=>[x.date,taLbl(taCat(x)).replace(/^\S+ /,''),R2(x.amount),taNm(x),x.paidBy||'']),[],['SALE'],['Date','Station','Place','Item','Meter','Sale','Purchase','Gross','Paid','Customer'],...c.sl.sort((p,w)=>p.sd.localeCompare(w.sd)).map(x=>{const u=N(x.purchase)||N(x.rate)*N(x.meter);return[x.sd,x.station||'',x.place||'',x.item,R2(x.meter),R2(x.sale),R2(u),R2(N(x.sale)-u),x.paidBy,x.customer||'']})];
+  dl('Trip-'+(t.name.replace(/[^\p{L}\p{M}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'report')+'-'+t.s+'.csv','\ufeff'+L.map(r=>r.map(q).join(',')).join('\n'),'text/csv');
+}
+function taPdf(id){
+  const t=taBy(dk(id));if(!t)return;const c=taCalc(t),H=x=>'<h3 style="margin:16px 0 0">'+x+'</h3>';
+  pdf('Trip: '+t.name,'<p>'+E(taWay(t))+(taWay(t)?'<br>':'')+taRng(t)+'</p>'+tbl(['கணக்கு','தொகை'],taSum(t,c).map((r,i)=>[r[0],i?M(r[1]):r[1]]))+H('Station வாரியாக விற்பனை')+tbl(['Station','Place','Entries','Sale','Gross'],c.st.map(o=>[o.n,o.pl,o.c,M(o.s),M(o.p)]))+H('செலவு')+tbl(['Date','வகை','குறிப்பு','தொகை'],[[fd(c.cs)+' – '+fd(c.ce),'Car Rent',c.man?'கையால்':c.cd+' × '+N(t.cars)+' × '+M(t.rent),M(c.rent)],...c.ex.map(x=>[fd(x.date),taLbl(taCat(x)).replace(/^\S+ /,''),taNm(x),M(x.amount)]),['TOTAL','','',M(c.exT)]])+(c.wait.length?'<p>பணம் வராத Credit (சேரவில்லை): '+M(c.waitS)+'</p>':''));
+}
+function taShare(id){const t=taBy(dk(id));if(!t)return;const c=taCalc(t);share(['🧳 '+t.name,taWay(t),taRng(t),'',...taSum(t,c).filter((r,i)=>!i||r[1]).map((r,i)=>r[0]+': '+(i?M(r[1]):r[1])),...(c.st.length?['','🚓 Station வாரியாக',...c.st.map(o=>o.n+': '+M(o.s))]:[])].filter((x,i)=>x||i>2).join('\n'))}
 function vPolice(){
   const E2=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  let out=tripHtml()+revHtml()+myStHtml()+`<div class="card"><b>🚓 Police Station Finder</b>
+  let out=tripHtml()+taHtml()+revHtml()+myStHtml()+`<div class="card"><b>🚓 Police Station Finder</b>
   <label>Place / Area</label><input id="pA" value="${E2(polArea)}" placeholder="Eloor" oninput="polArea=this.value" onkeydown="if(event.key==='Enter')polSearch()">
   <label>District (விருப்பம்)</label><input id="pD" value="${E2(polDist)}" placeholder="Kochi" oninput="polDist=this.value">
   <label>State (விருப்பம்)</label><input id="pS" value="${E2(polState)}" placeholder="Kerala" oninput="polState=this.value">
