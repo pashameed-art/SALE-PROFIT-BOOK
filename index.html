@@ -52,7 +52,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V11.4</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V11.5</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -531,6 +531,7 @@ function histSpan(a,q){
   return (s?`<small style="margin-top:8px">📅 <b>Sale:</b> ${s}</small>`:'')+(e?`<small>💸 <b>Expense:</b> ${e}</small>`:'');
 }
 function vHist(){
+  const badR=!!(from&&to&&from>to);
   const q=hq.trim().toLowerCase(),hm=x=>!q||[x.item,x.customer,x.place,x.station,x.paidBy,x.date,fd(x.date),x.odate?fd(x.odate):''].some(v=>String(v||'').toLowerCase().includes(q));
   let a=sEnt().filter(x=>inR(x)&&hm(x)).sort((x,y)=>String(y.date).localeCompare(String(x.date))||N(y.id)-N(x.id));
   const s=a.reduce((t,x)=>t+N(x.sale),0),p=a.reduce((t,x)=>t+N(x.profit),0),pu=a.reduce((t,x)=>t+N(x.purchase),0),m=Math.round(a.reduce((t,x)=>t+mq(x),0)*100)/100;
@@ -543,7 +544,7 @@ function vHist(){
   return `<div class="card"><div class="g"><div><label>From</label><input type="date" id="hF" value="${from}" onchange="from=this.value;render()"></div><div><label>To</label><input type="date" id="hT" value="${to}" onchange="to=this.value;render()"></div></div>
   <label>🔍 தேடல்</label><input id="hQ" placeholder="Item / Customer / Place / Station / GPay" value="${E(hq)}" oninput="hq=this.value;_hf=1;render()">
   <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px">${[['Today',today()],['நேற்று',ydy()]].map(c=>`<button class="s" style="${from===c[1]&&to===c[1]?'background:var(--g);color:#fff':''}" onclick="from=to='${c[1]}';render()">${c[0]}</button>`).join('')}<input type="date" id="hD" title="Date Select" value="${from&&from===to&&from!==today()&&from!==ydy()?from:''}" onchange="if(this.value){from=to=this.value;render()}" style="width:auto;flex:1;min-width:140px"><button class="s" style="${!from&&!to?'background:var(--g);color:#fff':''}" onclick="from=to='';render()">All</button>${[['This Week',wkStart()],['This Month',moStart()]].map(c=>`<button class="s" style="${c[1]!==today()&&from===c[1]&&to===today()?'background:var(--g);color:#fff':''}" onclick="from='${c[1]}';to=today();render()">${c[0]}</button>`).join('')}</div>
-  ${from&&from===to?'':histSpan(a,q)}
+  ${badR?`<div class="k" role="alert" style="margin-top:10px;background:#fdeeee"><b class="red" style="font-size:15px">⚠️ From தேதி, To தேதிக்குப் பிறகு உள்ளது</b><small>From ${fd(from)} • To ${fd(to)}. அதனால் பதிவுகள் எதுவும் வராது.</small><button style="margin-top:8px" onclick="[from,to]=[to,from];render()">🔄 இரண்டையும் இடம் மாற்று</button></div></div>`:`${from&&from===to?'':histSpan(a,q)}
   <div class="g" style="margin-top:8px"><div class="k">Sale<b>${M(s)}</b></div><div class="k">Profit<b>${M(p)}</b></div><div class="k">Purchase<b>${M(pu)}</b></div><div class="k">Meter<b>${m}</b></div>${q?'':`<div class="k">Expense<b>${M(ex)}</b></div><div class="k" style="grid-column:1/-1">Net Profit<b class="${p-ex<0?'red':'grn'}">${M(p-ex)}</b></div>${carryHist(from,to,p-ex)}`}${socksHdr(a)}${wait.length?`<div class="k" style="grid-column:1/-1;background:#fff4e5">⏳ பணம் முழுவதும் வராத Credit (${wait.length})<b class="red">${M(ws)}</b><small>Profit ${M(wp)} • மேலே உள்ள கணக்கில் சேரவில்லை. முழுப் பணம் வந்த நாளில் சேரும்.</small></div>`:''}</div>${q?`<small style="margin-top:6px">"${E(hq)}" தேடல் முடிவுகள்: ${a.length} பதிவுகள். Expense / Net Profit தேடலில் காட்டப்படாது; CSV / WhatsApp / PDF தேதி வரம்புக்கானவை.</small>`:''}
   <button class="s" onclick="csv()">⬇️ CSV</button> <button class="s" onclick="repShare()">📤 WhatsApp</button> <button class="s" onclick="repPdf()">🖨️ PDF</button></div>
   <div class="card"><div onclick="hlToggle()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer"><b>📜 Entries (${L.length})</b><span id="hlArr" style="color:var(--g);font-weight:700;font-size:13px">${hlOpen||q?'▲ Close':'▼ View'}</span></div>
@@ -554,7 +555,7 @@ function vHist(){
   ${q?'':plCard()}
   ${q?'':stCard()}
   ${q?'':monthCard()}
-  ${q?'':itemCard()}`;
+  ${q?'':itemCard()}`}`;
 }
 function itemCard(){
   const m={};
@@ -672,9 +673,10 @@ const dueLbl=c=>c.due<-0.004?'முன்பணம்':'பெற வேண்�
 const advOf=n=>{const c=ledger().find(x=>x.name.toLowerCase()===nm(n).toLowerCase());return c&&c.due<-0.004?-c.due:0};
 function advToast(n,adv){if(!(adv>0))return;const c=ledger().find(x=>x.name.toLowerCase()===nm(n).toLowerCase());if(c)remToast('💰 '+c.name+' முன்பணம் '+M(adv)+' கழிக்கப்பட்டது • '+dueLn(c))}
 function csv(){
+  const r2=v=>v===undefined||v===null||v===''?'':Math.round((N(v)+Number.EPSILON)*100)/100;
   const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
   const a=sEnt().filter(inR).concat(sPend().filter(inR).map(x=>({...x,paidBy:'Credit (பணம் வரவில்லை)'})));
-  const t=[['Date','Place','Item','Meter','Sale','Purchase','Profit','Paid','Customer','Station','விற்ற தேதி']].concat(a.map(x=>[x.date,x.place||'',x.item,x.meter,x.sale,x.purchase,x.profit,x.paidBy,x.customer||'',x.station||'',x.odate||x.date])).map(r=>r.map(q).join(',')).join('\n');
+  const t=[['Date','Place','Item','Meter','Sale','Purchase','Profit','Paid','Customer','Station','விற்ற தேதி']].concat(a.map(x=>[x.date,x.place||'',x.item,r2(x.meter),r2(x.sale),r2(x.purchase),r2(x.profit),x.paidBy,x.customer||'',x.station||'',x.odate||x.date])).map(r=>r.map(q).join(',')).join('\n');
   dl('Sales-'+today()+'.csv','\ufeff'+t,'text/csv');
 }
 
@@ -762,13 +764,13 @@ function stockInSave(){
   sIn=null;render();
 }
 function stockTot(){
-  let m=0,p=0,amt=0;
-  rd(KEY.items).forEach(i=>{const q=Math.max(0,stockOf(i.name));if(unitOf(i.name)==='pcs')p+=q;else m+=q;amt+=q*N(i.rate)});
-  const r2=v=>Math.round(v*100)/100;return{m:r2(m),p:r2(p),amt:Math.round(amt)};
+  let m=0,p=0,amt=0,nm=0,np=0,na=0,nc=0;
+  rd(KEY.items).forEach(i=>{const v=stockOf(i.name),q=Math.max(0,v);if(v<-0.004){nc++;na-=v*N(i.rate);if(unitOf(i.name)==='pcs')np-=v;else nm-=v}if(unitOf(i.name)==='pcs')p+=q;else m+=q;amt+=q*N(i.rate)});
+  const r2=v=>Math.round(v*100)/100;return{m:r2(m),p:r2(p),amt:Math.round(amt),nm:r2(nm),np:r2(np),na:Math.round(na),nc};
 }
 function stockTotHtml(){
   const t=stockTot();
-  return `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--tint);border:1px solid #cfe4df;border-left:4px solid var(--gold);border-radius:12px;padding:8px 12px;margin:8px 0 4px;font-weight:800"><span>Total Mtr ${t.m}${t.p?' + '+t.p+' எண்':''}</span><span>Total Amount ${M(t.amt)}</span></div>`;
+  return `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--tint);border:1px solid #cfe4df;border-left:4px solid var(--gold);border-radius:12px;padding:8px 12px;margin:8px 0 4px;font-weight:800"><span>Total Mtr ${t.m}${t.p?' + '+t.p+' எண்':''}</span><span>Total Amount ${M(t.amt)}</span>${t.nc?`<small class="red" style="flex-basis:100%;font-weight:700">⚠️ Minus Stock: ${t.nc} Item • ${[t.nm?'−'+t.nm+' m':'',t.np?'−'+t.np+' எண்':''].filter(Boolean).join(', ')} (${M(-t.na)}). இது மேலே உள்ள Total-ல் கழிக்கப்படவில்லை. வாங்கிய Stock-ஐப் பதிந்தால் சரியாகும்.</small>`:''}</div>`;
 }
 function stockOutSave(){
   const n=sOut,m=N($('soM').value);
@@ -3470,10 +3472,14 @@ const AUTOBAK_KEY='spb_auto_gbak';
 const autoBakOn=()=>localStorage.getItem(AUTOBAK_KEY)!=='0';
 function autoBakTog(){localStorage.setItem(AUTOBAK_KEY,autoBakOn()?'0':'1');render()}
 let autoBakBusy=false,autoBakTried='';
+let _abW=null;   // தட்டச்சு செய்யும்போது வந்தால், முடியும் வரை காத்திரு (படிவம் நகராது)
+document.addEventListener('focusout',()=>setTimeout(()=>{if(_abW&&!abTyping()){const a=_abW;_abW=null;abBar(...a)}},200));
+const abTyping=()=>{const e=document.activeElement;return !!(e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)&&e.closest('#app'))};
 function abBar(msg,btn){
+  _abW=null;if(msg&&!document.getElementById('abBar')&&abTyping()){_abW=[msg,btn];return}
   let b=document.getElementById('abBar');
   if(!msg){if(b)b.remove();return}
-  if(!b){b=document.createElement('div');b.id='abBar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:50;background:#fff;border:1px solid #14a398;border-radius:14px;padding:10px 12px;box-shadow:0 4px 16px #0003;display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:14px';document.body.appendChild(b)}
+  if(!b){b=document.createElement('div');b.id='abBar';b.style.cssText='margin:12px 12px 0;background:#fff;border:1px solid #14a398;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:14px';$('app').before(b)}
   b.innerHTML='';const t=document.createElement('span');t.textContent=msg;b.appendChild(t);
   const w=document.createElement('span');w.style.cssText='display:flex;gap:6px';
   if(btn){const x=document.createElement('button');x.className='s';x.textContent=btn;x.onclick=async()=>{abBar('☁️ Backup ஆகிறது…');const ok=await gBackup(true);if(ok){if(!bkGet('spb_bk_low')){abBar('✅ Drive Backup முடிந்தது');setTimeout(()=>abBar(''),2500)}}else abBar('❌ Backup தோல்வி. Backup tab-ல் முயற்சிக்கவும்.','மூடு')};w.appendChild(x)}
