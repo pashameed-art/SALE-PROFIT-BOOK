@@ -6,7 +6,7 @@
 :root{--g:#0b6b5f;--g2:#118f7e;--gd:#07463e;--gold:#c9a24b;--gold2:#e6c775;--bg:#f2f5f4;--c:#fff;--t:#14202b;--m:#667785;--r:#c0392b;--ok:#13804a;--ln:#e4ebe9;--tint:#e6f2ef;--sh:0 1px 2px #0b2a2610,0 6px 18px #0b2a2612}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;font:15px/1.45 system-ui,-apple-system,"Noto Sans Tamil","Segoe UI",sans-serif;background:var(--bg);color:var(--t);padding-bottom:calc(138px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Noto Sans Tamil","Segoe UI",sans-serif;background:var(--bg);color:var(--t);padding-bottom:calc(154px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,var(--gd) 0%,var(--g) 55%,var(--g2) 100%);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 15px;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 24px 24px;box-shadow:0 8px 24px #07463e40}
 header::after{content:"";position:absolute;left:24px;right:24px;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold2),transparent);border-radius:2px;opacity:.9}
 header b{font-size:18px;font-weight:800;letter-spacing:.3px}header small{color:#cdeee8;font-size:12px;letter-spacing:.2px}
@@ -35,6 +35,7 @@ nav .nr button.on{background:var(--tint);color:var(--g);box-shadow:inset 0 -2px 
 nav .apps{border-top:1px solid var(--ln);margin-top:6px;padding-top:6px;align-items:center;gap:6px}
 nav .apps .lbl{font-size:10px;color:var(--m);width:34px;text-align:center;font-weight:700}
 nav .apps button{flex-direction:row;justify-content:center;gap:3px;background:#f3f1ea;color:#4a4a42;padding:8px 0;font-size:11px;margin:0;border-radius:999px}
+nav .nr button{min-height:44px;justify-content:center}
 nav .apps button .ic{font-size:15px}
 nav .apps button.on{background:var(--tint);color:var(--g);box-shadow:inset 0 0 0 1.5px var(--gold)}
 .row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--ln);align-items:center}
@@ -52,7 +53,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V12.0</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V12.1</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -3413,6 +3414,10 @@ const taList=()=>rd(TACK),taBy=id=>taList().find(t=>String(t.id)===String(id))||
 const taDays=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5)+1;
 const taAdd=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return ymd(x)};
 const taCat=x=>{if(x.tc)return x.tc;const n=String(x.name||'').toLowerCase();return /petrol|diesel|பெட்ரோல்|டீசல்/.test(n)?'petrol':/toll/.test(n)?'toll':/room|hotel|lodge|தங்க/.test(n)?'stay':/breakfast|lunch|dinner|tea|snack|vada|samsa|juice|water|food|சாப்பாடு/.test(n)?'food':'other'};
+/* tag இல்லாத Car Rent ஒரே Trip-க்கு மட்டும்: அந்தத் தேதி வரும் Trip-களில் முதலில் தொடங்கியது */
+const taOwn=(x,l)=>{const t=x.trip!==undefined&&l.find(z=>String(z.id)===String(x.trip));return t||l.filter(z=>x.date>=(z.cs||z.s)&&x.date<=(z.ce||z.e)).sort((a,b)=>String(a.s).localeCompare(String(b.s))||N(a.id)-N(b.id))[0]||null};
+/* நீக்கிய Trip-ன் பெயர் (குப்பைத் தொட்டியிலிருந்து) */
+const taGone=id=>{const r=trGet().find(v=>v.key===TACK&&v.rec&&String(v.rec.id)===String(id));return r?r.rec.name:'நீக்கிய Trip'};
 const taLbl=c=>(TA_C.find(z=>z[0]===c)||TA_C[4])[1];
 function taCalc(t){
   const inT=d=>d>=t.s&&d<=t.e,cs=t.cs||t.s,ce=t.ce||t.e,days=taDays(t.s,t.e),cd=taDays(cs,ce);
@@ -3420,16 +3425,17 @@ function taCalc(t){
   const pu=x=>N(x.purchase)||N(x.rate)*N(x.meter),sale=R2(sl.reduce((q,x)=>q+N(x.sale),0)),pur=R2(sl.reduce((q,x)=>q+pu(x),0)),gross=R2(sale-pur);
   const all=rd(KEY.exp),own=x=>x.trip!==undefined&&String(x.trip)===String(t.id),free=x=>!x.trip||!taBy(x.trip);
   const ex=all.filter(x=>own(x)&&!isCarRent(x)).sort((p,q)=>String(p.date).localeCompare(String(q.date))||N(p.id)-N(q.id));
-  const rp=all.filter(x=>isCarRent(x)&&(own(x)||(free(x)&&x.date>=cs&&x.date<=ce)));
-  const loose=all.filter(x=>free(x)&&!isCarRent(x)&&inT(x.date)).sort((p,q)=>String(p.date).localeCompare(String(q.date)));
+  const tl=taList(),rents=all.filter(isCarRent).map(x=>({x,o:taOwn(x,tl)})),rp=rents.filter(r=>r.o&&String(r.o.id)===String(t.id)).map(r=>r.x);
+  const inL=all.filter(x=>free(x)&&!isCarRent(x)&&inT(x.date)),dead=inL.filter(x=>x.trip!==undefined);   // dead = நீக்கிய Trip-ன் செலவு
+  const loose=inL.filter(x=>x.trip===undefined).sort((p,q)=>String(p.date).localeCompare(String(q.date)));
   const rAuto=R2(cd*N(t.cars)*N(t.rent)),man=t.rentM!==undefined&&t.rentM!==null&&t.rentM!=='',rent=man?R2(t.rentM):rAuto,rPost=R2(rp.reduce((q,x)=>q+N(x.amount),0));
   const cat={};TA_C.forEach(c=>cat[c[0]]=0);ex.forEach(x=>{const c=taCat(x);cat[c in cat?c:'other']+=N(x.amount)});TA_C.forEach(c=>cat[c[0]]=R2(cat[c[0]]));
   const exT=R2(rent+ex.reduce((q,x)=>q+N(x.amount),0)),net=R2(gross-exT);
   const g={};sl.forEach(x=>{const nmz=nm(x.station)||nm(x.place)||'(குறிக்காதவை)',k=fold2(nmz),o=g[k]||(g[k]={n:nmz,pl:nm(x.station)?nm(x.place):'',c:0,s:0,p:0,u:0});o.c++;o.s+=N(x.sale);o.u+=pu(x)});
   const st=Object.values(g).map(o=>({...o,s:R2(o.s),u:R2(o.u),p:R2(o.s-o.u)})).sort((p,q)=>q.s-p.s);
   /* வாடகை இன்னும் பதியாத நாட்கள் (இன்று வரை) */
-  const has=new Set(rp.map(x=>x.date)),miss=[];for(let i=0;i<cd;i++){const d=taAdd(cs,i);if(d<=today()&&!has.has(d))miss.push({d,a:R2(R2(rent*(i+1)/cd)-R2(rent*i/cd))})}
-  return{days,cs,ce,cd,sl,wait,waitS:R2(wait.reduce((q,x)=>q+N(x.sale),0)),sale,pur,gross,ex,cat,rent,rAuto,man,rPost,miss:miss.filter(x=>x.a>0),loose,exT,net,avg:R2(net/days),st};
+  const has=new Set(rp.map(x=>x.date)),oth=rents.filter(r=>r.o&&String(r.o.id)!==String(t.id)&&r.x.date>=cs&&r.x.date<=ce&&!has.has(r.x.date)).map(r=>({x:r.x,n:r.o.name})),od=new Set(oth.map(r=>r.x.date)),miss=[],missO=[];for(let i=0;i<cd;i++){const d=taAdd(cs,i);if(d<=today()&&!has.has(d))(od.has(d)?missO:miss).push({d,a:R2(R2(rent*(i+1)/cd)-R2(rent*i/cd))})}
+  return{days,cs,ce,cd,sl,wait,waitS:R2(wait.reduce((q,x)=>q+N(x.sale),0)),sale,pur,gross,ex,cat,rent,rAuto,man,rPost,miss:miss.filter(x=>x.a>0),missO:missO.filter(x=>x.a>0),oth,loose,dead,exT,net,avg:R2(net/days),st};
 }
 const taRng=t=>fd(t.s)+' – '+fd(t.e),taWay=t=>[t.a,t.b].filter(Boolean).join(' → ');
 function taHtml(){
@@ -3478,7 +3484,7 @@ function taSave(){
 }
 function taDel(id){
   id=dk(id);const t=taBy(id);if(!t)return;
-  if(!confirm('"'+t.name+'" Trip-ஐ நீக்கவா?\n\nSale, Expense பதிவுகள் நீங்காது; Trip கணக்கு மட்டும் நீங்கும்.'))return;
+  if(!confirm('"'+t.name+'" Trip-ஐ நீக்கவா?\n\nSale, Expense பதிவுகள் நீங்காது; Trip கணக்கு மட்டும் நீங்கும். தவறி நீக்கினால் Undo செய்யலாம்.'))return;
   if(wr(TACK,taList().filter(x=>String(x.id)!==id))){taO=null;taX=null;taGo()}
 }
 function taDet(t){
@@ -3494,11 +3500,13 @@ function taDet(t){
   <div style="margin-top:14px;font-weight:800;font-size:15px">💸 செலவு</div>
   ${ln('🚗 Car Rent'+`<small>${c.man?'கையால் போட்டது':c.cd+' நாள் × '+N(t.cars)+' கார் × '+M(t.rent)}${t.cs?' • '+fd(c.cs)+' – '+fd(c.ce):''}</small>`,M(c.rent))}
   ${TA_C.filter(z=>c.cat[z[0]]).map(z=>ln(z[1],M(c.cat[z[0]]))).join('')}${ln('<b>மொத்தம்</b>',M(c.exT),'red')}
-  ${c.rent||c.rPost?`<div class="k" style="margin-top:8px;font-size:13px">🚗 Car Rent: Expense-ல் பதிந்தது ${M(c.rPost)} / ${M(c.rent)}<small>${Math.abs(rp)<0.01?'✅ முழுவதும் பதிந்தாகிவிட்டது':rp<0?'⚠️ Expense-ல் '+M(-rp)+' அதிகமாக உள்ளது. Trip கணக்கில் '+M(c.rent)+' மட்டுமே கழிகிறது.':c.miss.length?'Day Close, தினசரி Net-ல் கழிய வேண்டுமென்றால் Expense-லும் பதிய வேண்டும். இங்கே இரண்டு முறை கழியாது.':today()<c.ce?'மீதி நாட்கள் இன்னும் வரவில்லை.':'⚠️ '+M(rp)+' வித்தியாசம் உள்ளது.'}</small>${rp>0.009&&c.miss.length?`<button class="s" onclick="taRent('${id}')">📅 பதியாத ${c.miss.length} நாளின் வாடகையைப் பதி (${M(c.miss.reduce((q,x)=>q+x.a,0))})</button>`:''}</div>`:''}
+  ${c.rent||c.rPost?`<div class="k" style="margin-top:8px;font-size:13px">🚗 Car Rent: Expense-ல் பதிந்தது ${M(c.rPost)} / ${M(c.rent)}<small>${Math.abs(rp)<0.01?'✅ முழுவதும் பதிந்தாகிவிட்டது':rp<0?'⚠️ Expense-ல் '+M(-rp)+' அதிகமாக உள்ளது. Trip கணக்கில் '+M(c.rent)+' மட்டுமே கழிகிறது.':c.miss.length?'Day Close, தினசரி Net-ல் கழிய வேண்டுமென்றால் Expense-லும் பதிய வேண்டும். இங்கே இரண்டு முறை கழியாது.':c.missO.length?'மீதி நாட்களின் வாடகை வேறு Trip-ல் உள்ளது (கீழே பார்க்கவும்).':today()<c.ce?'மீதி நாட்கள் இன்னும் வரவில்லை.':'⚠️ '+M(rp)+' வித்தியாசம் உள்ளது.'}</small>${rp>0.009&&c.miss.length?`<button class="s" onclick="taRent('${id}')">📅 பதியாத ${c.miss.length} நாளின் வாடகையைப் பதி (${M(c.miss.reduce((q,x)=>q+x.a,0))})</button>`:''}
+  ${c.oth.length?`<div style="border-top:1px solid var(--ln);margin-top:10px;padding-top:8px"><span style="font-weight:800">⚠️ இந்த நாட்களின் வாடகை வேறு Trip-ல் உள்ளது</span>${c.oth.map(r=>`<div class="row"><div>${fd(r.x.date)}<small>🧳 ${E(r.n)} • ${M(r.x.amount)}</small></div><button class="s" style="margin:0;padding:10px 12px;font-size:13px" onclick="taRMove('${id}','${ek(r.x.id)}')">இங்கே மாற்று</button></div>`).join('')}<small>ஒரே கார் என்றால் எதுவும் செய்ய வேண்டாம்.</small>${c.missO.length?`<button class="s" onclick="taRent('${id}',true)">🚗 இது வேறு கார்: ${c.missO.length} நாளுக்குத் தனியாகப் பதி</button>`:''}</div>`:''}</div>`:''}
   ${taX!==null?taXForm(t):`<button style="width:100%" onclick="taXOpen('new')">➕ செலவு சேர்</button>`}
   <div style="margin-top:14px;font-weight:800;font-size:15px">📋 செலவுப் பட்டியல் (${c.ex.length})</div>
   ${c.ex.map(x=>`<div class="row"><div style="min-width:0"><b>${taLbl(taCat(x))}</b><small>${fd(x.date)}${taNm(x)?' • '+E(taNm(x)):''}${x.date<t.s||x.date>t.e?' • ⚠️ Trip தேதிக்கு வெளியே':''}</small></div><div style="white-space:nowrap"><b>${M(x.amount)}</b> <button class="d" style="background:#e3eceb;color:#0f766e;min-width:42px;min-height:42px" aria-label="Edit" onclick="taXOpen('${ek(x.id)}')">✏️</button> <button class="d" style="min-width:42px;min-height:42px" aria-label="Delete" onclick="taXDel('${ek(x.id)}')">🗑️</button></div></div>`).join('')||'<small>Car Rent தவிர வேறு செலவு இல்லை</small>'}
   ${c.loose.length?`<div class="k" style="margin-top:12px;background:#fff4e5"><span style="font-weight:800">இந்தத் தேதிகளில் Trip-ல் சேராத Expense (${c.loose.length}) • ${M(c.loose.reduce((q,x)=>q+N(x.amount),0))}</span><small>Trip செலவு என்றால் ➕ தட்டவும். புதிய பதிவு உருவாகாது, அதே பதிவு Trip-லும் காட்டும்.</small>${c.loose.slice(0,40).map(x=>`<div class="row"><div>${E(x.name)}<small>${fd(x.date)}</small></div><div style="white-space:nowrap">${M(x.amount)} <button class="d" style="background:#e3eceb;color:#0f766e;min-width:42px;min-height:42px" aria-label="Trip-ல் சேர்" onclick="taTag('${id}','${ek(x.id)}')">➕</button></div></div>`).join('')}<button class="s" onclick="taTag('${id}',null)">➕ எல்லாவற்றையும் சேர்</button></div>`:''}
+  ${c.dead.length?`<div class="k" style="margin-top:12px;background:#fdeeee"><span style="font-weight:800">🗑️ நீக்கிய Trip-ன் செலவு (${c.dead.length}) • ${M(c.dead.reduce((q,x)=>q+N(x.amount),0))}</span><small>இவை வேறு Trip-ல் இருந்தவை. அந்த Trip-ஐ மீட்டால் தானாக அதிலேயே சேரும். இந்த Trip-ன் செலவு என்றால் மட்டும் மாற்றவும்.</small>${c.dead.slice(0,40).map(x=>`<div class="row"><div>${E(x.name)}<small>${fd(x.date)} • 🧳 முன்பு "${E(taGone(x.trip))}"</small></div><div style="white-space:nowrap">${M(x.amount)} <button class="d" style="background:#e3eceb;color:#0f766e;min-width:44px;min-height:44px" aria-label="இந்த Trip-க்கு மாற்று" onclick="taTag('${id}','${ek(x.id)}')">➕</button></div></div>`).join('')}</div>`:''}
   <div style="margin-top:14px"><button class="s" onclick="taEdit('${id}')">✏️ Trip மாற்று</button> <button class="d" style="padding:12px 14px" onclick="taDel('${id}')">🗑️ Trip நீக்கு</button></div>`;
 }
 /* காட்ட: குறிப்பு; இல்லையென்றால் வகையின் பொதுப் பெயர் அல்லாத Expense பெயர் */
@@ -3528,12 +3536,20 @@ function taXDel(id){
 }
 function taTag(tid,id){
   const t=taBy(dk(tid));if(!t)return;const set=new Set(id===null?taCalc(t).loose.map(x=>String(x.id)):[dk(id)]);
+  if(id!==null){const x=rd(KEY.exp).find(z=>String(z.id)===dk(id));if(!x)return render();
+    if(x.trip!==undefined&&!taBy(x.trip)){const g=taGone(x.trip);if(!confirm('⚠️ '+x.name+' • '+M(x.amount)+'\n\nஇது நீக்கிய "'+g+'" Trip-ன் செலவு.\n\n"'+t.name+'" Trip-க்கு மாற்றவா? மாற்றினால், "'+g+'"-ஐ மீட்டாலும் இது அதில் இருக்காது.'))return}}
   if(id===null&&!confirm(set.size+' Expense-ஐயும் "'+t.name+'" Trip-ல் சேர்க்கவா?'))return;
   if(wr(KEY.exp,rd(KEY.exp).map(x=>set.has(String(x.id))?{...x,trip:t.id,tc:taCat(x)}:x)))render();
 }
-function taRent(id){
-  const t=taBy(dk(id));if(!t)return;const m=taCalc(t).miss;if(!m.length)return;
-  if(!confirm('🚗 Car Rent '+m.length+' நாட்களுக்கு, அந்தந்தத் தேதியில் Expense-ல் பதியவா?\n\n'+fd(m[0].d)+(m.length>1?' … '+fd(m[m.length-1].d):'')+'\nமொத்தம் '+M(m.reduce((q,x)=>q+x.a,0))))return;
+/* வேறு Trip-ல் காட்டும் வாடகைப் பதிவை இந்த Trip-க்கு மாற்று */
+function taRMove(tid,id){
+  const t=taBy(dk(tid)),x=rd(KEY.exp).find(z=>String(z.id)===dk(id));if(!t||!x)return render();const o=taOwn(x,taList());
+  if(!confirm('🚗 '+fd(x.date)+' • '+M(x.amount)+'\n\n"'+(o?o.name:'')+'" Trip-லிருந்து "'+t.name+'" Trip-க்கு மாற்றவா?'))return;
+  if(wr(KEY.exp,rd(KEY.exp).map(z=>String(z.id)===String(x.id)?{...z,trip:t.id,tc:'rent'}:z)))render();
+}
+function taRent(id,other){
+  const t=taBy(dk(id));if(!t)return;const m=taCalc(t)[other?'missO':'miss'];if(!m.length)return;
+  if(!confirm((other?'⚠️ இந்த நாட்களில் வேறு Trip-ல் Car Rent ஏற்கெனவே உள்ளது. இரண்டாவது கார் என்றால் மட்டும் தொடரவும்; இல்லையென்றால் Day Close-ல் இரண்டு முறை கழியும்.\n\n':'')+'🚗 Car Rent '+m.length+' நாட்களுக்கு, அந்தந்தத் தேதியில் Expense-ல் பதியவா?\n\n'+fd(m[0].d)+(m.length>1?' … '+fd(m[m.length-1].d):'')+'\nமொத்தம் '+M(m.reduce((q,x)=>q+x.a,0))))return;
   const a=rd(KEY.exp),b=Date.now();m.forEach((x,i)=>a.unshift({id:b+i,date:x.d,name:'Car Rent',amount:x.a,paidBy:'GPay',trip:t.id,tc:'rent'}));
   if(wr(KEY.exp,a)){render();remToast('✅ '+m.length+' நாளின் Car Rent பதிந்தது.')}
 }
