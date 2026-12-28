@@ -53,7 +53,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V13.0</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V13.1</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -210,7 +210,17 @@ let tab='home',cbKey=null,from=today(),to=today(),pw='Mansoor',pEdit=null,editId
 const TABS=[['home','🏠 Home'],['hist','📜 History'],['stock','📦 Stock'],['exp','💸 Expense'],['credit','📒 Credit'],['party','🤝 Party'],['bike','🏍️ Bike'],['hexp','🏡 Home Exp'],['police','🚓 Police'],['bak','☁️ Backup']];
 
 /* நீக்கி மீண்டும் சேர்த்த Item: பழைய விற்பனை (old = id-கள்) புதிய Stock-ஐக் குறைக்கக் கூடாது */
-function oldSales(it){const o=rd(KEY.entries).filter(x=>x.item===it.name).map(x=>String(x.id));if(o.length)it.old=o;return it}
+const saleIds=n=>[...new Set([...rd(KEY.entries),...trGet().filter(v=>v&&v.key===KEY.entries&&v.rec).map(v=>v.rec)].filter(x=>x&&x.item===n).map(x=>String(x.id)))];
+function oldSales(it){const o=saleIds(it.name);if(o.length)it.old=o;return it}
+/* நீக்கிய Item-ஐ மீண்டும் சேர்த்தால்: 30 நாளுக்குள் என்றால் பழைய Stock பதிவுகளையும் மீட்கலாம் */
+function itemBack(name){
+  const t=trGet().filter(v=>v&&v.g&&v.rec&&v.at>Date.now()-30*864e5),x=t.find(v=>v.key===KEY.items&&nm(v.rec.name).toLowerCase()===name.toLowerCase());if(!x)return null;
+  const n=x.rec.name,st=t.filter(v=>v.g===x.g&&v.key===KEY.stock&&v.rec.item===n).map(v=>v.rec),os=new Set(x.rec.old||[]);
+  const q=Math.round((st.reduce((a,v)=>a+(v.type==='Stock Out'?-1:1)*N(v.meter),0)-rd(KEY.entries).filter(e=>e.item===n&&!os.has(String(e.id))).reduce((a,e)=>a+N(e.meter),0))*100)/100;
+  if(!(q>0))return null;
+  const u=(x.rec.unit||(PCS_RX.test(n)?'pcs':'m'))==='pcs'?' எண்':' m';
+  return confirm('"'+n+'" முன்பு நீக்கிய Item. அப்போது Stock: '+q+u+'\n\nபழைய Stock பதிவுகளையும் மீட்கவா?\n\nOK = '+q+u+'-லிருந்து தொடரும்\nCancel = 0-லிருந்து புதிதாகத் தொடங்கும்')?x:null;
+}
 function stockOf(item){
   const oi=rd(KEY.items).find(x=>x.name===item),os=oi&&Array.isArray(oi.old)?new Set(oi.old):null;
   const mv=rd(KEY.stock).filter(x=>x.item===item);
@@ -284,7 +294,7 @@ const gpBy=l=>[...QR_B.map(z=>z[0]),''].map(b=>{const a=l.filter(x=>x.b===b);ret
 const gpHtml=(l,dt)=>gpBy(l).map(o=>`<details style="border-bottom:1px solid var(--ln)"><summary style="display:flex;justify-content:space-between;gap:10px;padding:11px 0 11px 14px;cursor:pointer;list-style:none"><span>🏦 ${bkShort(o.b)} (${o.n}) ▾</span><b>${M(o.s)}</b></summary><div style="background:#f3f8f7;border-radius:10px;padding:4px 12px;margin-bottom:10px">${o.l.slice(0,200).map(x=>`<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0"><span>${[dt?fd(x.d):'',x.h,E(x.t)].filter(Boolean).join(' • ')}</span><span>${M(x.a)}</span></div>`).join('')}</div></details>`).join('');
 const gpTxt=l=>gpBy(l).map(o=>'  🏦 '+bkShort(o.b)+': '+M(o.s)+' ('+o.n+')');
 /* Party (Mansoor / Mydeen)-இடமிருந்து GPay-ல் வந்தது: Sale அல்ல, ஆனால் Bank-ல் இருக்கும். 'Gpay Wife' உங்கள் Bank-க்கு வராது */
-const gpParty=f=>['Mansoor','Mydeen'].flatMap(w=>rd(PK[w]).filter(x=>x.type==='taken'&&x.mode!=='Cash'&&/g\s*-?pay|ஜிபே/i.test(x.note||'')&&!/wife/i.test(x.note)&&f(x)).map(x=>({d:x.date,b:bkOf(x),a:N(x.amount),h:'',t:'🤝 '+w+(nm(x.note).toLowerCase()==='gpay'?'':' • '+x.note),id:N(x.id)}))).sort((p,q)=>String(q.d).localeCompare(String(p.d))||q.id-p.id);
+const gpParty=f=>['Mansoor','Mydeen'].flatMap(w=>rd(PK[w]).filter(x=>x.type==='taken'&&(x.mode?x.mode==='GPay':/g\s*-?pay|ஜிபே/i.test(x.note||''))&&!/wife/i.test(x.note||'')&&f(x)).map(x=>({d:x.date,b:bkOf(x),a:N(x.amount),h:'',t:'🤝 '+w+(nm(x.note).toLowerCase()==='gpay'?'':' • '+x.note),id:N(x.id)}))).sort((p,q)=>String(q.d).localeCompare(String(p.d))||q.id-p.id);
 const gpBank=l=>gpBy(l).map(o=>bkShort(o.b)+' '+M(o.s)).join(' • ');
 function gpPHtml(f){
   const pl=gpParty(f);if(!pl.length)return '';const al=gpList(f).concat(pl);
@@ -791,7 +801,7 @@ function deOk(pay){
 }
 /* ---- Purchase Bill: Stock பதிவும் Supplier தொகையும் ---- */
 const isBill=(p,x)=>{
-  if(!p||!p.bill||!x||x.type!=='Stock In'||nm(p.supplier).toLowerCase()!==nm(x.sup).toLowerCase())return false;
+  if(!p||!p.bill||p.type==='given'||!x||x.type!=='Stock In'||nm(p.supplier).toLowerCase()!==nm(x.sup).toLowerCase())return false;
   const b=N(p.id)-9999,i=N(x.id);if(i>=b&&i<b+500)return true;
   return !!x.bill&&p.bill===x.bill&&!rd(KEY.stock).some(s=>N(s.id)>=b&&N(s.id)<b+500&&nm(s.sup)===nm(p.supplier));
 };
@@ -819,11 +829,11 @@ function advToast(n,adv){if(!(adv>0))return;const c=ledger().find(x=>x.name.toLo
 function csv(){
   const r2=v=>v===undefined||v===null||v===''?'':R2(v);
   const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
-  const col=x=>[x.date,x.place||'',x.item,r2(x.meter),r2(x.sale),r2(x.purchase),r2(x.profit),x.paidBy,x.customer||'',x.station||'',x.odate||x.date,x.paidBy==='GPay'&&bkOf(x)?bkShort(bkOf(x)):''];
-  const tot=(n,l)=>[n,'','','',...['sale','purchase','profit'].map(k=>R2(l.reduce((t,x)=>t+N(x[k]),0))),'','','','',''];
-  // திரையில் உள்ள மொத்தத்துடன் ஒத்துப் போக: பணம் வந்தவை + மொத்தம். பணம் வராத Credit கீழே தனியாக
-  const a=sEnt().filter(inR),pn=sPend().filter(inR),rows=[['Date','Place','Item','Meter','Sale','Purchase','Profit','Paid','Customer','Station','விற்ற தேதி','Bank'],...a.map(col),tot('மொத்தம்',a)];
-  if(pn.length)rows.push([''],['பணம் வராத Credit (மேலே உள்ள மொத்தத்தில் சேரவில்லை)'],...pn.map(x=>col({...x,paidBy:'Credit (பணம் வரவில்லை)'})),tot('பணம் வராதவை மொத்தம்',pn));
+  /* Sale / Purchase / Profit = வரவானவை மட்டும். பணம் வராதவை தனி column-ல்; மொத்தம் கீழே தனி இடத்தில் (column-ஐக் கூட்டினால் திரையில் உள்ள அதே எண் வரும்) */
+  const col=(x,p)=>[x.date,x.place||'',x.item,r2(x.meter),...(p?['','','']:[r2(x.sale),r2(x.purchase),r2(x.profit)]),p?'Credit (பணம் வரவில்லை)':x.paidBy,x.customer||'',x.station||'',x.odate||x.date,x.paidBy==='GPay'&&bkOf(x)?bkShort(bkOf(x)):'',...(p?[r2(x.sale),r2(x.purchase),r2(x.profit)]:['','',''])];
+  const sm=(l,k)=>R2(l.reduce((t,x)=>t+N(x[k]),0));
+  const a=sEnt().filter(inR),pn=sPend().filter(inR),rows=[['Date','Place','Item','Meter','Sale','Purchase','Profit','Paid','Customer','Station','விற்ற தேதி','Bank','வராத Sale','வராத Purchase','வராத Profit'],...a.map(x=>col(x)),...pn.map(x=>col(x,1)),
+    [''],['மொத்தம் (App-ல் உள்ளது)'],['Sale',sm(a,'sale')],['Purchase',sm(a,'purchase')],['Profit',sm(a,'profit')],...(pn.length?[[''],['பணம் வராத Credit (மொத்தத்தில் சேரவில்லை)'],['Sale',sm(pn,'sale')],['Purchase',sm(pn,'purchase')],['Profit',sm(pn,'profit')]]:[])];
   const t=rows.map(r=>r.map(q).join(',')).join('\n');
   dl('Sales-'+today()+'.csv','\ufeff'+t,'text/csv');
 }
@@ -858,7 +868,7 @@ function stockPanel(){
 /* 0 Stock Items மறைந்திருக்கும்; தேவைப்பட்டால் மட்டும் காட்டு (minus Stock எப்போதும் தெரியும்) */
 let zOpen=false;
 function stockRows(it){
-  const row=(i,x)=>{const s=stockOf(i.name);return `<div class="row"><div style="min-width:0;overflow-wrap:anywhere"><b>${E(i.name)}</b><small>₹${i.rate}/${ulbl(i.name)}${i.min?' • min '+i.min:''}</small></div><div style="text-align:right;flex:none"><b class="${s<=0?'red':''}">${qtyS(i.name,s)}</b><div style="display:flex;gap:4px;margin-top:4px"><button class="d" style="background:#e3f1ef;color:#0f766e" onclick="iAct('edit',${x})">✏️</button> <button class="d" style="background:#e6f6ea;color:#13804a" onclick="iAct('in',${x})">➕</button> <button class="d" style="background:#fff4e0;color:#b36b00" onclick="iAct('out',${x})">➖</button> <button class="d" onclick="iAct('del',${x})">🗑️</button></div></div></div>`};
+  const row=(i,x)=>{const s=stockOf(i.name);return `<div class="row"><div style="min-width:0;overflow-wrap:anywhere"><b>${E(i.name)}</b><small>₹${i.rate}/${ulbl(i.name)}${i.min?' • min '+i.min:''}</small></div><div style="text-align:right;flex:none"><b class="${s<=0?'red':''}">${qtyS(i.name,s)}</b><div style="display:flex;gap:4px;margin-top:4px"><button class="d" style="background:#e3f1ef;color:#0f766e" onclick="iAct('edit',${x})">✏️</button> <button class="d" style="background:#e6f6ea;color:#13804a" onclick="iAct('in',${x})">➕</button> <button class="d" style="background:#fff4e0;color:#b36b00" onclick="iAct('out',${x})">➖</button> <button class="d" onclick="iAct('del',${x})">🗑️</button></div>${s<-0.004?`<button class="s" style="margin:6px 0 0;padding:8px 10px;font-size:12px" onclick="iAct('zero',${x})">🔧 0 ஆக்கு</button>`:''}</div></div>`};
   const z=[],h=[];it.forEach((i,x)=>{(stockOf(i.name)===0?z:h).push(row(i,x))});
   if(!it.length)return '<small>Items இல்லை</small>';
   return (h.join('')||'<small>Stock உள்ள Item இல்லை</small>')+(z.length?`<button class="s" style="width:100%" onclick="zOpen=!zOpen;render()">${zOpen?'🙈 0 Stock Items மறை':'👁️ 0 Stock Items காட்டு'} (${z.length})</button>${zOpen?z.join(''):''}`:'');
@@ -877,6 +887,7 @@ function vStock(){
 function iAct(k,idx){
   const it=sortedItems()[idx];if(!it)return;const n=it.name;
   if(k==='del')return itemDel(n);
+  if(k==='zero')return stockZero(n);
   if(k==='edit'){iEdit=n;sOut=null;sIn=null}else if(k==='in'){sIn=n;sOut=null;iEdit=null}else{sOut=n;iEdit=null;sIn=null}
   render();scrollTo(0,0);
 }
@@ -889,6 +900,7 @@ function itemUpdate(){
   it.rate=rate;if(min>0)it.min=min;else delete it.min;
   it.unit=($('ieU')&&$('ieU').value==='pcs')?'pcs':'m';
   if(nn!==old){
+    const orp=saleIds(nn);if(orp.length)it.old=[...new Set([...(it.old||[]),...orp])];   // இதே பெயரில் முன்பு நீக்கிய Item-ன் விற்பனை இதன் Stock-ஐக் குறைக்கக் கூடாது
     it.name=nn;
     const e=rd(KEY.entries);e.forEach(x=>{if(x.item===old)x.item=nn});if(!wr(KEY.entries,e))return;
     const s=rd(KEY.stock);s.forEach(x=>{if(x.item===old)x.item=nn});if(!wr(KEY.stock,s))return;
@@ -900,9 +912,10 @@ function itemUpdate(){
 function itemDel(n){
   const ne=rd(KEY.entries).filter(x=>x.item===n).length,sm=rd(KEY.stock).filter(x=>x.item===n).length;
   const sa=rd(KEY.stock),left=sa.filter(x=>x.item!==n),end=billEnd(sa.filter(x=>x.item===n),left);
-  if(!confirm('"'+n+'" Item-ஐ Delete செய்யவா?\n\nStock பதிவுகள் ('+sm+') நீக்கப்படும். '+ne+' Sale பதிவுகள் History-ல் அப்படியே இருக்கும்.'+endTxt(end)))return;
+  if(!confirm('"'+n+'" Item-ஐ Delete செய்யவா?\n\nStock பதிவுகள் ('+sm+') நீக்கப்படும். '+ne+' Sale பதிவுகள் History-ல் அப்படியே இருக்கும்.\n\n30 நாளுக்குள் Undo செய்யலாம்; அல்லது இதே பெயரில் சேர்த்தால் பழைய Stock-ஐ மீட்கவா என்று கேட்கும்.'+endTxt(end)))return;
   const drop=end.length&&billDrop(end);
-  if(!wr(KEY.items,rd(KEY.items).filter(x=>x.name!==n)))return;stkDrop(left,drop?end:[]);
+  _trG='g'+Date.now();   // Item + Stock ஒரே குழுவாக: Undo-வில் எல்லாம் ஒன்றாகத் திரும்பும்
+  try{if(!wr(KEY.items,rd(KEY.items).filter(x=>x.name!==n)))return;stkDrop(left,drop?end:[])}finally{_trG=null}
   if(iEdit===n)iEdit=null;if(sOut===n)sOut=null;if(sIn===n)sIn=null;render();
 }
 function stockInSave(){
@@ -922,6 +935,12 @@ function stockTotHtml(){
   const t=stockTot();
   return `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--tint);border:1px solid #cfe4df;border-left:4px solid var(--gold);border-radius:12px;padding:8px 12px;margin:8px 0 4px;font-weight:800"><span>Total Mtr ${t.m}${t.p?' + '+t.p+' எண்':''}</span><span>Total Amount ${M(t.amt)}</span>${t.nc?`<small class="red" style="flex-basis:100%;font-weight:700">⚠️ Minus Stock: ${t.nc} Item • ${[t.nm?'−'+t.nm+' m':'',t.np?'−'+t.np+' எண்':''].filter(Boolean).join(', ')} (${M(-t.na)}). இது மேலே உள்ள Total-ல் கழிக்கப்படவில்லை. வாங்கிய Stock-ஐப் பதிந்தால் சரியாகும்.</small>`:''}</div>`;
 }
+/* முன்பு நீக்கி மீண்டும் சேர்த்ததால் / பழைய Backup-ஆல் வந்த minus Stock-ஐச் சரி செய் */
+function stockZero(n){
+  const v=stockOf(n);if(!(v<-0.004))return;
+  if(!confirm('"'+n+'" Stock: '+qtyS(n,v)+'\n\nஇதை 0 ஆக்கவா?\n\n'+qtyS(n,-v)+' "Stock திருத்தம்" என்று இன்றைய தேதியில் பதிவாகும். Sale, Profit எதுவும் மாறாது.\n\nகையில் உண்மையில் Stock இருந்தால், பிறகு ➕ தட்டி அதைச் சேர்க்கவும்.'))return;
+  const s=rd(KEY.stock);s.unshift({id:Date.now(),date:today(),item:n,meter:Math.round(-v*100)/100,type:'Stock In',note:'Stock திருத்தம்'});if(!wr(KEY.stock,s))return;render();
+}
 function stockOutSave(){
   const n=sOut,m=N($('soM').value);
   if(!(m>0))return alert('Meter உள்ளிடவும்.');
@@ -939,17 +958,19 @@ function smDel(id){
   stkDrop(left,drop?end:[]);render();
 }
 function stkDrop(left,ps){
-  _trG=ps.length?'g'+Date.now():null;
-  try{const ids=new Set(ps.map(p=>String(p.id)));if(ids.size&&!wr(PK.Supplier,rd(PK.Supplier).filter(p=>!ids.has(String(p.id)))))return false;return wr(KEY.stock,left)}finally{_trG=null}
+  const own=!_trG;if(own)_trG=ps.length?'g'+Date.now():null;
+  try{const ids=new Set(ps.map(p=>String(p.id)));if(ids.size&&!wr(PK.Supplier,rd(PK.Supplier).filter(p=>!ids.has(String(p.id)))))return false;return wr(KEY.stock,left)}finally{if(own)_trG=null}
 }
 function saveItem(){
+  let back=null;
   const name=nm($('sName').value),rate=N($('sRate').value),qty=N($('sQty').value),min=N($('sMin').value);
   if(!name)return alert('Item Name உள்ளிடவும்.');
   const a=rd(KEY.items);let it=a.find(x=>x.name.toLowerCase()===name.toLowerCase());
-  if(!it){if(!(rate>0))return alert('புதிய Item-க்கு Purchase விலை தேவை.');it={name,rate};const _u=$('sUnit')&&$('sUnit').value;if(_u==='m'||_u==='pcs')it.unit=_u;a.push(oldSales(it))}
+  if(!it){if(!(rate>0))return alert('புதிய Item-க்கு Purchase விலை தேவை.');back=itemBack(name);it=back?{...back.rec,rate}:{name,rate};const _u=$('sUnit')&&$('sUnit').value;if(_u==='m'||_u==='pcs')it.unit=_u;a.push(back?it:oldSales(it))}
   else if(rate>0)it.rate=rate;
   if(min>0)it.min=min;
   if(!wr(KEY.items,a))return;
+  if(back)trashRestore(back.tid);
   if(qty>0){const s=rd(KEY.stock);s.unshift({id:Date.now(),date:today(),item:it.name,meter:qty,type:'Stock In'});if(!wr(KEY.stock,s))return}
   render();
 }
@@ -1210,7 +1231,13 @@ const PCFG={
 };
 function pChips(t){const c=PCFG[pw];return c?c[t].chips:[]}
 function pChipsHtml(t){return pChips(t).map((n,i)=>`<button type="button" class="xc" onclick="pChipSet(${i})">${E(n)}</button>`).join('')}
-function pChipSet(i){const t=$('pT').value,n=pChips(t)[i];if(n!==undefined)$('pN').value=n}
+function pChipSet(i){const t=$('pT').value,n=pChips(t)[i];if(n!==undefined)$('pN').value=n;pMdAuto()}
+/* Party பணம் எப்படி: Cash / GPay / '-' (பணம் கைமாறவில்லை). '' = இன்னும் குறிக்கவில்லை */
+const pNoteMd=n=>{n=nm(n);return /g\s*-?\s*pay|ஜிபே/i.test(n)?'GPay':/^cash\b/i.test(n)?'Cash':/^bill\b/i.test(n)?'-':''};
+/* Bill (கடன்) வரியில் பணம் கைமாறாது; Bill எண் இருந்தாலும் 'பணம் தந்தது' என்றால் உண்மையான payment */
+const pDebt=x=>!!x.bill&&x.type!=='given';
+function pMdAuto(){const s=$('pMd');if(!s)return;const e=pEdit!==null?rd(PK[pw]).find(x=>String(x.id)===pEdit):null;$('pMdB').classList.toggle('hide',!!(e&&pDebt({bill:e.bill,type:$('pT').value})));if(!s.dataset.man)s.value=pNoteMd($('pN').value)}
+function pMdChg(){const s=$('pMd'),n=$('pN');s.dataset.man='1';if(s.value==='Cash'&&/^gpay$/i.test(nm(n.value)))n.value='Cash';else if(s.value==='GPay'&&/^cash$/i.test(nm(n.value)))n.value='Gpay'}
 function pTypeChg(){
   const c=PCFG[pw];if(!c)return;
   const t=$('pT').value,n=$('pN'),box=$('pNc');if(!n)return;
@@ -1237,20 +1264,21 @@ function vParty(){
   ${prCard()}
   <div class="card"><b>${e?'✏️ Update':'➕ புதிய பதிவு'}</b>
   ${sup?`<label>Supplier</label><input id="pS" list="psl" autocomplete="off" value="${E(e?e.supplier:'')}"><datalist id="psl">${[...new Set(a.map(x=>nm(x.supplier)).filter(Boolean))].map(n=>`<option value="${E(n)}">`).join('')}</datalist>`:''}
-  <label>வகை</label><select id="pT" onchange="pTypeChg()"><option value="taken"${e&&e.type==='taken'?' selected':''}>பணம் வாங்கியது</option><option value="given"${e&&e.type==='given'?' selected':''}>பணம் தந்தது</option></select>
+  <label>வகை</label><select id="pT" onchange="pTypeChg();pMdAuto()"><option value="taken"${e&&e.type==='taken'?' selected':''}>பணம் வாங்கியது</option><option value="given"${e&&e.type==='given'?' selected':''}>பணம் தந்தது</option></select>
   <div class="g"><div><label>தேதி</label><input type="date" id="pDt" value="${e?e.date:today()}"></div><div><label>தொகை ₹</label><input id="pAm" type="number" inputmode="decimal" value="${e?e.amount:''}"></div></div>
-  ${e&&e.bill?'':`<label>எப்படி</label><select id="pMd" onchange="if(this.value==='Cash'&&/^gpay$/i.test(nm($('pN').value)))$('pN').value='Cash'"><option value="">GPay / Bank / மற்றவை</option><option value="Cash"${e&&e.mode==='Cash'?' selected':''}>💵 Cash (கையில் உள்ள பணம்)</option></select>`}
-  <label>குறிப்பு</label><input id="pN" value="${E(e?e.note||'':(PCFG[pw]?PCFG[pw].taken.def:''))}">
+  ${(m=>`<div id="pMdB" class="${e&&pDebt(e)?'hide':''}"><label>எப்படி? (Cash என்றால் "கையில் Cash" மாறும்)</label><select id="pMd"${e&&e.mode?' data-man="1"':''} onchange="pMdChg()">${[['','— தேர்ந்தெடுக்கவும் —'],['Cash','💵 Cash (கையில் உள்ள பணம்)'],['GPay','📱 GPay / Bank'],['-','📒 பணம் கைமாறவில்லை (கணக்கு மட்டும்)']].map(z=>`<option value="${z[0]}"${z[0]===m?' selected':''}>${z[1]}</option>`).join('')}</select></div>`)(e?(e.mode||pNoteMd(e.note)):pNoteMd(PCFG[pw]?PCFG[pw].taken.def:''))}
+  <label>குறிப்பு</label><input id="pN" oninput="pMdAuto()" value="${E(e?e.note||'':(PCFG[pw]?PCFG[pw].taken.def:''))}">
   ${PCFG[pw]?`<div id="pNc" style="display:${pChips(e?e.type:'taken').length?'flex':'none'};gap:6px;flex-wrap:wrap;margin-top:6px">${pChipsHtml(e?e.type:'taken')}</div>`:''}
   <button onclick="partySave()">${e?'Update':'Save'}</button>${e?'<button class="s" onclick="pEdit=null;render()">Cancel</button>':''}</div>
-  ${colCard('pl','🤝 '+pw+' பதிவுகள் ('+(pAll||a.length<=10?a.length:'Latest 10 / '+a.length)+')',`${(pAll?a:a.slice(0,10)).map(x=>`<div class="row"><div><b class="${x.bill||x.type==='given'?'red':'grn'}">${x.bill?'🧾 Bill '+E(x.bill)+' (கடன்)':(x.type==='given'?'பணம் தந்தது':'பணம் வாங்கியது')}</b><small>${fd(x.date)}${sup&&x.supplier?' • '+E(x.supplier):''}${cashT(x)}${x.note?' • '+E(x.note):''}</small></div><div style="text-align:right"><b>${x.type==='given'?'−':'＋'}${M(x.amount)}</b><br><button class="d" style="background:#e3eceb;color:#0f766e" onclick="pEdit=dk('${ek(x.id)}');render();scrollTo(0,0)">✏️</button> <button class="d" onclick="partyDel('${ek(x.id)}')">🗑️</button></div></div>`).join('')||'<small>இதுவரை பதிவு இல்லை</small>'}${a.length>10?(pAll?`<button class="s" style="width:100%" onclick="pAll=false;render()">▲ Latest 10 மட்டும்</button>`:`<button class="s" style="width:100%" onclick="pAll=true;render()">📋 All Entries (${a.length}) ▼</button>`):''}`,!!pEdit)}`;
+  ${colCard('pl','🤝 '+pw+' பதிவுகள் ('+(pAll||a.length<=10?a.length:'Latest 10 / '+a.length)+')',`${(pAll?a:a.slice(0,10)).map(x=>`<div class="row"><div><b class="${x.bill||x.type==='given'?'red':'grn'}">${pDebt(x)?'🧾 Bill '+E(x.bill)+' (கடன்)':(x.type==='given'?'பணம் தந்தது':'பணம் வாங்கியது')}</b><small>${fd(x.date)}${sup&&x.supplier?' • '+E(x.supplier):''}${cashT(x)}${x.note?' • '+E(x.note):''}</small></div><div style="text-align:right"><b>${x.type==='given'?'−':'＋'}${M(x.amount)}</b><br><button class="d" style="background:#e3eceb;color:#0f766e" onclick="pEdit=dk('${ek(x.id)}');render();scrollTo(0,0)">✏️</button> <button class="d" onclick="partyDel('${ek(x.id)}')">🗑️</button></div></div>`).join('')||'<small>இதுவரை பதிவு இல்லை</small>'}${a.length>10?(pAll?`<button class="s" style="width:100%" onclick="pAll=false;render()">▲ Latest 10 மட்டும்</button>`:`<button class="s" style="width:100%" onclick="pAll=true;render()">📋 All Entries (${a.length}) ▼</button>`):''}`,!!pEdit)}`;
 }
 function partySave(){
   const k=PK[pw],sup=pw==='Supplier',type=$('pT').value,date=$('pDt').value||today(),amount=N($('pAm').value),note=nm($('pN').value),supplier=sup?nm($('pS').value):'';
   if(sup&&!supplier)return alert('Supplier பெயர் உள்ளிடவும்.');
   if(!(amount>0))return alert('தொகையை உள்ளிடவும்.');
   if(!dOk(date,pEdit!==null?String((rd(k).find(x=>String(x.id)===pEdit)||{}).date||''):''))return;
-  const a=rd(k),r={type,date,amount,note};if(sup)r.supplier=supplier;if($('pMd'))r.mode=$('pMd').value;
+  const a=rd(k),r={type,date,amount,note};if(sup)r.supplier=supplier;
+  if($('pMd')&&!$('pMdB').classList.contains('hide')){r.mode=$('pMd').value;if(!r.mode){$('pMd').focus();return alert('பணம் எப்படி என்று தேர்ந்தெடுக்கவும்:\n\n💵 Cash\n📱 GPay / Bank\n📒 பணம் கைமாறவில்லை')}}
   if(pEdit!==null){const i=a.findIndex(x=>String(x.id)===pEdit);if(i<0){pEdit=null;render();return alert('⚠️ இந்தப் பதிவு ஏற்கெனவே நீக்கப்பட்டுவிட்டது. மாற்றம் சேமிக்கப்படவில்லை.\n\nதேவையென்றால் குப்பைத் தொட்டியிலிருந்து மீட்கவும், அல்லது புதிதாகப் பதியவும்.')}a[i]={...a[i],...r}}
   else{
     if(a.some(x=>x.date===date&&x.type===type&&N(x.amount)===amount&&(!sup||nm(x.supplier)===supplier))&&!confirm('இதே தேதி + வகை + தொகைக்கு ஏற்கனவே பதிவு உள்ளது. மீண்டும் Save செய்யவா?'))return;
@@ -1336,7 +1364,7 @@ function repPdf(){
   pdf('Sale Profit Report '+rLbl(),tbl(['Item','Meter','Sale','Purchase','Profit'],Object.keys(g).sort().map(k=>[k,g[k].m,M(g[k].s),M(g[k].p),M(g[k].f)]).concat([['TOTAL',T.m,M(T.s),M(T.p),M(T.f)]]))+'<p>Expense: '+M(e)+' &nbsp; <b>Net Profit: '+M(T.f-e)+'</b></p>'+(e?'<h3 style="margin:16px 0 0">Expense</h3>'+tbl(['Expense','முறை','தொகை'],xwRows(rd(KEY.exp).filter(inR)).concat([['TOTAL','',M(e)]])):''));
 }
 /* Cash-ல் கொடுத்த / வாங்கிய Party பதிவு (குறிப்பே 'Cash' என்றால் இரண்டு முறை வேண்டாம்) */
-const cashT=x=>x.mode==='Cash'&&!x.bill&&!/^cash$/i.test(nm(x.note))?' • 💵 Cash':'';
+const cashT=x=>x.mode==='Cash'&&!pDebt(x)&&!/^cash$/i.test(nm(x.note))?' • 💵 Cash':'';
 function partyData(){
   const sup=pw==='Supplier',a=rd(PK[pw]).slice().sort((x,y)=>String(x.date).localeCompare(String(y.date))||N(x.id)-N(y.id));
   const rows=a.map(x=>[fd(x.date),(x.type==='given'?'பணம் தந்தது':'பணம் வாங்கியது')+cashT(x)+(sup&&x.supplier?' • '+x.supplier:'')+(x.note?' • '+x.note:''),(x.type==='given'?'−':'+')+M(x.amount)]);
@@ -1537,10 +1565,11 @@ function dayData(d){
   const lc=s=>String(s||'').toLowerCase(),a=sEnt().filter(x=>x.date===d),ex=rd(KEY.exp).filter(x=>x.date===d),py=rd(KEY.pay).filter(x=>x.date===d);
   const S=(arr,k)=>arr.reduce((t,x)=>t+(k==='meter'?mq(x):N(x[k])),0),by=m=>S(a.filter(x=>lc(x.paidBy)===m),'sale'),pm=m=>S(py.filter(x=>lc(x.mode)===m),'amount');
   const sale=S(a,'sale'),cashS=by('cash'),gpayS=by('gpay'),credS=by('credit'),cashP=pm('cash'),gpayP=pm('gpay'),expense=S(ex,'amount'),exG=S(ex.filter(x=>lc(x.paidBy)==='gpay'),'amount'),exC=expense-exG,profit=S(a,'profit');
-  const pc=Object.values(PK).flatMap(k=>rd(k)).filter(x=>x&&x.date===d&&x.mode==='Cash'&&!x.bill),ptIn=S(pc.filter(x=>x.type!=='given'),'amount'),ptOut=S(pc.filter(x=>x.type==='given'),'amount');
+  const pc=Object.values(PK).flatMap(k=>rd(k)).filter(x=>x&&x.date===d&&x.mode==='Cash'&&!pDebt(x)),ptIn=S(pc.filter(x=>x.type!=='given'),'amount'),ptOut=S(pc.filter(x=>x.type==='given'),'amount');
+  const shI=new Set(Object.values(shDone()).map(q=>q&&q.id?String(q.id):'')),pu=Object.values(PK).flatMap(k=>rd(k)).filter(x=>x&&x.date===d&&!x.mode&&!pDebt(x)&&!pNoteMd(x.note)&&!shI.has(String(x.id)));
   const eg={};ex.forEach(x=>{const n=nm(x.name)||'(பெயர் இல்லை)';eg[n]=(eg[n]||0)+N(x.amount)});
   return {n:a.length,meter:Math.round(S(a,'meter')*100)/100,sale,cashS,gpayS,credS,otherS:sale-cashS-gpayS-credS,cashP,gpayP,otherP:S(py,'amount')-cashP-gpayP,purchase:S(a,'purchase'),profit,expense,eg,
-    pendS:pendOn(d).reduce((t,x)=>t+N(x.sale),0),cash:cashS+cashP,gpay:gpayS+gpayP,net:profit-expense,exC,exG,ptIn,ptOut,hand:cashS+cashP+ptIn-exC-ptOut};
+    pendS:pendOn(d).reduce((t,x)=>t+N(x.sale),0),cash:cashS+cashP,gpay:gpayS+gpayP,net:profit-expense,exC,exG,ptIn,ptOut,puN:pu.length,puS:S(pu,'amount'),hand:cashS+cashP+ptIn-exC-ptOut};
 }
 const ptCash=d=>[...(d.ptIn?[['Party-இடம் வாங்கிய Cash',M(d.ptIn)]]:[]),...(d.ptOut?[['Party-க்குக் கொடுத்த Cash',M(d.ptOut)]]:[])];
 function deBox(){
@@ -1551,7 +1580,7 @@ function deBox(){
   ${sec('Credit வசூல் (இந்த நாள்)')}${rw('💵 Cash',d.cashP)}${rw('📱 GPay',d.gpayP)}${Math.abs(d.otherP)>0.004?rw('Other',d.otherP):''}
   ${sec('மொத்த வசூல்')}${rw('💵 Cash',d.cash)}${rw('📱 GPay',d.gpay)}${gpHtml(gpList(x=>x.date===deD))}${gpPHtml(x=>x.date===deD)}
   ${sec('கணக்கு')}${rw('🧾 Purchase',d.purchase)}${rw('💸 Expense',d.expense,'red')}${d.exG>0?`<small>Cash ${M(d.exC)} • GPay ${M(d.exG)}</small>`:''}${egl?`<small>${egl}</small>`:''}${rw('Net Profit',d.net,d.net<0?'red':'grn')}
-  <div class="k" style="margin-top:10px">கையில் Cash (மதிப்பீடு)<b class="${d.hand<0?'red':'grn'}">${M(d.hand)}</b><small>Cash விற்பனை + Cash வசூல் − Cash Expense${d.ptIn?' + Party-இடம் வாங்கிய Cash '+M(d.ptIn):''}${d.ptOut?' − Party-க்குக் கொடுத்த Cash '+M(d.ptOut):''}</small></div>`;
+  <div class="k" style="margin-top:10px">கையில் Cash (மதிப்பீடு)<b class="${d.hand<0?'red':'grn'}">${M(d.hand)}</b><small>Cash விற்பனை + Cash வசூல் − Cash Expense${d.ptIn?' + Party-இடம் வாங்கிய Cash '+M(d.ptIn):''}${d.ptOut?' − Party-க்குக் கொடுத்த Cash '+M(d.ptOut):''}</small>${d.puN?`<small class="red">⚠️ Party-ல் ${d.puN} பதிவு (${M(d.puS)}) Cash-ஆ GPay-ஆ என்று குறிக்கவில்லை; இங்கே சேரவில்லை. Party பக்கத்தில் ✏️ தட்டி "எப்படி" தேர்ந்தெடுக்கவும்.</small>`:''}</div>`;
 }
 function slToggle(){
   slOpen=!slOpen;$('slBody').classList.toggle('hide',!slOpen);$('slArr').textContent=slOpen?'▲ Close':'▼ View';
@@ -2619,10 +2648,10 @@ function pbSave(){
   const tot=Math.round(act.reduce((t,r)=>t+N(r.q),0)*100)/100;
   const _sm=Math.round(act.filter(r=>pbUnit(r)!=='pcs').reduce((t,r)=>t+N(r.q),0)*100)/100,_sp=Math.round(act.filter(r=>pbUnit(r)==='pcs').reduce((t,r)=>t+N(r.q),0)*100)/100;
   if(!confirm(act.length+' Items • '+_sm+' m'+(_sp?' + '+_sp+' எண்':'')+' Stock In செய்யவா?'+(pb.totQ&&Math.abs(pb.totQ-tot)>0.01?'\n\n⚠️ Bill மொத்தம் '+pb.totQ+' — வேறுபாடு உள்ளது!':'')))return;
-  const st=rd(KEY.stock),now=Date.now();let nNew=0;
+  const st=rd(KEY.stock),now=Date.now(),backs=[];let nNew=0;
   act.forEach((r,i)=>{
     let name=r.pick;
-    if(r.pick==='__new__'){name=nm(r.name);let it=items.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!it){it={name,rate:N(r.p)};if(pbUnit(r)==='pcs')it.unit='pcs';items.push(oldSales(it));nNew++}name=it.name}
+    if(r.pick==='__new__'){name=nm(r.name);let it=items.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!it){const bk=itemBack(name);it=bk?{...bk.rec,rate:N(r.p)}:{name,rate:N(r.p)};if(pbUnit(r)==='pcs')it.unit='pcs';if(bk)backs.push(bk.tid);items.push(bk?it:oldSales(it));nNew++}name=it.name}
     else if(pb.upd&&N(r.p)>0){const it=items.find(x=>x.name===name);if(it)it.rate=N(r.p)}
     st.unshift({id:now+i,date,item:name,meter:N(r.q),type:'Stock In',bill:inv,sup:nm(pb.sup)});
   });
@@ -2630,13 +2659,14 @@ function pbSave(){
   let pa=null;
   if(wantParty){
     pa=rd(PK.Supplier);
-    const dup=inv&&pa.some(x=>x.bill===inv&&nm(x.supplier)===nm(pb.sup));
+    const dup=inv&&pa.some(x=>x.bill===inv&&pDebt(x)&&nm(x.supplier)===nm(pb.sup));
     if(dup&&!confirm('Supplier ledger-ல் Bill '+inv+' ஏற்கெனவே உள்ளது.\n\nமீண்டும் தொகையைச் சேர்க்கவா? (Cancel = Stock மட்டும் சேர்)'))pa=null;
     else pa.push({id:now+9999,type:'taken',date,amount:pAmt,note:'Bill '+(inv||'-'),supplier:nm(pb.sup),bill:inv||'-'});
   }
   if(!wr(KEY.items,items))return;
   if(!wr(KEY.stock,st))return;
   if(pa&&wr(PK.Supplier,pa))partyMsg='\n🤝 Supplier ledger-ல் '+nm(pb.sup)+' — ₹'+pAmt.toLocaleString('en-IN')+' சேர்க்கப்பட்டது.';
+  backs.forEach(trashRestore);
   pb=null;render();
   alert('✅ '+act.length+' Items • '+_sm+' m'+(_sp?' + '+_sp+' எண்':'')+' Stock In ஆனது'+(nNew?' ('+nNew+' புதிய Items)':'')+'.'+partyMsg);
 }
@@ -2658,7 +2688,7 @@ function prData(){
   const shown=a.filter(x=>pRK==='both'||x.type===pRK).slice().sort((x,y)=>String(y.date).localeCompare(String(x.date))||N(y.id)-N(x.id));
   return{sup,shown,nT:tk.length,nG:gv.length,sT:sum(tk),sG:sum(gv)};
 }
-function prLbl(x){return x.bill?'🧾 Bill '+x.bill+' (கடன்)':(x.type==='given'?'பணம் தந்தது':'பணம் வாங்கியது')+cashT(x)}
+function prLbl(x){return pDebt(x)?'🧾 Bill '+x.bill+' (கடன்)':(x.type==='given'?'பணம் தந்தது':'பணம் வாங்கியது')+cashT(x)}
 function prBody(){
   const d=prData(),show=pRK==='both'||pRK==='taken',showG=pRK==='both'||pRK==='given';
   const net=d.sup?(d.sG-d.sT):(d.sT-d.sG),netLbl=d.sup?'கொடுத்தது − வாங்கியது':'வாங்கியது − தந்தது';
@@ -2867,7 +2897,7 @@ function shMark(d,on,who){
   if(on){
     const w=shWalk(),f=w.fin[d]||0;if(!(f>0))return;
     const q={f,n:dcN(),x:0};
-    if(who&&PK[who]&&who!=='Supplier'){const a=rd(PK[who]),id=Date.now();a.push({id,type:'given',date:d,amount:sr2(f/q.n),note:'Profit'});if(!wr(PK[who],a))return;q.w=who;q.id=id}
+    if(who&&PK[who]&&who!=='Supplier'){const a=rd(PK[who]),id=Date.now();a.push({id,type:'given',date:d,amount:sr2(f/q.n),note:'Profit',mode:'-'});if(!wr(PK[who],a))return;q.w=who;q.id=id}
     o[d]=q;
   }else{
     const q=o[d]||{},l=q.w&&PK[q.w]?rd(PK[q.w]):[],has=l.some(z=>String(z.id)===String(q.id));
@@ -3165,12 +3195,13 @@ function trashHook(k,a){
   const old=rd(k);
   if(a.length>=old.length)return null;
   const removed=old.filter(o=>!a.some(n=>trSame(o,n)));
-  if(!removed.length||removed.length>20)return null;   // பெரிய நீக்கல் (Delete All) — Backup பயன்படுத்தவும்
+  if(!removed.length||removed.length>(_trG?500:20))return null;   // பெரிய நீக்கல் (Delete All) — Backup பயன்படுத்தவும்
   const now=Date.now(),lim=now-30*864e5;
   let t=trGet().filter(x=>x.at>lim);
   let last=null;
   removed.forEach((r,i)=>{const rec=Object.assign({},r);if(rec.photo)delete rec.photo;last='t'+now+'_'+i+(_trG?k.slice(-6):'');t.unshift({tid:last,key:k,rec,at:now,...(_trG?{g:_trG}:{})})});
-  trSet(t.slice(0,60));
+  let cut=60;while(cut<t.length&&t[cut].g&&t[cut].g===t[cut-1].g)cut++;   // ஒரு குழுவை நடுவில் வெட்டாதே
+  trSet(t.slice(0,cut));
   return last;
 }
 function trDesc(x){
