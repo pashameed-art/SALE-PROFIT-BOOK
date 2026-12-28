@@ -53,7 +53,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V12.5</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V12.6</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -886,7 +886,9 @@ function itemUpdate(){
     const e=rd(KEY.entries);e.forEach(x=>{if(x.item===old)x.item=nn});if(!wr(KEY.entries,e))return;
     const s=rd(KEY.stock);s.forEach(x=>{if(x.item===old)x.item=nn});if(!wr(KEY.stock,s))return;
   }
-  if(!wr(KEY.items,a))return;iEdit=null;render();
+  if(!wr(KEY.items,a))return;
+  if(nn!==old)trRename(r=>{if(r.item===old)r.item=nn},[KEY.entries,KEY.stock]);
+  iEdit=null;render();
 }
 function itemDel(n){
   const ne=rd(KEY.entries).filter(x=>x.item===n).length,sm=rd(KEY.stock).filter(x=>x.item===n).length;
@@ -1064,6 +1066,7 @@ function renameCus(old){
   if(oc){const rest=cs.filter(x=>x&&x.key!==ok&&x.key!==nk);rest.push({key:nk,name:nn,mobile:(nc&&nc.mobile)||oc.mobile});wr(KEY.cus,rest)}
   else if(nc){nc.name=nn;wr(KEY.cus,cs)}
   {const pl=proms(),op=pl.find(x=>x.key===ok),np=pl.find(x=>x.key===nk);if(op){if(np)promPut(pl.filter(x=>x!==op));else{op.key=nk;op.name=nn;promPut(pl)}}}
+  trRename(r=>{if((r.paidBy===undefined||r.paidBy==='Credit'||r.mode)&&nm(r.customer).toLowerCase()===ok)r.customer=nn},[KEY.entries,KEY.pay]);
   cbKey=nk;render();
 }
 
@@ -2177,7 +2180,10 @@ function voiceSale(){
 const REMK='spb_v4_reminders';
 let remEd=null;
 const rems=()=>rd(REMK);
-const dtAdd=(ds,n,unit)=>{const [y,m,d]=ds.split('-').map(Number);let Y=y,M2=m-1+(unit==='y'?n*12:n),D=d;Y+=Math.floor(M2/12);M2=((M2%12)+12)%12;const last=new Date(Y,M2+1,0).getDate();return Y+'-'+String(M2+1).padStart(2,'0')+'-'+String(Math.min(D,last)).padStart(2,'0')};
+const dtAdd=(ds,n,unit,dom)=>{const [y,m,d]=ds.split('-').map(Number);let Y=y,M2=m-1+(unit==='y'?n*12:n),D=dom||d;Y+=Math.floor(M2/12);M2=((M2%12)+12)%12;const last=new Date(Y,M2+1,0).getDate();return Y+'-'+String(M2+1).padStart(2,'0')+'-'+String(Math.min(D,last)).padStart(2,'0')};
+// 29/30/31-ம் தேதி Reminder: குறுகிய மாதத்தில் சுருங்கினாலும் அசல் தேதியை (dom) நினைவில் வை
+const remDom=r=>+r.dom||+String(r.due).slice(8,10);
+const remRule=r=>{if(r.repeat==='y')return 'RRULE:FREQ=YEARLY';const d=remDom(r);return 'RRULE:FREQ=MONTHLY'+(d>28?';BYMONTHDAY='+[28,29,30,31].filter(x=>x<=d).join(',')+';BYSETPOS=-1':'')};
 const remDays=r=>Math.round((new Date(r.due+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);
 function remLbl(r){const d=remDays(r);return d<0?(-d)+' நாள் கடந்தது':d===0?'இன்று':d===1?'நாளை':d+' நாளில்'}
 function remRow(r,showBtns){
@@ -2211,7 +2217,7 @@ function remSave(){
   if(!title||!due){alert('Title மற்றும் Due Date உள்ளிடவும்.');return}
   const rec={title,amount:N($('rAm').value),due,repeat:$('rRp').value,before:+$('rBf').value||3,note:nm($('rNt').value),done:false};
   let a=rems();
-  if(remEd!==null)a=a.map(x=>String(x.id)===String(remEd)?Object.assign({},x,rec):x);else a.unshift(Object.assign({id:'r'+Date.now()+Math.random().toString(36).slice(2,6)},rec));
+  if(remEd!==null)a=a.map(x=>String(x.id)===String(remEd)?Object.assign({},x,rec,{dom:x.due===due?remDom(x):+due.slice(8,10)}):x);else a.unshift(Object.assign({id:'r'+Date.now()+Math.random().toString(36).slice(2,6)},rec));
   // 90 நாளுக்கு மேல் முடிந்தவை நீக்கு
   const lim=ymd(new Date(Date.now()-90*864e5));a=a.filter(x=>!(x.done&&String(x.doneAt||'')<lim));
   if(!wr(REMK,a))return;
@@ -2233,7 +2239,7 @@ function remCalUrl(r){
   const p=n=>String(n).padStart(2,'0'),ds=String(r.due).replace(/-/g,'');
   const text=encodeURIComponent('🔔 '+r.title+(r.amount>0?' ₹'+r.amount:'')+' — Due '+fd(r.due));
   const det=encodeURIComponent(['Sale Profit Book நினைவூட்டல்',r.amount>0?'தொகை: ₹'+r.amount:'',r.note||''].filter(Boolean).join('\n'));
-  const rec=r.repeat==='m'?'&recur='+encodeURIComponent('RRULE:FREQ=MONTHLY'):r.repeat==='y'?'&recur='+encodeURIComponent('RRULE:FREQ=YEARLY'):'';
+  const rec=r.repeat==='m'||r.repeat==='y'?'&recur='+encodeURIComponent(remRule(r)):'';
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+text+'&dates='+ds+'T090000/'+ds+'T093000&ctz=Asia%2FKolkata&details='+det+rec;
 }
 /* ---- Google Calendar API (தானாக) ---- */
@@ -2261,7 +2267,7 @@ function calBody(r){
     end:{dateTime:r.due+'T09:30:00+05:30',timeZone:'Asia/Kolkata'},
     reminders:{useDefault:false,overrides:mins.map(m=>({method:'popup',minutes:m}))}
   };
-  if(r.repeat==='m')o.recurrence=['RRULE:FREQ=MONTHLY'];else if(r.repeat==='y')o.recurrence=['RRULE:FREQ=YEARLY'];
+  if(r.repeat==='m'||r.repeat==='y')o.recurrence=[remRule(r)];
   return o;
 }
 async function calApi(method,id,body){
@@ -2314,7 +2320,7 @@ function remPaid(id){
   }
   const n=a.map(v=>{
     if(String(v.id)!==String(id))return v;
-    if(v.repeat==='m'||v.repeat==='y')return Object.assign({},v,{due:dtAdd(v.due,1,v.repeat)});   // அடுத்த தேதிக்கு நகரும்
+    if(v.repeat==='m'||v.repeat==='y')return Object.assign({},v,{due:dtAdd(v.due,1,v.repeat,remDom(v)),dom:remDom(v)});   // அடுத்த தேதிக்கு நகரும்
     return Object.assign({},v,{done:true,doneAt:today()});
   });
   if(!wr(REMK,n))return;
@@ -3106,6 +3112,8 @@ const trGet=()=>{try{const a=JSON.parse(localStorage.getItem(TRASH_KEY)||'[]');r
 const trSet=a=>{try{localStorage.setItem(TRASH_KEY,JSON.stringify(a));return true}catch(e){return false}};
 const trSame=(x,y)=>(x&&y&&x.id!==undefined&&y.id!==undefined)?String(x.id)===String(y.id):JSON.stringify(x)===JSON.stringify(y);
 let _trG=null;   // ஒன்றாக நீக்கியவை: Undo-வில் ஒன்றாகத் திரும்பும்
+// பெயர் மாறினால் குப்பைத் தொட்டியில் உள்ள பதிவுகளிலும் மாற்று: Undo செய்தால் புதிய பெயரில் வரும்
+function trRename(fn,keys){const t=trGet();if(!t.length)return;t.forEach(x=>{if(x&&x.rec&&keys.includes(x.key))fn(x.rec)});trSet(t)}
 function trashHook(k,a){
   if(!Array.isArray(a)||!/^(spb|saleProfitBook)/.test(k)||/trash|corrupt/.test(k))return null;
   const old=rd(k);
