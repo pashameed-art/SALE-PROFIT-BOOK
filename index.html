@@ -53,7 +53,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V12.3</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V12.4</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -261,9 +261,33 @@ function names(){return ledger().map(c=>c.name).sort()}
    QR படத்திலிருந்து UPI விவரத்தைப் படித்து phone-ல் மட்டும் சேமிக்கிறது (code-ல் எதுவும் இல்லை).
    {iob:{raw:'upi://pay?...'} அல்லது {img:'data:...'}} */
 const QRK='spb_qr',QR_B=[['iob','IOB Bank'],['kvb','KVB Bank']];
+/* எந்தத் தேதியில் எந்த Bank: 1–10 KVB, 11–20 IOB (⚙️-ல் மாற்றலாம்). மற்ற நாட்கள்: குறிக்காதவை */
+const QRR='spb_qr_rule',QR_R0={kvb:[1,10],iob:[11,20]};
+const qrRule=()=>{try{const a=JSON.parse(localStorage.getItem(QRR)||'null');if(a&&QR_B.every(([b])=>!a[b]||(Array.isArray(a[b])&&a[b].length===2)))return a}catch(e){}return QR_R0};
+const bkDate=d=>{const n=+String(d||'').slice(8,10),u=qrRule();for(const [b] of QR_B)if(u[b]&&n>=u[b][0]&&n<=u[b][1])return b;return ''};
+const bkOf=x=>x.bank?(x.bank==='-'?'':x.bank):bkDate(x.odate||x.date),bkShort=b=>b?qrName(b).split(' ')[0]:'Bank குறிக்காதவை';
+/* GPay-க்கு Bank தேர்வு: தேதியை வைத்துத் தானாக; கையால் மாற்றினால் அப்படியே */
+const bkSel=(p,v,show,man)=>`<div id="${p}Bk" class="${show?'':'hide'}"><label>🏦 GPay Bank (தேதியை வைத்துத் தானாக)</label><select id="${p}Bank" data-man="${man?1:''}" onchange="this.dataset.man=1">${QR_B.map(([b,n])=>`<option value="${b}"${v===b?' selected':''}>${n}</option>`).join('')}<option value="-"${v?'':' selected'}>குறிக்க வேண்டாம்</option></select></div>`;
+const BK_F={e:['ePay','eDate'],m:['mPay','mDt'],p:['pM','pD']};
+function bnkUp(p){const [y,d]=BK_F[p],s=$(p+'Bank');if(!s)return;$(p+'Bk').classList.toggle('hide',$(y).value!=='GPay');if(!s.dataset.man)s.value=bkDate($(d).value||today())||'-'}
+/* ஒரு GPay வசூல் = ஒரு வரி (Mixed Sale ஒரே வரி), Bank message-உடன் ஒப்பிட */
+function gpList(f){
+  const o=[],g={};
+  sEnt().filter(x=>String(x.paidBy).toLowerCase()==='gpay'&&f(x)).forEach(x=>{if(x.mixedGroup&&g[x.mixedGroup]){const z=g[x.mixedGroup];z.a=R2(z.a+N(x.sale));z.t=z.t.includes(x.item)?z.t:z.t+', '+x.item;return}const z={d:x.date,b:bkOf(x),a:N(x.sale),h:x.time||'',t:x.item||'',id:N(x.id)};if(x.mixedGroup)g[x.mixedGroup]=z;o.push(z)});
+  rd(KEY.pay).filter(x=>String(x.mode).toLowerCase()==='gpay'&&f(x)).forEach(x=>o.push({d:x.date,b:bkOf(x),a:N(x.amount),h:'',t:'📒 '+(x.customer||'Credit வசூல்'),id:N(x.id)}));
+  return o.sort((p,q)=>String(q.d).localeCompare(String(p.d))||q.id-p.id);
+}
+const gpBy=l=>[...QR_B.map(z=>z[0]),''].map(b=>{const a=l.filter(x=>x.b===b);return{b,n:a.length,s:R2(a.reduce((t,x)=>t+x.a,0)),l:a}}).filter(o=>o.n);
+const gpHtml=(l,dt)=>gpBy(l).map(o=>`<details style="border-bottom:1px solid var(--ln)"><summary style="display:flex;justify-content:space-between;gap:10px;padding:11px 0 11px 14px;cursor:pointer;list-style:none"><span>🏦 ${bkShort(o.b)} (${o.n}) ▾</span><b>${M(o.s)}</b></summary><div style="background:#f3f8f7;border-radius:10px;padding:4px 12px;margin-bottom:10px">${o.l.slice(0,200).map(x=>`<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0"><span>${[dt?fd(x.d):'',x.h,E(x.t)].filter(Boolean).join(' • ')}</span><span>${M(x.a)}</span></div>`).join('')}</div></details>`).join('');
+const gpTxt=l=>gpBy(l).map(o=>'  🏦 '+bkShort(o.b)+': '+M(o.s)+' ('+o.n+')');
+/* History: தேர்ந்த தேதி வரம்புக்கு */
+function gpCard(){
+  const l=gpList(inR);if(!l.length)return '';const D={};l.forEach(x=>{const o=D[x.d]||(D[x.d]={});o[x.b]=R2((o[x.b]||0)+x.a)});const k=Object.keys(D).sort().reverse();
+  return colCard('gp','🏦 GPay வசூல் • Bank வாரியாக','<small>GPay Sale + GPay-ல் வந்த Credit பணம். Bank app-ல் வந்த தொகையோடு ஒப்பிடவும்.</small>'+gpHtml(l,true)+`<div class="row"><div><b>மொத்த GPay</b><small>${l.length} முறை</small></div><b class="grn">${M(l.reduce((t,x)=>t+x.a,0))}</b></div>`+(k.length>1?`<div style="font-weight:800;margin-top:12px">📅 நாள் வாரியாக</div>`+k.slice(0,62).map(d=>`<div class="row"><div>${fd(d)}<small>${Object.keys(D[d]).map(b=>bkShort(b)+(Object.keys(D[d]).length>1?' '+M(D[d][b]):'')).join(' • ')}</small></div><b>${M(Object.values(D[d]).reduce((t,v)=>t+v,0))}</b></div>`).join(''):''));
+}
 const qrAll=()=>{try{const a=JSON.parse(localStorage.getItem(QRK)||'{}');return a&&typeof a==='object'&&!Array.isArray(a)?a:{}}catch(e){return{}}};
 const qrName=b=>(QR_B.find(z=>z[0]===b)||[b,b])[1];
-const qrBtns=p=>`<div style="display:flex;gap:8px;margin-top:10px">${QR_B.map(([b,n])=>`<button type="button" class="s" style="flex:1;margin:0;min-height:46px;padding:10px 6px" onclick="qrOpen('${b}','${p}')">📱 ${n.split(' ')[0]} QR</button>`).join('')}</div>`;
+const qrBtns=p=>`<div style="display:flex;gap:8px;margin-top:10px">${QR_B.slice().sort((x,y)=>(y[0]===bkDate(today()))-(x[0]===bkDate(today()))).map(([b,n])=>`<button type="button" class="s" style="flex:1;margin:0;min-height:46px;padding:10px 6px" onclick="qrOpen('${b}','${p}')">📱 ${n.split(' ')[0]} QR${b===bkDate(today())?' ⭐':''}</button>`).join('')}</div>`;
 /* QR உருவாக்கி: byte mode, ECC M, version 1–20 */
 function qrMake(text){
   const by=[...new TextEncoder().encode(text)],EC=[0,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26],NB=[0,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16];
@@ -301,9 +325,12 @@ function qrText(raw,a){a=R2(a);if(!qrCanAmt(raw)||!(a>0))return raw;let t=raw.re
 let qrA='',_qrN=null;   // காட்டும் தொகை; சேமிக்கும் முன் உறுதிக்காகக் காத்திருக்கும் புதிய QR
 function qrClose(){const o=$('qrModal');if(o)o.remove();_qrN=null}
 function qrBox(h){let o=$('qrModal');if(!o){o=document.createElement('div');o.id='qrModal';o.style.cssText='position:fixed;inset:0;z-index:59;background:#000a;display:flex;align-items:center;justify-content:center;padding:12px';document.body.appendChild(o)}o.innerHTML=`<div role="dialog" aria-label="QR Code" style="background:#fff;border-radius:18px;padding:16px;width:100%;max-width:400px;max-height:94vh;overflow:auto;box-shadow:0 8px 30px #0005">${h}</div>`}
-function qrOpen(b,p){const x=p==='e'?$('eSale'):p==='m'?$('mAmt'):null;qrA=x&&N(x.value)>0?String(R2(x.value)):'';qrAll()[b]?qrShow(b):qrSet(b)}
+function qrOpen(b,p){const x=p==='e'?$('eSale'):p==='m'?$('mAmt'):null;qrA=x&&N(x.value)>0?String(R2(x.value)):'';bkPick(p,b);qrAll()[b]?qrShow(b):qrSet(b)}
 const qrTabs=(b,f)=>`<div style="display:flex;gap:8px;margin-bottom:12px">${QR_B.map(z=>`<button type="button" class="xc${z[0]===b?' on':''}" style="flex:1;margin:0;min-height:44px" onclick="${f}('${z[0]}')">🏦 ${z[1]}</button>`).join('')}</div>`;
-function qrGo(b){qrAll()[b]?qrShow(b):qrSet(b)}
+/* காட்டிய QR-ன் Bank-ஐயே Sale-க்கும் குறி */
+let qrP='';
+function bkPick(p,b){qrP=p;const s=$(p+'Bank');if(s){s.value=b;s.dataset.man=1}}
+function qrGo(b){if(qrP)bkPick(qrP,b);qrAll()[b]?qrShow(b):qrSet(b)}
 function qrShow(b){
   const q=qrAll()[b];if(!q)return qrSet(b);const amt=qrCanAmt(q.raw);
   qrBox(qrTabs(b,'qrGo')+`<div id="qrPic" style="border:1px solid var(--ln);border-radius:14px;overflow:hidden">${qrPic(q)}</div>
@@ -320,6 +347,7 @@ function qrSet(b){
   <label>📷 QR படம்</label><input type="file" id="qrF" accept="image/*" onchange="qrPick('${b}',this)">
   <label>அல்லது UPI ID எழுதவும்</label><input id="qrU" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@iob" value=""><label>பெயர்</label><input id="qrN" maxlength="50" placeholder="Mass Uniform Store" value="">
   <button class="s" style="width:100%" onclick="qrType('${b}')">தொடர்</button><div id="qrC"></div>
+  <label>📅 மாதத்தில் எந்தத் தேதிகளில் ${qrName(b)}?</label><div style="display:flex;gap:8px;align-items:center"><input id="qrR1" type="number" inputmode="numeric" min="1" max="31" value="${(qrRule()[b]||['',''])[0]}" style="margin:0"><span>முதல்</span><input id="qrR2" type="number" inputmode="numeric" min="1" max="31" value="${(qrRule()[b]||['',''])[1]}" style="margin:0"><span>வரை</span></div><button class="s" style="width:100%" onclick="qrRuleSave('${b}')">💾 தேதிகளைச் சேமி</button>
   ${q?`<button style="width:100%" onclick="qrShow('${b}')">← QR காட்டு</button><button class="d" style="width:100%;padding:13px;margin-top:8px" onclick="qrDel('${b}')">🗑️ ${qrName(b)} QR நீக்கு</button>`:''}<button class="s" style="width:100%" onclick="qrClose()">Cancel</button>`);
 }
 /* சேமிக்கும் முன் பெயரையும் UPI ID-யையும் காட்டி உறுதி செய் */
@@ -329,6 +357,12 @@ function qrAsk(b,n){
   <div style="max-width:190px;margin:10px auto">${n.raw?qrSvg(n.raw):`<img alt="" src="${E(n.img)}" style="width:100%">`}</div>
   <button style="width:100%" onclick="qrSave('${b}')">💾 இது என் ${qrName(b)} QR — Save</button></div>`;
   $('qrC').scrollIntoView({block:'end'});
+}
+function qrRuleSave(b){
+  const x=$('qrR1').value,y=$('qrR2').value,u={...qrRule()};
+  if(x===''&&y==='')delete u[b];else{const s=N(x),e=N(y);if(!(s>=1&&e<=31&&s<=e&&s===Math.round(s)&&e===Math.round(e)))return alert('தேதிகளைச் சரிபார்க்கவும் (1 முதல் 31 வரை).');
+    const o=QR_B.find(z=>z[0]!==b&&u[z[0]]&&u[z[0]][0]<=e&&u[z[0]][1]>=s);if(o)return alert(qrName(o[0])+' '+u[o[0]][0]+' – '+u[o[0]][1]+' தேதிகளோடு மோதுகிறது. முதலில் அதை மாற்றவும்.');u[b]=[s,e]}
+  if(sset(QRR,JSON.stringify(u))){remToast('✅ '+qrName(b)+': '+(u[b]?u[b][0]+' – '+u[b][1]:'தேதி இல்லை'));['e','m','p'].forEach(bnkUp)}
 }
 function qrType(b){
   const u=$('qrU').value.trim(),n=nm($('qrN').value);if(!/^[a-z0-9._-]{2,}@[a-z][a-z0-9.]{1,}$/i.test(u))return alert('சரியான UPI ID எழுதவும் (எ.கா. name@iob).');
@@ -357,14 +391,14 @@ function vHome(){
   const low=it.filter(i=>i.min>0&&stockOf(i.name)<=i.min);
   const ed=editId!==null?rd(KEY.entries).find(x=>String(x.id)===editId):null;
   return `${bb}  <div class="card"><b>${ed?'✏️ Entry Edit':'📝 New Entry'}</b>${vBar('e','voiceSale')}
-  <label>Date</label><input type="date" id="eDate" value="${ed?ed.date:t}">
+  <label>Date</label><input type="date" id="eDate" onchange="bnkUp('e')" value="${ed?ed.date:t}">
   <label>Place</label><input id="ePlace" autocomplete="off" autocapitalize="words" oninput="plInline(event);plHint();plSug()" onfocus="this.select();plSug(true)" onchange="plNorm()" onkeydown="if(event.key==='Enter')plEnter(event)" value="${E(ed?ed.place||'':lastPlace())}"><div id="plSug"></div><div id="plHint"></div>
   ${(pl=>stFieldHtml('e',stInit('e',ed,pl),pl))(ed?ed.place||'':lastPlace())}
   <label>Item</label><input id="eItem" list="itemL" autocomplete="off" placeholder="Item தேடு / தேர்ந்தெடு" value="${E(ed?ed.item:'')}" onfocus="this.select()" oninput="calc()" onchange="calc()"><datalist id="itemL">${it.map(i=>`<option value="${E(i.name)}" label="${stockOf(i.name)} m">`).join('')}</datalist>${ed?'':chipBox(recentItems(6).map(n=>chip('pickItem(this.dataset.n)',n)).join(''))}
   <small id="eStock"></small>
   <div class="g"><div><label id="eMeterL">Meter</label><input id="eMeter" type="number" inputmode="decimal" step="0.01" oninput="calc()" value="${ed?ed.meter:''}"></div>
   <div><label>Sale ₹</label><input id="eSale" type="number" inputmode="decimal" oninput="calc()" value="${ed?ed.sale:''}"></div></div>
-  <label>Paid By</label><select id="ePay" onchange="$('cbox').classList.toggle('hide',this.value!=='Credit')"><option${ed&&ed.paidBy==='GPay'?' selected':''}>GPay</option><option${ed&&ed.paidBy==='Cash'?' selected':''}>Cash</option><option value="Credit"${ed&&ed.paidBy==='Credit'?' selected':''}>Credit (கடன்)</option></select>${ed?'':qrBtns('e')}
+  <label>Paid By</label><select id="ePay" onchange="$('cbox').classList.toggle('hide',this.value!=='Credit');bnkUp('e')"><option${ed&&ed.paidBy==='GPay'?' selected':''}>GPay</option><option${ed&&ed.paidBy==='Cash'?' selected':''}>Cash</option><option value="Credit"${ed&&ed.paidBy==='Credit'?' selected':''}>Credit (கடன்)</option></select>${bkSel('e',ed&&ed.paidBy==='GPay'?bkOf(ed):bkDate(ed?ed.date:t),!ed||ed.paidBy==='GPay',ed&&ed.bank)}${ed?'':qrBtns('e')}
   <div id="cbox" class="${ed&&ed.paidBy==='Credit'?'':'hide'}"><label>Customer பெயர்</label><input id="eCus" list="cl" autocomplete="off" value="${E(ed&&ed.customer||'')}"><datalist id="cl">${names().map(n=>`<option value="${E(n)}">`).join('')}</datalist>
   <label>Mobile (விருப்பம்)</label><input id="eMob" type="tel" inputmode="numeric" maxlength="12" placeholder="WhatsApp reminder-க்கு" value="${E(ed&&ed.customer?mobOf(ed.customer):'')}">${chipBox(recentCust(5).map(n=>chip("pickCust(this.dataset.n,'e')",n)).join(''))}<label>📅 பணம் தரும் நாள் (விருப்பம்)</label><input id="eProm" type="date" value="${ed&&ed.customer?promDate(ed.customer):''}"></div>
   <small id="eCalc"></small><button onclick="saveEntry()">${ed?'Update Entry':'Save Entry'}</button>${ed?'<button class="s" onclick="editId=null;render()">Cancel</button>':''}</div>
@@ -410,9 +444,9 @@ function saveEntry(){
     if(f&&!confirm('⚠️ '+f.name+' ஏற்கெனவே தந்த '+M(f.free)+', இந்த மாற்றத்தால் '+credFreeTxt(f)+'.\n\nஅந்த Payment தேவையில்லை என்றால் Credit பக்கத்தில் நீக்கவும்.\n\nதொடரவா?'))return}
   const adv=paid==='Credit'&&!old?advOf(cus):0;
   const place=nm($('ePlace').value)||'Kadayanallur';sset('spb_v9_place',place);
-  const stn=stPrep('e',place),b={date:$('eDate').value||today(),place,item,meter,rate,sale,paidBy:paid,purchase,profit:sale-purchase};
-  if(old){const n={...old,...b};if(paid==='Credit')n.customer=cus;else{delete n.customer;delete n.sdate}if(stn){n.station=stn.name;n.stId=stn.id}else{delete n.station;delete n.stId}a[a.indexOf(old)]=n}
-  else{const n={id:Date.now(),...b,time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true})};if(paid==='Credit')n.customer=cus;if(stn){n.station=stn.name;n.stId=stn.id}a.unshift(n)}
+  const stn=stPrep('e',place),b={date:$('eDate').value||today(),place,item,meter,rate,sale,paidBy:paid,purchase,profit:sale-purchase},bnk=paid==='GPay'?($('eBank')||{}).value||'':'';
+  if(old){const n={...old,...b};if(paid==='Credit')n.customer=cus;else{delete n.customer;delete n.sdate}if(bnk)n.bank=bnk;else delete n.bank;if(stn){n.station=stn.name;n.stId=stn.id}else{delete n.station;delete n.stId}a[a.indexOf(old)]=n}
+  else{const n={id:Date.now(),...b,time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true})};if(paid==='Credit')n.customer=cus;if(bnk)n.bank=bnk;if(stn){n.station=stn.name;n.stId=stn.id}a.unshift(n)}
   if(!wr(KEY.entries,a))return;editId=null;if(old)sdClean();if(stn||!old)stCommit(stn,place,b.date);if(prom)promSave(cus,prom);render();credCalEnsure();advToast(cus,adv);
 }
 function editEntry(id){editId=dk(id);mixOpen=false;tab='home';render();scrollTo(0,0)}
@@ -526,7 +560,7 @@ let mxAmt='';
 function mixHtml(it){
   if(!mixOpen)return `<div class="card"><button class="s" style="margin:0;width:100%" onclick="mixOpen=true;mx=[{},{}];mxF=null;mxAmt='';render()">➕ Multiple Items / Mixed Sale</button></div>`;
   return `<div class="card"><b>🧾 Mixed Sale</b><small>மொத்தத் தொகையை ஒரு முறை உள்ளிட்டு, Items மற்றும் Meter / எண்ணிக்கையை மட்டும் சேர்க்கவும். தொகை Items-க்குள் தானாகப் பிரியும்.</small>
-  <label>Date</label><input type="date" id="mDt" value="${E(mxF?mxF.dt:today())}">
+  <label>Date</label><input type="date" id="mDt" onchange="bnkUp('m')" value="${E(mxF?mxF.dt:today())}">
   <label>Place</label><input id="mPl" list="mPlL" autocomplete="off" oninput="stPlace('m')" value="${E(mxF?mxF.pl:lastPlace())}"><datalist id="mPlL">${placeRank().slice(0,40).map(x=>`<option value="${E(x.n)}">`).join('')}</datalist>
   ${(pl=>stFieldHtml('m',stInit('m',null,pl,mxF&&mxF.st),pl))(mxF?mxF.pl:lastPlace())}
   <label>💰 மொத்த Amount ₹ (ஒரு முறை)</label><input id="mAmt" type="number" inputmode="decimal" placeholder="5000" value="${E(mxAmt)}" oninput="mxTot()">
@@ -534,13 +568,13 @@ function mixHtml(it){
   <div class="g"><input id="mxM${i}" type="number" inputmode="decimal" step="0.01" placeholder="Meter / எண்ணிக்கை" value="${E(r.meter||'')}" oninput="mxTot()"><input id="mxS${i}" type="number" inputmode="decimal" placeholder="தனித் தொகை ₹ (விருப்பம்)" value="${E(r.sale||'')}" oninput="mxTot()"></div>
   ${mx.length>1?`<button class="d" onclick="mxDel(${i})">✕ நீக்கு</button>`:''}</div>`).join('')}
   <button class="s" onclick="mxSync();mx.push({});render()">➕ Add Another Item</button>
-  <label>Paid By</label><select id="mPay" onchange="$('mbox').classList.toggle('hide',this.value!=='Credit')"><option>GPay</option><option>Cash</option><option value="Credit">Credit (கடன்)</option></select>${qrBtns('m')}
-  <div id="mbox" class="hide"><label>Customer பெயர்</label><input id="mCus" list="cl" autocomplete="off">
-  <label>Mobile (விருப்பம்)</label><input id="mMob" type="tel" inputmode="numeric" maxlength="12" placeholder="WhatsApp reminder-க்கு">${chipBox(recentCust(5).map(n=>chip("pickCust(this.dataset.n,'m')",n)).join(''))}<label>📅 பணம் தரும் நாள் (விருப்பம்)</label><input id="mProm" type="date" value=""></div>
+  <label>Paid By</label><select id="mPay" onchange="$('mbox').classList.toggle('hide',this.value!=='Credit');bnkUp('m')">${[['GPay','GPay'],['Cash','Cash'],['Credit','Credit (கடன்)']].map(z=>`<option value="${z[0]}"${mxF&&mxF.pay===z[0]?' selected':''}>${z[1]}</option>`).join('')}</select>${bkSel('m',mxF&&mxF.bm?(mxF.bk==='-'?'':mxF.bk):bkDate(mxF?mxF.dt:today()),!(mxF&&mxF.pay&&mxF.pay!=='GPay'),mxF&&mxF.bm)}${qrBtns('m')}
+  <div id="mbox" class="${mxF&&mxF.pay==='Credit'?'':'hide'}"><label>Customer பெயர்</label><input id="mCus" list="cl" autocomplete="off" value="${E(mxF&&mxF.cus||'')}">
+  <label>Mobile (விருப்பம்)</label><input id="mMob" type="tel" inputmode="numeric" maxlength="12" placeholder="WhatsApp reminder-க்கு" value="${E(mxF&&mxF.mob||'')}">${chipBox(recentCust(5).map(n=>chip("pickCust(this.dataset.n,'m')",n)).join(''))}<label>📅 பணம் தரும் நாள் (விருப்பம்)</label><input id="mProm" type="date" value="${E(mxF&&mxF.prom||'')}"></div>
   <div id="mxT" style="margin-top:8px;font-size:13px;color:var(--m)"></div>
   <button onclick="saveMixed()">Save Mixed Sale</button> <button class="s" onclick="mixOpen=false;mxAmt='';render()">Close</button></div>`;
 }
-function mxSync(){if($('mPl'))mxF={dt:$('mDt').value,pl:$('mPl').value,st:{v:$('mSt').value,id:stS.m.id,auto:stS.m.auto}};mxAmt=($('mAmt')||{}).value||'';mx=mx.map((_,i)=>({item:$('mxI'+i).value,meter:$('mxM'+i).value,sale:$('mxS'+i).value}))}
+function mxSync(){if($('mPl'))mxF={dt:$('mDt').value,pl:$('mPl').value,st:{v:$('mSt').value,id:stS.m.id,auto:stS.m.auto},pay:$('mPay').value,cus:$('mCus').value,mob:$('mMob').value,prom:$('mProm').value,bk:$('mBank').value,bm:$('mBank').dataset.man};mxAmt=($('mAmt')||{}).value||'';mx=mx.map((_,i)=>({item:$('mxI'+i).value,meter:$('mxM'+i).value,sale:$('mxS'+i).value}))}
 function mxDel(i){mxSync();mx.splice(i,1);render()}
 /* மொத்தத் தொகையை Items-க்குள் Purchase விலை விகிதத்தில் பிரி (தனித் தொகை உள்ளிட்டவை அப்படியே) */
 function mxAlloc(){
@@ -587,7 +621,7 @@ function saveMixed(){
   const a=rd(KEY.entries),now=Date.now(),date=$('mDt').value||today(),gid='MS'+now,time=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true}),stn=stPrep('m',place);
   rows.forEach((r,i)=>{const it=r.it;
     const n={id:now+i,date,place,item:r.item,meter:r.m,rate:it.rate,sale:r.sale,paidBy:paid,purchase:r.cost,profit:r.sale-r.cost,time,mixedGroup:gid};
-    if(paid==='Credit')n.customer=cus;if(stn){n.station=stn.name;n.stId=stn.id}a.unshift(n)});
+    if(paid==='Credit')n.customer=cus;if(paid==='GPay'&&$('mBank').value)n.bank=$('mBank').value;if(stn){n.station=stn.name;n.stId=stn.id}a.unshift(n)});
   const prom=paid==='Credit'?$('mProm').value:'';
   if(!wr(KEY.entries,a))return;stCommit(stn,place,date);mixOpen=false;mx=[];mxF=null;mxAmt='';if(prom)promSave(cus,prom);render();credCalEnsure();advToast(cus,adv);
 }
@@ -649,6 +683,7 @@ function vHist(){
     <div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--m)"><span>Purchase ${M(N(x.purchase)||N(x.rate)*N(x.meter))}</span><span class="${N(x.profit)<0?'red':'grn'}">Profit ${M(x.profit)}</span></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px"><small>${fd(x.date)}${x.odate&&!x._g?' • விற்றது '+fd(x.odate):''}${x.place?' • 📍'+E(x.place):''}${x.station?' • 🚓'+E(x.station):''} • ${E(x.paidBy)}${x.customer?' • '+E(x.customer):''}</small><span style="white-space:nowrap"><button class="d" style="background:#e3eceb;color:#0f766e" onclick="editEntry('${ek(x.id)}')">✏️</button> <button class="d" onclick="delEntry('${ek(x.id)}')">Delete</button></span></div></div>`).join('')||'<small>பதிவுகள் இல்லை</small>'}${more}</div></div>
   ${q?'':xwCard(rd(KEY.exp).filter(inR))}
+  ${q?'':gpCard()}
   ${q?'':plCard()}
   ${q?'':stCard()}
   ${q?'':monthCard()}
@@ -943,7 +978,7 @@ function vCredit(){
     return `<div class="card"><button class="s" onclick="cbKey=null;render()">← Back</button>
     <h3>${E(c.name)}</h3><div class="k">${dueLbl(c)}<b class="${c.due>0?'red':'grn'}">${dueAmt(c)}</b><small>Credit ${M(c.sale)} • Received ${M(c.paid)}</small></div>
     <label>Payment Amount ₹</label><input id="pA" type="number" inputmode="decimal" placeholder="${c.due>0?c.due:''}">
-    <div class="g"><div><label>Date</label><input id="pD" type="date" value="${today()}"></div><div><label>Mode</label><select id="pM"><option>GPay</option><option>Cash</option></select></div></div>
+    <div class="g"><div><label>Date</label><input id="pD" type="date" value="${today()}" onchange="bnkUp('p')"></div><div><label>Mode</label><select id="pM" onchange="bnkUp('p')"><option>GPay</option><option>Cash</option></select></div></div>${bkSel('p',bkDate(today()),true)}
     <button onclick="savePay('${ek(cbKey)}')">💰 Payment received</button>
     ${c.due>0.004?`<div style="margin-top:12px;border-top:1px solid var(--ln);padding-top:4px">${credTools(c)}</div>`:''}
     <button class="s" onclick="renameCus('${ek(c.name)}')">✏️ பெயர் மாற்று / இணை</button>
@@ -974,7 +1009,7 @@ function savePay(k){
   if(!c||!(amt>0))return alert('சரியான Amount உள்ளிடவும்.');
   if(!dOk($('pD').value||today()))return;
   if(amt>c.due+0.005&&!confirm('மீதத்தை விட அதிகம். Advance ஆக பதிவாகும். Save செய்யவா?'))return;
-  const pay={id:Date.now(),date:$('pD').value||today(),customer:c.name,amount:Math.round(amt*100)/100,mode:$('pM').value,note:''},en=rd(KEY.entries),py=rd(KEY.pay);
+  const pay={id:Date.now(),date:$('pD').value||today(),customer:c.name,amount:Math.round(amt*100)/100,mode:$('pM').value,note:'',...($('pM').value==='GPay'&&$('pBank')?{bank:$('pBank').value}:{})},en=rd(KEY.entries),py=rd(KEY.pay);
   const was=new Set(credBills(en,py).filter(b=>b.done).map(b=>b.k+'|'+b.d)),now=credBills(en,py.concat([pay])).filter(b=>b.k===k&&b.done&&!was.has(b.k+'|'+b.d)&&b.sale>0);
   if(now.length)sdAsk(now,pay.date,d=>payPut(k,pay,now,d));else payPut(k,pay,[],'');
 }
@@ -1445,7 +1480,7 @@ const moStart=()=>today().slice(0,8)+'01';
 function histOpen(){from=to=today();hq='';tab='hist';render();scrollTo(0,0)}
 function dBox(){
   const t=today(),a=sEnt().filter(x=>x.date===t),S=k=>a.reduce((v,x)=>v+(k==='meter'?mq(x):N(x[k])),0);
-  return `<b>📅 Today</b><div class="g" style="margin-top:8px"><div class="k">📏 Meter<b>${Math.round(S('meter')*100)/100}</b></div><div class="k">💰 Sale<b>${M(S('sale'))}</b></div><div class="k">🧾 Purchase<b>${M(S('purchase'))}</b></div><div class="k">📈 Profit<b>${M(S('profit'))}</b></div></div>${(w=>w?`<small class="red" style="margin-top:8px">⏳ இன்றைய Credit ${M(w)} — முழுப் பணம் வந்ததும் சேரும்</small>`:'')(pendOn(t).reduce((v,x)=>v+N(x.sale),0))}<small style="margin-top:8px;text-align:right;color:var(--g);font-weight:700">📜 History-ல் பார்க்க ›</small>`;
+  return `<b>📅 Today</b><div class="g" style="margin-top:8px"><div class="k">📏 Meter<b>${Math.round(S('meter')*100)/100}</b></div><div class="k">💰 Sale<b>${M(S('sale'))}</b></div><div class="k">🧾 Purchase<b>${M(S('purchase'))}</b></div><div class="k">📈 Profit<b>${M(S('profit'))}</b></div></div>${(w=>w?`<small class="red" style="margin-top:8px">⏳ இன்றைய Credit ${M(w)} — முழுப் பணம் வந்ததும் சேரும்</small>`:'')(pendOn(t).reduce((v,x)=>v+N(x.sale),0))}${(l=>l.length?`<small style="margin-top:8px;font-weight:700">📱 இன்று GPay: ${gpBy(l).map(o=>(o.b?'🏦 '+bkShort(o.b)+' ':'')+M(o.s)+' ('+o.n+')').join(' • ')}</small>`:'')(gpList(x=>x.date===t))}<small style="margin-top:8px;text-align:right;color:var(--g);font-weight:700">📜 History-ல் பார்க்க ›</small>`;
 }
 function dashHtml(low){
   return `${low.length?`<div class="card red"><b>⚠️ Low Stock</b>${low.map(i=>`<small>${E(i.name)}: ${qtyS(i.name,stockOf(i.name))}</small>`).join('')}</div>`:''}
@@ -1490,7 +1525,7 @@ function deBox(){
   return `<div class="g" style="margin-top:8px"><div class="k">💰 Sale<b>${M(d.sale)}</b><small>${d.n} பதிவு • ${d.meter} m</small></div><div class="k">📈 Profit<b>${M(d.profit)}</b></div></div>
   ${sec('Sale பிரிவு')}${rw('💵 Cash',d.cashS)}${rw('📱 GPay',d.gpayS)}${rw('📒 Credit (முழுப் பணம் வந்தது)',d.credS)}${d.pendS?`<small class="red">⏳ அன்று விற்ற, பணம் வராத Credit ${M(d.pendS)} — Sale-ல் சேரவில்லை</small>`:''}${Math.abs(d.otherS)>0.004?rw('Other',d.otherS):''}
   ${sec('Credit வசூல் (இந்த நாள்)')}${rw('💵 Cash',d.cashP)}${rw('📱 GPay',d.gpayP)}${Math.abs(d.otherP)>0.004?rw('Other',d.otherP):''}
-  ${sec('மொத்த வசூல்')}${rw('💵 Cash',d.cash)}${rw('📱 GPay',d.gpay)}
+  ${sec('மொத்த வசூல்')}${rw('💵 Cash',d.cash)}${rw('📱 GPay',d.gpay)}${gpHtml(gpList(x=>x.date===deD))}
   ${sec('கணக்கு')}${rw('🧾 Purchase',d.purchase)}${rw('💸 Expense',d.expense,'red')}${d.exG>0?`<small>Cash ${M(d.exC)} • GPay ${M(d.exG)}</small>`:''}${egl?`<small>${egl}</small>`:''}${rw('Net Profit',d.net,d.net<0?'red':'grn')}
   <div class="k" style="margin-top:10px">கையில் Cash (மதிப்பீடு)<b class="${d.hand<0?'red':'grn'}">${M(d.hand)}</b><small>Cash விற்பனை + Cash வசூல் − Cash Expense</small></div>`;
 }
@@ -1509,14 +1544,14 @@ function deText(){
     'Sale: '+M(d.sale)+' ('+d.n+' பதிவு, '+d.meter+' m)','  Cash: '+M(d.cashS),'  GPay: '+M(d.gpayS),'  Credit: '+M(d.credS)];
   if(Math.abs(d.otherS)>0.004)L.push('  Other: '+M(d.otherS));
   if(d.pendS)L.push('⏳ பணம் வராத Credit (Sale-ல் சேரவில்லை): '+M(d.pendS));
-  L.push('','Credit வசூல்: Cash '+M(d.cashP)+' • GPay '+M(d.gpayP),'மொத்த வசூல்: Cash '+M(d.cash)+' • GPay '+M(d.gpay),'','Purchase: '+M(d.purchase),'Profit: '+M(d.profit),'Expense: '+M(d.expense)+(d.exG>0?' (Cash '+M(d.exC)+' • GPay '+M(d.exG)+')':''));
+  L.push('','Credit வசூல்: Cash '+M(d.cashP)+' • GPay '+M(d.gpayP),'மொத்த வசூல்: Cash '+M(d.cash)+' • GPay '+M(d.gpay),...gpTxt(gpList(x=>x.date===deD)),'','Purchase: '+M(d.purchase),'Profit: '+M(d.profit),'Expense: '+M(d.expense)+(d.exG>0?' (Cash '+M(d.exC)+' • GPay '+M(d.exG)+')':''));
   Object.keys(d.eg).sort((x,y)=>d.eg[y]-d.eg[x]).forEach(n=>L.push('  '+n+': '+M(d.eg[n])));
   L.push('Net Profit: '+M(d.net),'','கையில் Cash (மதிப்பீடு): '+M(d.hand));
   return L.join('\n');
 }
 function deShare(){share(deText())}
 function dePdf(){
-  const d=dayData(deD),r=[['Sale',M(d.sale)],['  Cash',M(d.cashS)],['  GPay',M(d.gpayS)],['  Credit',M(d.credS)],['Credit வசூல் — Cash',M(d.cashP)],['Credit வசூல் — GPay',M(d.gpayP)],['மொத்த வசூல் — Cash',M(d.cash)],['மொத்த வசூல் — GPay',M(d.gpay)],['Purchase',M(d.purchase)],['Profit',M(d.profit)],['Expense',M(d.expense)+(d.exG>0?' (Cash '+M(d.exC)+' • GPay '+M(d.exG)+')':'')]];
+  const d=dayData(deD),r=[['Sale',M(d.sale)],['  Cash',M(d.cashS)],['  GPay',M(d.gpayS)],['  Credit',M(d.credS)],['Credit வசூல் — Cash',M(d.cashP)],['Credit வசூல் — GPay',M(d.gpayP)],['மொத்த வசூல் — Cash',M(d.cash)],['மொத்த வசூல் — GPay',M(d.gpay)],...gpBy(gpList(x=>x.date===deD)).map(o=>['   '+bkShort(o.b)+' ('+o.n+')',M(o.s)]),['Purchase',M(d.purchase)],['Profit',M(d.profit)],['Expense',M(d.expense)+(d.exG>0?' (Cash '+M(d.exC)+' • GPay '+M(d.exG)+')':'')]];
   Object.keys(d.eg).sort((x,y)=>d.eg[y]-d.eg[x]).forEach(n=>r.push(['  '+n,M(d.eg[n])]));
   r.push(['Net Profit',M(d.net)],['கையில் Cash (மதிப்பீடு)',M(d.hand)]);
   pdf('Day-end Report '+fd(deD),tbl(['விவரம்','தொகை'],r)+'<p>'+d.n+' பதிவு • '+d.meter+' m</p>');
