@@ -53,7 +53,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V12.1</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V12.2</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -1442,8 +1442,8 @@ function iframeGuard(f){
 
 let hlN=50,hlSig='',xlN=50,xSig=null,xTo='',xwO=null;   // xTo: Expense பக்கத்தின் To தேதி (காலி = ஒரு நாள் மட்டும்), xwO: விரித்த செலவு
 OP.xw=true;
-/* ---- 💸 Expense வாரியாக: ஒரே வகைச் செலவுகளைக் கூட்டு. Food = Breakfast, Lunch, Dinner; Tea & Snacks = Tea, Vada, Samsa, Juice, Snacks ---- */
-const XW_G=[['Food',['Breakfast','Lunch','Dinner']],['Tea & Snacks',['Tea','Vada','Samsa','Juice','Snacks']]],XW_ALL=XW_G.flatMap(g=>g[1]),XW_AL={vadai:'Vada',vadas:'Vada',samosa:'Samsa',snack:'Snacks',juices:'Juice'},XW_IC={'car rent':'🚗',petrol:'⛽',food:'🍛','tea & snacks':'☕','room rent':'🏨',tea:'☕',tollgate:'🛣️',auto:'🛺','train ticket':'🚆','metro ticket':'🚇',water:'💧',snacks:'🍪',juice:'🧃',haircut:'💈'};
+/* ---- 💸 Expense வாரியாக: ஒரே வகைச் செலவுகளைக் கூட்டு. Food = Breakfast, Lunch, Dinner; Tea & Snacks = Tea, Vada, Samsa, Juice, Snacks, Water ---- */
+const XW_G=[['Food',['Breakfast','Lunch','Dinner']],['Tea & Snacks',['Tea','Vada','Samsa','Juice','Snacks','Water']]],XW_ALL=XW_G.flatMap(g=>g[1]),XW_AL={vadai:'Vada',vadas:'Vada',samosa:'Samsa',snack:'Snacks',juices:'Juice','water bottle':'Water'},XW_IC={'car rent':'🚗',petrol:'⛽',food:'🍛','tea & snacks':'☕','room rent':'🏨',tea:'☕',tollgate:'🛣️',auto:'🛺','train ticket':'🚆','metro ticket':'🚇',water:'💧',snacks:'🍪',juice:'🧃',haircut:'💈'};
 function xwKey(name){
   const parts=String(name||'').split(/,\s*(?![^()]*\))/).map(v=>nm(v)).filter(Boolean).map(v=>/^auto\s*\(/i.test(v)?'Auto':EXPN.find(z=>z.toLowerCase()===v.toLowerCase())||v);
   if(!parts.length)return{k:'(பெயர் இல்லை)',sub:''};
