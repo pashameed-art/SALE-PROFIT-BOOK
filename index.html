@@ -53,7 +53,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V12.2</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V12.3</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -257,6 +257,98 @@ const sEnt=()=>sCalc().list.slice(),sPend=()=>sCalc().pend.slice();
 function names(){return ledger().map(c=>c.name).sort()}
 
 /* ---------- HOME ---------- */
+/* ================= 📱 QR CODE (IOB / KVB) =================
+   QR படத்திலிருந்து UPI விவரத்தைப் படித்து phone-ல் மட்டும் சேமிக்கிறது (code-ல் எதுவும் இல்லை).
+   {iob:{raw:'upi://pay?...'} அல்லது {img:'data:...'}} */
+const QRK='spb_qr',QR_B=[['iob','IOB Bank'],['kvb','KVB Bank']];
+const qrAll=()=>{try{const a=JSON.parse(localStorage.getItem(QRK)||'{}');return a&&typeof a==='object'&&!Array.isArray(a)?a:{}}catch(e){return{}}};
+const qrName=b=>(QR_B.find(z=>z[0]===b)||[b,b])[1];
+const qrBtns=p=>`<div style="display:flex;gap:8px;margin-top:10px">${QR_B.map(([b,n])=>`<button type="button" class="s" style="flex:1;margin:0;min-height:46px;padding:10px 6px" onclick="qrOpen('${b}','${p}')">📱 ${n.split(' ')[0]} QR</button>`).join('')}</div>`;
+/* QR உருவாக்கி: byte mode, ECC M, version 1–20 */
+function qrMake(text){
+  const by=[...new TextEncoder().encode(text)],EC=[0,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26],NB=[0,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16];
+  const rawM=v=>{let q=(16*v+128)*v+64;if(v>1){const a=Math.floor(v/7)+2;q-=(25*a-10)*a-55;if(v>6)q-=36}return q};
+  let v=1;for(;;v++){if(v>20)return null;const cap=(Math.floor(rawM(v)/8)-EC[v]*NB[v])*8;if(4+(v<10?8:16)+by.length*8<=cap)break}
+  const dc=Math.floor(rawM(v)/8)-EC[v]*NB[v],bits=[],pb=(x,n)=>{for(let i=n-1;i>=0;i--)bits.push(x>>>i&1)};
+  pb(4,4);pb(by.length,v<10?8:16);by.forEach(b=>pb(b,8));pb(0,Math.min(4,dc*8-bits.length));while(bits.length%8)bits.push(0);for(let p=0xEC;bits.length<dc*8;p^=0xEC^0x11)pb(p,8);
+  const data=[];for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join(''),2));
+  const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z};
+  const dv=[];{const d=EC[v];for(let i=0;i<d-1;i++)dv.push(0);dv.push(1);let rt=1;for(let i=0;i<d;i++){for(let j=0;j<d;j++){dv[j]=mul(dv[j],rt);if(j+1<d)dv[j]^=dv[j+1]}rt=mul(rt,2)}}
+  const rem=d=>{const q=dv.map(()=>0);for(const b of d){const f=b^q.shift();q.push(0);dv.forEach((c,i)=>q[i]^=mul(c,f))}return q};
+  const tot=Math.floor(rawM(v)/8),nb=NB[v],ns=nb-tot%nb,sl=Math.floor(tot/nb),bl=[];
+  for(let i=0,k=0;i<nb;i++){const d=data.slice(k,k+sl-EC[v]+(i<ns?0:1));k+=d.length;const e=rem(d);if(i<ns)d.push(null);bl.push(d.concat(e))}
+  const cw=[];for(let i=0;i<bl[0].length;i++)bl.forEach(b=>{if(b[i]!==null)cw.push(b[i])});
+  const n=v*4+17,m=Array.from({length:n},()=>Array(n).fill(0)),fx=Array.from({length:n},()=>Array(n).fill(0)),set=(x,y,d)=>{m[y][x]=d?1:0;fx[y][x]=1};
+  for(let i=0;i<n;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+  [[3,3],[n-4,3],[3,n-4]].forEach(([cx,cy])=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<n&&y>=0&&y<n)set(x,y,d!==2&&d!==4)}});
+  const al=[];if(v>1){const na=Math.floor(v/7)+2,st=Math.floor((v*8+na*3+5)/(na*4-4))*2;for(let p=n-7;al.length<na-1;p-=st)al.unshift(p);al.unshift(6)}
+  al.forEach((y,i)=>al.forEach((x,j)=>{const l=al.length-1;if((i===0&&j===0)||(i===0&&j===l)||(i===l&&j===0))return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(x+dx,y+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}));
+  const fmt=k=>{let q=k;for(let i=0;i<10;i++)q=(q<<1)^((q>>>9)*0x537);const b=(k<<10|q)^0x5412,g=i=>b>>>i&1;for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));for(let i=0;i<8;i++)set(n-1-i,8,g(i));for(let i=8;i<15;i++)set(8,n-15+i,g(i));set(8,n-8,1)};
+  fmt(0);if(v>=7){let q=v;for(let i=0;i<12;i++)q=(q<<1)^((q>>>11)*0x1F25);const b=v<<12|q;for(let i=0;i<18;i++){const a=n-11+i%3,c=Math.floor(i/3);set(a,c,b>>>i&1);set(c,a,b>>>i&1)}}
+  let i=0;for(let rt=n-1;rt>=1;rt-=2){if(rt===6)rt=5;for(let vt=0;vt<n;vt++)for(let j=0;j<2;j++){const x=rt-j,y=((rt+1)&2)===0?n-1-vt:vt;if(!fx[y][x]&&i<cw.length*8){m[y][x]=cw[i>>>3]>>>(7-(i&7))&1;i++}}}
+  const F=[(x,y)=>(x+y)%2,(x,y)=>y%2,(x,y)=>x%3,(x,y)=>(x+y)%3,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2];
+  const ap=k=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!fx[y][x]&&F[k](x,y)===0)m[y][x]^=1};
+  const pen=()=>{let p=0,dk=0;const ln=g=>{for(let a=0;a<n;a++){let c=-1,u=0,s='';for(let b=0;b<n;b++){const z=g(a,b);s+=z;if(z===c){u++;if(u===5)p+=3;else if(u>5)p++}else{c=z;u=1}}s='0000'+s+'0000';for(let b=0;(b=s.indexOf('1011101',b))>=0;b++){if(s.substr(b-4,4)==='0000')p+=40;if(s.substr(b+7,4)==='0000')p+=40}}};ln((a,b)=>m[a][b]);ln((a,b)=>m[b][a]);
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){dk+=m[y][x];if(x<n-1&&y<n-1&&m[y][x]===m[y][x+1]&&m[y][x]===m[y+1][x]&&m[y][x]===m[y+1][x+1])p+=3}return p+Math.floor(Math.abs(dk*20-n*n*10)/(n*n))*10};
+  let best=0,bp=1/0;for(let k=0;k<8;k++){fmt(k);ap(k);const p=pen();if(p<bp){bp=p;best=k}ap(k)}fmt(best);ap(best);return m;
+}
+function qrSvg(t){const m=qrMake(t);if(!m)return '';const n=m.length;let d='';m.forEach((l,y)=>{for(let x=0;x<n;x++)if(l[x]){let w=1;while(l[x+w])w++;d+='M'+(x+4)+' '+(y+4)+'h'+w+'v1h-'+w+'z';x+=w}});return `<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" style="width:100%;display:block;background:#fff" role="img" aria-label="QR Code"><path fill="#fff" d="M0 0h${n+8}v${n+8}H0z"/><path fill="#000" d="${d}"/></svg>`}
+const qrPar=(raw,k)=>{const m=String(raw||'').match(new RegExp('[?&]'+k+'=([^&#]*)','i'));if(!m)return '';try{return decodeURIComponent(m[1].replace(/\+/g,' '))}catch(e){return m[1]}};
+const qrUpi=raw=>/^upi:\/\/pay\?/i.test(raw||'')&&!!qrPar(raw,'pa');
+/* கையொப்பமிட்ட (sign) QR-ஐயும் Bharat QR-ஐயும் மாற்றக்கூடாது: தொகை சேர்த்தால் வேலை செய்யாது */
+const qrCanAmt=raw=>qrUpi(raw)&&!qrPar(raw,'sign');
+function qrText(raw,a){a=R2(a);if(!qrCanAmt(raw)||!(a>0))return raw;let t=raw.replace(/#.*$/,'').replace(/([?&])(am|cu|mam)=[^&]*/gi,'$1').replace(/&{2,}/g,'&').replace(/\?&/,'?').replace(/&$/,'');return t+'&am='+a.toFixed(2)+'&cu=INR'}
+let qrA='',_qrN=null;   // காட்டும் தொகை; சேமிக்கும் முன் உறுதிக்காகக் காத்திருக்கும் புதிய QR
+function qrClose(){const o=$('qrModal');if(o)o.remove();_qrN=null}
+function qrBox(h){let o=$('qrModal');if(!o){o=document.createElement('div');o.id='qrModal';o.style.cssText='position:fixed;inset:0;z-index:59;background:#000a;display:flex;align-items:center;justify-content:center;padding:12px';document.body.appendChild(o)}o.innerHTML=`<div role="dialog" aria-label="QR Code" style="background:#fff;border-radius:18px;padding:16px;width:100%;max-width:400px;max-height:94vh;overflow:auto;box-shadow:0 8px 30px #0005">${h}</div>`}
+function qrOpen(b,p){const x=p==='e'?$('eSale'):p==='m'?$('mAmt'):null;qrA=x&&N(x.value)>0?String(R2(x.value)):'';qrAll()[b]?qrShow(b):qrSet(b)}
+const qrTabs=(b,f)=>`<div style="display:flex;gap:8px;margin-bottom:12px">${QR_B.map(z=>`<button type="button" class="xc${z[0]===b?' on':''}" style="flex:1;margin:0;min-height:44px" onclick="${f}('${z[0]}')">🏦 ${z[1]}</button>`).join('')}</div>`;
+function qrGo(b){qrAll()[b]?qrShow(b):qrSet(b)}
+function qrShow(b){
+  const q=qrAll()[b];if(!q)return qrSet(b);const amt=qrCanAmt(q.raw);
+  qrBox(qrTabs(b,'qrGo')+`<div id="qrPic" style="border:1px solid var(--ln);border-radius:14px;overflow:hidden">${qrPic(q)}</div>
+  <div style="text-align:center;margin-top:10px"><div id="qrAm" style="font-weight:800;font-size:26px">${amt&&N(qrA)>0?M(qrA):''}</div>${qrUpi(q.raw)?`<div style="font-weight:700">${E(qrPar(q.raw,'pn'))}</div><small style="word-break:break-all">${E(qrPar(q.raw,'pa'))}</small>`:''}</div>
+  ${amt?`<label>தொகை ₹ (QR-லேயே வரும்; காலி = Customer போடுவார்)</label><input id="qrI" type="number" inputmode="decimal" min="0" value="${E(qrA)}" oninput="qrAmt('${b}')">`:'<small>இந்த QR-ல் தொகையைச் சேர்க்க முடியாது. Customer தொகையைப் போட வேண்டும்.</small>'}
+  <button style="width:100%;margin-top:12px" onclick="qrClose()">மூடு</button><button class="s" style="width:100%" onclick="qrSet('${b}')">⚙️ QR மாற்று / நீக்கு</button>`);
+}
+const qrPic=q=>q.raw?qrSvg(qrText(q.raw,qrA)):`<img alt="QR Code" src="${E(q.img)}" style="width:100%;display:block">`;
+function qrAmt(b){qrA=$('qrI').value;const q=qrAll()[b];if(!q)return;$('qrPic').innerHTML=qrPic(q);$('qrAm').textContent=N(qrA)>0?M(qrA):''}
+function qrSet(b){
+  const q=qrAll()[b];_qrN=null;
+  qrBox(qrTabs(b,'qrSet')+`<b style="font-size:17px">${q?'⚙️':'➕'} ${qrName(b)} QR</b>
+  <small>உங்கள் ${qrName(b)} QR-ன் Screenshot அல்லது photo-வைத் தேர்ந்தெடுக்கவும். இந்த phone-லும் உங்கள் Drive Backup-லும் மட்டுமே இருக்கும்.</small>
+  <label>📷 QR படம்</label><input type="file" id="qrF" accept="image/*" onchange="qrPick('${b}',this)">
+  <label>அல்லது UPI ID எழுதவும்</label><input id="qrU" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@iob" value=""><label>பெயர்</label><input id="qrN" maxlength="50" placeholder="Mass Uniform Store" value="">
+  <button class="s" style="width:100%" onclick="qrType('${b}')">தொடர்</button><div id="qrC"></div>
+  ${q?`<button style="width:100%" onclick="qrShow('${b}')">← QR காட்டு</button><button class="d" style="width:100%;padding:13px;margin-top:8px" onclick="qrDel('${b}')">🗑️ ${qrName(b)} QR நீக்கு</button>`:''}<button class="s" style="width:100%" onclick="qrClose()">Cancel</button>`);
+}
+/* சேமிக்கும் முன் பெயரையும் UPI ID-யையும் காட்டி உறுதி செய் */
+function qrAsk(b,n){
+  _qrN=n;const u=qrUpi(n.raw);
+  $('qrC').innerHTML=`<div class="k" style="margin-top:12px;background:${n.raw?'#eaf6f1':'#fff4e5'}">${u?`<span style="font-weight:800">✅ QR படிக்கப்பட்டது</span><small>பெயர்: <b style="display:inline;font-size:inherit">${E(qrPar(n.raw,'pn')||'—')}</b></small><small style="word-break:break-all">UPI ID: <b style="display:inline;font-size:inherit">${E(qrPar(n.raw,'pa'))}</b></small>`:n.raw?'<span style="font-weight:800">✅ QR படிக்கப்பட்டது</span><small>இது Bank / Bharat QR. அப்படியே காட்டப்படும்; தொகை சேராது.</small>':'<span style="font-weight:800">⚠️ படத்தில் உள்ள QR-ஐப் படிக்க முடியவில்லை</span><small>படத்தை அப்படியே காட்டலாம், ஆனால் தொகை தானாக வராது. QR மட்டும் தெளிவாகத் தெரியும் Screenshot இருந்தால் மீண்டும் முயற்சிக்கவும்.</small>'}
+  <div style="max-width:190px;margin:10px auto">${n.raw?qrSvg(n.raw):`<img alt="" src="${E(n.img)}" style="width:100%">`}</div>
+  <button style="width:100%" onclick="qrSave('${b}')">💾 இது என் ${qrName(b)} QR — Save</button></div>`;
+  $('qrC').scrollIntoView({block:'end'});
+}
+function qrType(b){
+  const u=$('qrU').value.trim(),n=nm($('qrN').value);if(!/^[a-z0-9._-]{2,}@[a-z][a-z0-9.]{1,}$/i.test(u))return alert('சரியான UPI ID எழுதவும் (எ.கா. name@iob).');
+  qrAsk(b,{raw:'upi://pay?pa='+u+'&pn='+encodeURIComponent(n||'Mass Uniform Store')+'&cu=INR'});
+}
+async function qrPick(b,el){
+  const f=el.files&&el.files[0];if(!f)return;$('qrC').innerHTML='<small>⏳ QR-ஐப் படிக்கிறது…</small>';
+  try{
+    const u=URL.createObjectURL(f),im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+    const cv=(mx,q)=>{const k=Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c};
+    let raw='';
+    if('BarcodeDetector' in window){try{const d=new BarcodeDetector({formats:['qr_code']});for(const z of [1600,900,3000]){const l=await d.detect(cv(z));const h=l.find(x=>qrUpi(x.rawValue))||l[0];if(h&&h.rawValue){raw=h.rawValue;break}}}catch(e){}}
+    const img=raw?'':cv(700).toDataURL('image/jpeg',.7);URL.revokeObjectURL(u);if(!$('qrC'))return;
+    if(raw&&!qrSvg(raw)){$('qrC').innerHTML='';return alert('இந்த QR மிகப் பெரியது. வேறு QR முயற்சிக்கவும்.')}
+    if(raw&&!qrUpi(raw)&&!/^0002\d\d/.test(raw)){$('qrC').innerHTML='';return alert('⚠️ இது பணம் பெறும் (UPI) QR அல்ல:\n\n'+raw.slice(0,120))}
+    qrAsk(b,raw?{raw}:{img});
+  }catch(e){if($('qrC'))$('qrC').innerHTML='';alert('படத்தைத் திறக்க முடியவில்லை. வேறு படம் முயற்சிக்கவும்.')}
+}
+function qrSave(b){if(!_qrN)return;const a=qrAll();a[b]=_qrN;if(!sset(QRK,JSON.stringify(a)))return;_qrN=null;qrShow(b);remToast('✅ '+qrName(b)+' QR சேமிக்கப்பட்டது')}
+function qrDel(b){if(!confirm(qrName(b)+' QR-ஐ நீக்கவா?'))return;const a=qrAll();delete a[b];if(sset(QRK,JSON.stringify(a)))qrClose()}
 function vHome(){
   const bb=bkLowHtml()+backupBanner()+storageBanner()+(editId===null?futHtml():'');
   const t=today(),en=sEnt().filter(x=>x.date===t),ex=rd(KEY.exp).filter(x=>x.date===t);
@@ -272,7 +364,7 @@ function vHome(){
   <small id="eStock"></small>
   <div class="g"><div><label id="eMeterL">Meter</label><input id="eMeter" type="number" inputmode="decimal" step="0.01" oninput="calc()" value="${ed?ed.meter:''}"></div>
   <div><label>Sale ₹</label><input id="eSale" type="number" inputmode="decimal" oninput="calc()" value="${ed?ed.sale:''}"></div></div>
-  <label>Paid By</label><select id="ePay" onchange="$('cbox').classList.toggle('hide',this.value!=='Credit')"><option${ed&&ed.paidBy==='GPay'?' selected':''}>GPay</option><option${ed&&ed.paidBy==='Cash'?' selected':''}>Cash</option><option value="Credit"${ed&&ed.paidBy==='Credit'?' selected':''}>Credit (கடன்)</option></select>
+  <label>Paid By</label><select id="ePay" onchange="$('cbox').classList.toggle('hide',this.value!=='Credit')"><option${ed&&ed.paidBy==='GPay'?' selected':''}>GPay</option><option${ed&&ed.paidBy==='Cash'?' selected':''}>Cash</option><option value="Credit"${ed&&ed.paidBy==='Credit'?' selected':''}>Credit (கடன்)</option></select>${ed?'':qrBtns('e')}
   <div id="cbox" class="${ed&&ed.paidBy==='Credit'?'':'hide'}"><label>Customer பெயர்</label><input id="eCus" list="cl" autocomplete="off" value="${E(ed&&ed.customer||'')}"><datalist id="cl">${names().map(n=>`<option value="${E(n)}">`).join('')}</datalist>
   <label>Mobile (விருப்பம்)</label><input id="eMob" type="tel" inputmode="numeric" maxlength="12" placeholder="WhatsApp reminder-க்கு" value="${E(ed&&ed.customer?mobOf(ed.customer):'')}">${chipBox(recentCust(5).map(n=>chip("pickCust(this.dataset.n,'e')",n)).join(''))}<label>📅 பணம் தரும் நாள் (விருப்பம்)</label><input id="eProm" type="date" value="${ed&&ed.customer?promDate(ed.customer):''}"></div>
   <small id="eCalc"></small><button onclick="saveEntry()">${ed?'Update Entry':'Save Entry'}</button>${ed?'<button class="s" onclick="editId=null;render()">Cancel</button>':''}</div>
@@ -442,7 +534,7 @@ function mixHtml(it){
   <div class="g"><input id="mxM${i}" type="number" inputmode="decimal" step="0.01" placeholder="Meter / எண்ணிக்கை" value="${E(r.meter||'')}" oninput="mxTot()"><input id="mxS${i}" type="number" inputmode="decimal" placeholder="தனித் தொகை ₹ (விருப்பம்)" value="${E(r.sale||'')}" oninput="mxTot()"></div>
   ${mx.length>1?`<button class="d" onclick="mxDel(${i})">✕ நீக்கு</button>`:''}</div>`).join('')}
   <button class="s" onclick="mxSync();mx.push({});render()">➕ Add Another Item</button>
-  <label>Paid By</label><select id="mPay" onchange="$('mbox').classList.toggle('hide',this.value!=='Credit')"><option>GPay</option><option>Cash</option><option value="Credit">Credit (கடன்)</option></select>
+  <label>Paid By</label><select id="mPay" onchange="$('mbox').classList.toggle('hide',this.value!=='Credit')"><option>GPay</option><option>Cash</option><option value="Credit">Credit (கடன்)</option></select>${qrBtns('m')}
   <div id="mbox" class="hide"><label>Customer பெயர்</label><input id="mCus" list="cl" autocomplete="off">
   <label>Mobile (விருப்பம்)</label><input id="mMob" type="tel" inputmode="numeric" maxlength="12" placeholder="WhatsApp reminder-க்கு">${chipBox(recentCust(5).map(n=>chip("pickCust(this.dataset.n,'m')",n)).join(''))}<label>📅 பணம் தரும் நாள் (விருப்பம்)</label><input id="mProm" type="date" value=""></div>
   <div id="mxT" style="margin-top:8px;font-size:13px;color:var(--m)"></div>
