@@ -53,7 +53,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V12.6</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V12.7</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -209,11 +209,14 @@ const fd=v=>{const p=String(v||'').split('-');return p.length===3?p[2]+'/'+p[1]+
 let tab='home',cbKey=null,from=today(),to=today(),pw='Mansoor',pEdit=null,editId=null,mixOpen=false,mx=[];
 const TABS=[['home','🏠 Home'],['hist','📜 History'],['stock','📦 Stock'],['exp','💸 Expense'],['credit','📒 Credit'],['party','🤝 Party'],['bike','🏍️ Bike'],['hexp','🏡 Home Exp'],['police','🚓 Police'],['bak','☁️ Backup']];
 
+/* நீக்கி மீண்டும் சேர்த்த Item: பழைய விற்பனை (old = id-கள்) புதிய Stock-ஐக் குறைக்கக் கூடாது */
+function oldSales(it){const o=rd(KEY.entries).filter(x=>x.item===it.name).map(x=>String(x.id));if(o.length)it.old=o;return it}
 function stockOf(item){
+  const oi=rd(KEY.items).find(x=>x.name===item),os=oi&&Array.isArray(oi.old)?new Set(oi.old):null;
   const mv=rd(KEY.stock).filter(x=>x.item===item);
   const inn=mv.filter(x=>String(x.type||'Stock In')!=='Stock Out').reduce((a,x)=>a+N(x.meter),0);
   const out=mv.filter(x=>x.type==='Stock Out').reduce((a,x)=>a+N(x.meter),0);
-  const sold=rd(KEY.entries).filter(x=>x.item===item).reduce((a,x)=>a+N(x.meter),0);
+  const sold=rd(KEY.entries).filter(x=>x.item===item&&!(os&&os.has(String(x.id)))).reduce((a,x)=>a+N(x.meter),0);
   return Math.round((inn-out-sold)*100)/100;
 }
 function ledger(){
@@ -281,7 +284,7 @@ const gpBy=l=>[...QR_B.map(z=>z[0]),''].map(b=>{const a=l.filter(x=>x.b===b);ret
 const gpHtml=(l,dt)=>gpBy(l).map(o=>`<details style="border-bottom:1px solid var(--ln)"><summary style="display:flex;justify-content:space-between;gap:10px;padding:11px 0 11px 14px;cursor:pointer;list-style:none"><span>🏦 ${bkShort(o.b)} (${o.n}) ▾</span><b>${M(o.s)}</b></summary><div style="background:#f3f8f7;border-radius:10px;padding:4px 12px;margin-bottom:10px">${o.l.slice(0,200).map(x=>`<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0"><span>${[dt?fd(x.d):'',x.h,E(x.t)].filter(Boolean).join(' • ')}</span><span>${M(x.a)}</span></div>`).join('')}</div></details>`).join('');
 const gpTxt=l=>gpBy(l).map(o=>'  🏦 '+bkShort(o.b)+': '+M(o.s)+' ('+o.n+')');
 /* Party (Mansoor / Mydeen)-இடமிருந்து GPay-ல் வந்தது: Sale அல்ல, ஆனால் Bank-ல் இருக்கும். 'Gpay Wife' உங்கள் Bank-க்கு வராது */
-const gpParty=f=>['Mansoor','Mydeen'].flatMap(w=>rd(PK[w]).filter(x=>x.type==='taken'&&/g\s*-?pay|ஜிபே/i.test(x.note||'')&&!/wife/i.test(x.note)&&f(x)).map(x=>({d:x.date,b:bkOf(x),a:N(x.amount),h:'',t:'🤝 '+w+(nm(x.note).toLowerCase()==='gpay'?'':' • '+x.note),id:N(x.id)}))).sort((p,q)=>String(q.d).localeCompare(String(p.d))||q.id-p.id);
+const gpParty=f=>['Mansoor','Mydeen'].flatMap(w=>rd(PK[w]).filter(x=>x.type==='taken'&&x.mode!=='Cash'&&/g\s*-?pay|ஜிபே/i.test(x.note||'')&&!/wife/i.test(x.note)&&f(x)).map(x=>({d:x.date,b:bkOf(x),a:N(x.amount),h:'',t:'🤝 '+w+(nm(x.note).toLowerCase()==='gpay'?'':' • '+x.note),id:N(x.id)}))).sort((p,q)=>String(q.d).localeCompare(String(p.d))||q.id-p.id);
 const gpBank=l=>gpBy(l).map(o=>bkShort(o.b)+' '+M(o.s)).join(' • ');
 function gpPHtml(f){
   const pl=gpParty(f);if(!pl.length)return '';const al=gpList(f).concat(pl);
@@ -816,8 +819,12 @@ function advToast(n,adv){if(!(adv>0))return;const c=ledger().find(x=>x.name.toLo
 function csv(){
   const r2=v=>v===undefined||v===null||v===''?'':R2(v);
   const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
-  const a=sEnt().filter(inR).concat(sPend().filter(inR).map(x=>({...x,paidBy:'Credit (பணம் வரவில்லை)'})));
-  const t=[['Date','Place','Item','Meter','Sale','Purchase','Profit','Paid','Customer','Station','விற்ற தேதி','Bank']].concat(a.map(x=>[x.date,x.place||'',x.item,r2(x.meter),r2(x.sale),r2(x.purchase),r2(x.profit),x.paidBy,x.customer||'',x.station||'',x.odate||x.date,x.paidBy==='GPay'&&bkOf(x)?bkShort(bkOf(x)):''])).map(r=>r.map(q).join(',')).join('\n');
+  const col=x=>[x.date,x.place||'',x.item,r2(x.meter),r2(x.sale),r2(x.purchase),r2(x.profit),x.paidBy,x.customer||'',x.station||'',x.odate||x.date,x.paidBy==='GPay'&&bkOf(x)?bkShort(bkOf(x)):''];
+  const tot=(n,l)=>[n,'','','',...['sale','purchase','profit'].map(k=>R2(l.reduce((t,x)=>t+N(x[k]),0))),'','','','',''];
+  // திரையில் உள்ள மொத்தத்துடன் ஒத்துப் போக: பணம் வந்தவை + மொத்தம். பணம் வராத Credit கீழே தனியாக
+  const a=sEnt().filter(inR),pn=sPend().filter(inR),rows=[['Date','Place','Item','Meter','Sale','Purchase','Profit','Paid','Customer','Station','விற்ற தேதி','Bank'],...a.map(col),tot('மொத்தம்',a)];
+  if(pn.length)rows.push([''],['பணம் வராத Credit (மேலே உள்ள மொத்தத்தில் சேரவில்லை)'],...pn.map(x=>col({...x,paidBy:'Credit (பணம் வரவில்லை)'})),tot('பணம் வராதவை மொத்தம்',pn));
+  const t=rows.map(r=>r.map(q).join(',')).join('\n');
   dl('Sales-'+today()+'.csv','\ufeff'+t,'text/csv');
 }
 
@@ -939,7 +946,7 @@ function saveItem(){
   const name=nm($('sName').value),rate=N($('sRate').value),qty=N($('sQty').value),min=N($('sMin').value);
   if(!name)return alert('Item Name உள்ளிடவும்.');
   const a=rd(KEY.items);let it=a.find(x=>x.name.toLowerCase()===name.toLowerCase());
-  if(!it){if(!(rate>0))return alert('புதிய Item-க்கு Purchase விலை தேவை.');it={name,rate};const _u=$('sUnit')&&$('sUnit').value;if(_u==='m'||_u==='pcs')it.unit=_u;a.push(it)}
+  if(!it){if(!(rate>0))return alert('புதிய Item-க்கு Purchase விலை தேவை.');it={name,rate};const _u=$('sUnit')&&$('sUnit').value;if(_u==='m'||_u==='pcs')it.unit=_u;a.push(oldSales(it))}
   else if(rate>0)it.rate=rate;
   if(min>0)it.min=min;
   if(!wr(KEY.items,a))return;
@@ -1232,17 +1239,18 @@ function vParty(){
   ${sup?`<label>Supplier</label><input id="pS" list="psl" autocomplete="off" value="${E(e?e.supplier:'')}"><datalist id="psl">${[...new Set(a.map(x=>nm(x.supplier)).filter(Boolean))].map(n=>`<option value="${E(n)}">`).join('')}</datalist>`:''}
   <label>வகை</label><select id="pT" onchange="pTypeChg()"><option value="taken"${e&&e.type==='taken'?' selected':''}>பணம் வாங்கியது</option><option value="given"${e&&e.type==='given'?' selected':''}>பணம் தந்தது</option></select>
   <div class="g"><div><label>தேதி</label><input type="date" id="pDt" value="${e?e.date:today()}"></div><div><label>தொகை ₹</label><input id="pAm" type="number" inputmode="decimal" value="${e?e.amount:''}"></div></div>
+  ${e&&e.bill?'':`<label>எப்படி</label><select id="pMd" onchange="if(this.value==='Cash'&&/^gpay$/i.test(nm($('pN').value)))$('pN').value='Cash'"><option value="">GPay / Bank / மற்றவை</option><option value="Cash"${e&&e.mode==='Cash'?' selected':''}>💵 Cash (கையில் உள்ள பணம்)</option></select>`}
   <label>குறிப்பு</label><input id="pN" value="${E(e?e.note||'':(PCFG[pw]?PCFG[pw].taken.def:''))}">
   ${PCFG[pw]?`<div id="pNc" style="display:${pChips(e?e.type:'taken').length?'flex':'none'};gap:6px;flex-wrap:wrap;margin-top:6px">${pChipsHtml(e?e.type:'taken')}</div>`:''}
   <button onclick="partySave()">${e?'Update':'Save'}</button>${e?'<button class="s" onclick="pEdit=null;render()">Cancel</button>':''}</div>
-  ${colCard('pl','🤝 '+pw+' பதிவுகள் ('+(pAll||a.length<=10?a.length:'Latest 10 / '+a.length)+')',`${(pAll?a:a.slice(0,10)).map(x=>`<div class="row"><div><b class="${x.bill||x.type==='given'?'red':'grn'}">${x.bill?'🧾 Bill '+E(x.bill)+' (கடன்)':(x.type==='given'?'பணம் தந்தது':'பணம் வாங்கியது')}</b><small>${fd(x.date)}${sup&&x.supplier?' • '+E(x.supplier):''}${x.note?' • '+E(x.note):''}</small></div><div style="text-align:right"><b>${x.type==='given'?'−':'＋'}${M(x.amount)}</b><br><button class="d" style="background:#e3eceb;color:#0f766e" onclick="pEdit=dk('${ek(x.id)}');render();scrollTo(0,0)">✏️</button> <button class="d" onclick="partyDel('${ek(x.id)}')">🗑️</button></div></div>`).join('')||'<small>இதுவரை பதிவு இல்லை</small>'}${a.length>10?(pAll?`<button class="s" style="width:100%" onclick="pAll=false;render()">▲ Latest 10 மட்டும்</button>`:`<button class="s" style="width:100%" onclick="pAll=true;render()">📋 All Entries (${a.length}) ▼</button>`):''}`,!!pEdit)}`;
+  ${colCard('pl','🤝 '+pw+' பதிவுகள் ('+(pAll||a.length<=10?a.length:'Latest 10 / '+a.length)+')',`${(pAll?a:a.slice(0,10)).map(x=>`<div class="row"><div><b class="${x.bill||x.type==='given'?'red':'grn'}">${x.bill?'🧾 Bill '+E(x.bill)+' (கடன்)':(x.type==='given'?'பணம் தந்தது':'பணம் வாங்கியது')}</b><small>${fd(x.date)}${sup&&x.supplier?' • '+E(x.supplier):''}${x.mode==='Cash'?' • 💵 Cash':''}${x.note?' • '+E(x.note):''}</small></div><div style="text-align:right"><b>${x.type==='given'?'−':'＋'}${M(x.amount)}</b><br><button class="d" style="background:#e3eceb;color:#0f766e" onclick="pEdit=dk('${ek(x.id)}');render();scrollTo(0,0)">✏️</button> <button class="d" onclick="partyDel('${ek(x.id)}')">🗑️</button></div></div>`).join('')||'<small>இதுவரை பதிவு இல்லை</small>'}${a.length>10?(pAll?`<button class="s" style="width:100%" onclick="pAll=false;render()">▲ Latest 10 மட்டும்</button>`:`<button class="s" style="width:100%" onclick="pAll=true;render()">📋 All Entries (${a.length}) ▼</button>`):''}`,!!pEdit)}`;
 }
 function partySave(){
   const k=PK[pw],sup=pw==='Supplier',type=$('pT').value,date=$('pDt').value||today(),amount=N($('pAm').value),note=nm($('pN').value),supplier=sup?nm($('pS').value):'';
   if(sup&&!supplier)return alert('Supplier பெயர் உள்ளிடவும்.');
   if(!(amount>0))return alert('தொகையை உள்ளிடவும்.');
   if(!dOk(date,pEdit!==null?String((rd(k).find(x=>String(x.id)===pEdit)||{}).date||''):''))return;
-  const a=rd(k),r={type,date,amount,note};if(sup)r.supplier=supplier;
+  const a=rd(k),r={type,date,amount,note};if(sup)r.supplier=supplier;if($('pMd'))r.mode=$('pMd').value;
   if(pEdit!==null){const i=a.findIndex(x=>String(x.id)===pEdit);if(i<0){pEdit=null;render();return alert('⚠️ இந்தப் பதிவு ஏற்கெனவே நீக்கப்பட்டுவிட்டது. மாற்றம் சேமிக்கப்படவில்லை.\n\nதேவையென்றால் குப்பைத் தொட்டியிலிருந்து மீட்கவும், அல்லது புதிதாகப் பதியவும்.')}a[i]={...a[i],...r}}
   else{
     if(a.some(x=>x.date===date&&x.type===type&&N(x.amount)===amount&&(!sup||nm(x.supplier)===supplier))&&!confirm('இதே தேதி + வகை + தொகைக்கு ஏற்கனவே பதிவு உள்ளது. மீண்டும் Save செய்யவா?'))return;
@@ -1527,10 +1535,12 @@ function dayData(d){
   const lc=s=>String(s||'').toLowerCase(),a=sEnt().filter(x=>x.date===d),ex=rd(KEY.exp).filter(x=>x.date===d),py=rd(KEY.pay).filter(x=>x.date===d);
   const S=(arr,k)=>arr.reduce((t,x)=>t+(k==='meter'?mq(x):N(x[k])),0),by=m=>S(a.filter(x=>lc(x.paidBy)===m),'sale'),pm=m=>S(py.filter(x=>lc(x.mode)===m),'amount');
   const sale=S(a,'sale'),cashS=by('cash'),gpayS=by('gpay'),credS=by('credit'),cashP=pm('cash'),gpayP=pm('gpay'),expense=S(ex,'amount'),exG=S(ex.filter(x=>lc(x.paidBy)==='gpay'),'amount'),exC=expense-exG,profit=S(a,'profit');
+  const pc=Object.values(PK).flatMap(k=>rd(k)).filter(x=>x&&x.date===d&&x.mode==='Cash'&&!x.bill),ptIn=S(pc.filter(x=>x.type!=='given'),'amount'),ptOut=S(pc.filter(x=>x.type==='given'),'amount');
   const eg={};ex.forEach(x=>{const n=nm(x.name)||'(பெயர் இல்லை)';eg[n]=(eg[n]||0)+N(x.amount)});
   return {n:a.length,meter:Math.round(S(a,'meter')*100)/100,sale,cashS,gpayS,credS,otherS:sale-cashS-gpayS-credS,cashP,gpayP,otherP:S(py,'amount')-cashP-gpayP,purchase:S(a,'purchase'),profit,expense,eg,
-    pendS:pendOn(d).reduce((t,x)=>t+N(x.sale),0),cash:cashS+cashP,gpay:gpayS+gpayP,net:profit-expense,exC,exG,hand:cashS+cashP-exC};
+    pendS:pendOn(d).reduce((t,x)=>t+N(x.sale),0),cash:cashS+cashP,gpay:gpayS+gpayP,net:profit-expense,exC,exG,ptIn,ptOut,hand:cashS+cashP+ptIn-exC-ptOut};
 }
+const ptCash=d=>[...(d.ptIn?[['Party-இடம் வாங்கிய Cash',M(d.ptIn)]]:[]),...(d.ptOut?[['Party-க்குக் கொடுத்த Cash',M(d.ptOut)]]:[])];
 function deBox(){
   const d=dayData(deD),rw=(l,v,c)=>`<div class="row"><span>${l}</span><b class="${c||''}">${M(v)}</b></div>`,sec=h=>`<b style="font-size:14px;display:block;margin-top:10px">${h}</b>`;
   const egl=Object.keys(d.eg).sort((x,y)=>d.eg[y]-d.eg[x]).map(n=>E(n)+' '+M(d.eg[n])).join(' • ');
@@ -1539,7 +1549,7 @@ function deBox(){
   ${sec('Credit வசூல் (இந்த நாள்)')}${rw('💵 Cash',d.cashP)}${rw('📱 GPay',d.gpayP)}${Math.abs(d.otherP)>0.004?rw('Other',d.otherP):''}
   ${sec('மொத்த வசூல்')}${rw('💵 Cash',d.cash)}${rw('📱 GPay',d.gpay)}${gpHtml(gpList(x=>x.date===deD))}${gpPHtml(x=>x.date===deD)}
   ${sec('கணக்கு')}${rw('🧾 Purchase',d.purchase)}${rw('💸 Expense',d.expense,'red')}${d.exG>0?`<small>Cash ${M(d.exC)} • GPay ${M(d.exG)}</small>`:''}${egl?`<small>${egl}</small>`:''}${rw('Net Profit',d.net,d.net<0?'red':'grn')}
-  <div class="k" style="margin-top:10px">கையில் Cash (மதிப்பீடு)<b class="${d.hand<0?'red':'grn'}">${M(d.hand)}</b><small>Cash விற்பனை + Cash வசூல் − Cash Expense</small></div>`;
+  <div class="k" style="margin-top:10px">கையில் Cash (மதிப்பீடு)<b class="${d.hand<0?'red':'grn'}">${M(d.hand)}</b><small>Cash விற்பனை + Cash வசூல் − Cash Expense${d.ptIn?' + Party-இடம் வாங்கிய Cash '+M(d.ptIn):''}${d.ptOut?' − Party-க்குக் கொடுத்த Cash '+M(d.ptOut):''}</small></div>`;
 }
 function slToggle(){
   slOpen=!slOpen;$('slBody').classList.toggle('hide',!slOpen);$('slArr').textContent=slOpen?'▲ Close':'▼ View';
@@ -1558,14 +1568,14 @@ function deText(){
   if(d.pendS)L.push('⏳ பணம் வராத Credit (Sale-ல் சேரவில்லை): '+M(d.pendS));
   L.push('','Credit வசூல்: Cash '+M(d.cashP)+' • GPay '+M(d.gpayP),'மொத்த வசூல்: Cash '+M(d.cash)+' • GPay '+M(d.gpay),...gpTxt(gpList(x=>x.date===deD)),...gpPTxt(x=>x.date===deD),'','Purchase: '+M(d.purchase),'Profit: '+M(d.profit),'Expense: '+M(d.expense)+(d.exG>0?' (Cash '+M(d.exC)+' • GPay '+M(d.exG)+')':''));
   Object.keys(d.eg).sort((x,y)=>d.eg[y]-d.eg[x]).forEach(n=>L.push('  '+n+': '+M(d.eg[n])));
-  L.push('Net Profit: '+M(d.net),'','கையில் Cash (மதிப்பீடு): '+M(d.hand));
+  L.push('Net Profit: '+M(d.net),'',...ptCash(d).map(r=>r[0]+': '+r[1]),'கையில் Cash (மதிப்பீடு): '+M(d.hand));
   return L.join('\n');
 }
 function deShare(){share(deText())}
 function dePdf(){
   const d=dayData(deD),r=[['Sale',M(d.sale)],['  Cash',M(d.cashS)],['  GPay',M(d.gpayS)],['  Credit',M(d.credS)],['Credit வசூல் — Cash',M(d.cashP)],['Credit வசூல் — GPay',M(d.gpayP)],['மொத்த வசூல் — Cash',M(d.cash)],['மொத்த வசூல் — GPay',M(d.gpay)],...gpBy(gpList(x=>x.date===deD)).map(o=>['   '+bkShort(o.b)+' ('+o.n+')',M(o.s)]),...(l=>l.length?[['Party-இடமிருந்து GPay',M(l.reduce((t,x)=>t+x.a,0))]]:[])(gpParty(x=>x.date===deD)),['Purchase',M(d.purchase)],['Profit',M(d.profit)],['Expense',M(d.expense)+(d.exG>0?' (Cash '+M(d.exC)+' • GPay '+M(d.exG)+')':'')]];
   Object.keys(d.eg).sort((x,y)=>d.eg[y]-d.eg[x]).forEach(n=>r.push(['  '+n,M(d.eg[n])]));
-  r.push(['Net Profit',M(d.net)],['கையில் Cash (மதிப்பீடு)',M(d.hand)]);
+  r.push(['Net Profit',M(d.net)],...ptCash(d),['கையில் Cash (மதிப்பீடு)',M(d.hand)]);
   pdf('Day-end Report '+fd(deD),tbl(['விவரம்','தொகை'],r)+'<p>'+d.n+' பதிவு • '+d.meter+' m</p>');
 }
 
@@ -2606,7 +2616,7 @@ function pbSave(){
   const st=rd(KEY.stock),now=Date.now();let nNew=0;
   act.forEach((r,i)=>{
     let name=r.pick;
-    if(r.pick==='__new__'){name=nm(r.name);let it=items.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!it){it={name,rate:N(r.p)};if(pbUnit(r)==='pcs')it.unit='pcs';items.push(it);nNew++}name=it.name}
+    if(r.pick==='__new__'){name=nm(r.name);let it=items.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!it){it={name,rate:N(r.p)};if(pbUnit(r)==='pcs')it.unit='pcs';items.push(oldSales(it));nNew++}name=it.name}
     else if(pb.upd&&N(r.p)>0){const it=items.find(x=>x.name===name);if(it)it.rate=N(r.p)}
     st.unshift({id:now+i,date,item:name,meter:N(r.q),type:'Stock In',bill:inv,sup:nm(pb.sup)});
   });
@@ -3136,7 +3146,9 @@ function trDesc(x){
 function trashRestore(tid){
   const t=trGet(),x=t.find(v=>v.tid===tid);if(!x)return;
   const gr=x.g?t.filter(v=>v.g===x.g):[x];
-  for(const y of gr){const arr=rd(y.key);if(!arr.some(o=>trSame(o,y.rec))){arr.unshift(y.rec);if(!wr(y.key,arr))return}}
+  for(const y of gr){const arr=rd(y.key);
+    if(y.key===KEY.items){const c=arr.find(o=>nm(o.name).toLowerCase()===nm(y.rec.name).toLowerCase());if(c){if(c.old){if(y.rec.old)c.old=y.rec.old;else delete c.old;if(!wr(y.key,arr))return}continue}}
+    if(!arr.some(o=>trSame(o,y.rec))){arr.unshift(y.rec);if(!wr(y.key,arr))return}}
   {const s=new Set(gr.map(v=>v.tid));trSet(t.filter(v=>!s.has(v.tid)))}
   const b=document.getElementById('trBar');if(b)b.remove();
   render();
