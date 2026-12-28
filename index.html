@@ -53,7 +53,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V12.9</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V13.0</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -1316,10 +1316,10 @@ function share(text,mob){
 function pdf(title,html){
   const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
   const d=f.contentWindow.document;d.open();
-  d.write('<!doctype html><meta charset="utf-8"><title>'+E(title)+'</title><style>body{font:13px sans-serif;padding:16px}table{border-collapse:collapse;width:100%;margin-top:8px}td,th{border-bottom:1px solid #ccc;padding:5px;text-align:left}td:last-child,th:last-child{text-align:right}h2{margin:0}</style><h2>'+E(title)+'</h2>'+html);d.close();
+  d.write('<!doctype html><meta charset="utf-8"><title>'+E(title)+'</title><style>body{font:13px sans-serif;padding:16px}tr{break-inside:avoid;page-break-inside:avoid}thead{display:table-header-group}table{border-collapse:collapse;width:100%;margin-top:8px}td,th{border-bottom:1px solid #ccc;padding:5px;text-align:left}td:last-child,th:last-child{text-align:right}h2{margin:0}</style><h2>'+E(title)+'</h2>'+html);d.close();
   setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),3000)},400);
 }
-const tbl=(h,rows)=>'<table><tr>'+h.map(x=>'<th>'+E(x)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+E(x)+'</td>').join('')+'</tr>').join('')+'</table>';
+const tbl=(h,rows)=>'<table><thead><tr>'+h.map(x=>'<th>'+E(x)+'</th>').join('')+'</tr></thead>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+E(x)+'</td>').join('')+'</tr>').join('')+'</table>';
 /* From, To தலைகீழாக இருந்தாலும் சரியான வரம்பாக எடு */
 const rgBad=()=>!!(from&&to&&from>to),rgF=()=>rgBad()?to:from,rgT=()=>rgBad()?from:to;
 const inR=x=>{const f=rgF(),t=rgT();return(!f||x.date>=f)&&(!t||x.date<=t)};
@@ -1649,10 +1649,14 @@ async function pinHash(pin,salt){
 }
 async function pinMake(pin){const salt=hex(crypto.getRandomValues(new Uint8Array(8)).buffer);return salt+':'+await pinHash(pin,salt)}
 async function pinCheck(pin){const s=localStorage.getItem(PIN_KEY);if(!s)return true;const i=s.indexOf(':');return (await pinHash(pin,s.slice(0,i)))===s.slice(i+1)}
+/* தவறான PIN எண்ணிக்கை: App-ஐ மூடித் திறந்தாலும் நினைவில் இருக்கும் */
+const PTK='spb_pin_try';
 let lockTries=0,lockUntil=0,hiddenAt=0;
+{let o=null;try{o=JSON.parse(localStorage.getItem(PTK)||'null')}catch(e){}if(o){lockTries=Math.min(4,Math.max(0,Math.floor(+o.n)||0));lockUntil=Math.min(+o.u||0,Date.now()+30000)}}
+const ptSave=()=>{try{if(lockTries||lockUntil>Date.now())localStorage.setItem(PTK,JSON.stringify({n:lockTries,u:lockUntil}));else localStorage.removeItem(PTK)}catch(e){}};
 function lockShow(){const l=$('lock');l.style.display='flex';$('lockPin').value='';$('lockMsg').textContent='';$('lockFp').style.display=fpOn()?'inline-block':'none';if(fpOn())setTimeout(fpUnlock,350);else{try{$('lockPin').focus()}catch(e){}}}
 function lockIfNeeded(){if(pinOn()&&sessionStorage.getItem('spb_unlocked')!=='1')lockShow()}
-function lockOk(){lockTries=0;sessionStorage.setItem('spb_unlocked','1');$('lock').style.display='none';$('lockPin').value='';setTimeout(carAsk,300);setTimeout(credAsk,700);setTimeout(autoBak,2500)}
+function lockOk(){lockTries=0;lockUntil=0;ptSave();sessionStorage.setItem('spb_unlocked','1');$('lock').style.display='none';$('lockPin').value='';setTimeout(carAsk,300);setTimeout(credAsk,700);setTimeout(autoBak,2500)}
 /* ---------- FINGERPRINT (WebAuthn) ---------- */
 const FP_KEY='spb_fp_cred';
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
@@ -1686,10 +1690,10 @@ async function fpUnlock(){
   }catch(e){$('lockMsg').textContent='Fingerprint வேலை செய்யவில்லை. PIN உள்ளிடவும்.'}
 }
 async function unlock(){
-  if(Date.now()<lockUntil){$('lockMsg').textContent='சில வினாடிகள் கழித்து முயற்சிக்கவும்.';return}
+  if(Date.now()<lockUntil){$('lockMsg').textContent=Math.ceil((lockUntil-Date.now())/1000)+' வினாடி கழித்து முயற்சிக்கவும்.';return}
   let ok=false;try{ok=await pinCheck($('lockPin').value)}catch(e){$('lockMsg').textContent='இந்த browser-ல் PIN சரிபார்க்க முடியவில்லை.';return}
   if(ok)lockOk();
-  else{lockTries++;$('lockPin').value='';if(lockTries>=5){lockUntil=Date.now()+30000;lockTries=0;$('lockMsg').textContent='5 முறை தவறு. 30 வினாடி காத்திருக்கவும்.'}else $('lockMsg').textContent='தவறான PIN ('+lockTries+'/5)'}
+  else{lockTries++;$('lockPin').value='';if(lockTries>=5){lockUntil=Date.now()+30000;lockTries=0;$('lockMsg').textContent='5 முறை தவறு. 30 வினாடி காத்திருக்கவும்.'}else $('lockMsg').textContent='தவறான PIN ('+lockTries+'/5)';ptSave()}
 }
 /* நாள் மாறினால் (App மூடாமல் இருந்தாலும்) படிவங்களின் தேதியும் புதிய நாளுக்கு மாறும் */
 let _day=today();
@@ -2906,22 +2910,51 @@ const dcShareLine=net=>'SHARE: '+dcNum(net)+' / '+dcN()+' = '+dcNum(net/dcN());
 function dcNset(){const v=prompt('Net Profit-ஐ எத்தனை பேர் பிரித்துக்கொள்கிறீர்கள்? (1 = பங்கு வரி வேண்டாம்)',dcN());if(v===null)return;const n=Math.round(+v);if(!(n>=1&&n<=10))return alert('1 முதல் 10 வரை உள்ளிடவும்.');try{localStorage.setItem('spb_dc_n',String(n))}catch(e){}dcSet(dcDay());render()}
 
 /* ---------- 📄 PDF: பார்த்து Share (Printer தேவையில்லை) ---------- */
+/* PDF பக்கப் பிரிப்பு: வரி நடுவில் அறுபடாமல் அடுத்த பக்கத்துக்கு நகர்த்து; தொடரும் Table-ல் தலைப்பை மீண்டும் வை.
+   host = பக்க அகலத்தில் வைக்கப்பட்ட பகுதி, PH = ஒரு பக்க உயரம், top/bot = மேல் கீழ் இடைவெளி */
+function pageFit(host,PH,top,bot){
+  const pos=e=>{const h=host.getBoundingClientRect().top,r=e.getBoundingClientRect();return[r.top-h,r.bottom-h]};
+  host.querySelectorAll('table').forEach(t=>{const r=t.rows[0];if(!r)return;const ws=[...r.cells].map(c=>c.getBoundingClientRect().width);
+    if([...r.cells].some(c=>c.colSpan>1))return;const g=document.createElement('colgroup');ws.forEach(w=>{const c=document.createElement('col');c.style.width=w+'px';g.appendChild(c)});t.insertBefore(g,t.firstChild);t.style.tableLayout='fixed'});
+  const push=(el,target)=>{const s=document.createElement('div');s.dataset.gap='1';s.style.height='0px';el.parentNode.insertBefore(s,el);for(let i=0;i<3;i++){const d=target-pos(el)[0];if(Math.abs(d)<0.5)break;s.style.height=Math.max(0,(parseFloat(s.style.height)||0)+d)+'px'}};
+  for(let g=0;g<400;g++){
+    const us=[];[...host.children].forEach(c=>{if(c.tagName==='STYLE'||c.dataset.gap)return;if(c.tagName==='TABLE')us.push(...c.rows);else us.push(c)});
+    let cut=false;
+    for(let i=0;i<us.length;i++){
+      const u=us[i],[t,b]=pos(u);if(b-t<1)continue;
+      const pg=Math.floor((t+0.5)/PH),lim=(pg+1)*PH-bot;let need=b;
+      const row=u.tagName==='TR',tb=row?u.closest('table'):null,ix=row?u.rowIndex:-1;
+      if(row&&ix===0&&tb.rows[1])need=pos(tb.rows[1])[1];
+      if(u.tagName==='H3'){const n=us[i+1];if(n)need=pos(n.tagName==='TR'&&us[i+2]&&us[i+2].closest&&us[i+2].closest('table')===n.closest('table')?us[i+2]:n)[1]}
+      if(need<=lim+0.5||t<=pg*PH+top+6)continue;
+      const target=(pg+1)*PH+top;
+      if(row&&ix>1){
+        const nt=tb.cloneNode(false),cg=tb.querySelector('colgroup');if(cg)nt.appendChild(cg.cloneNode(true));
+        if(tb.tHead)nt.appendChild(tb.tHead.cloneNode(true));
+        const nb=document.createElement('tbody');nt.appendChild(nb);[...tb.rows].slice(ix).forEach(r=>nb.appendChild(r));
+        tb.parentNode.insertBefore(nt,tb.nextSibling);push(nt,target);
+      }else push(row?tb:u,target);
+      cut=true;break;
+    }
+    if(!cut)break;
+  }
+}
 async function dcA4Pages(d){
   const html=dcA4Html(d),W=794,PH=1123;
   const host=document.createElement('div');host.style.cssText='position:fixed;left:0;top:0;width:'+W+'px;background:#fff;visibility:hidden;z-index:-1;box-sizing:border-box;padding:36px 36px 20px';
-  host.innerHTML=html;document.body.appendChild(host);
-  const H=Math.max(PH,host.scrollHeight),pages=Math.ceil(H/PH),TH=pages*PH,xs=new XMLSerializer();
+  host.innerHTML=html;document.body.appendChild(host);pageFit(host,PH,36,40);
+  const H=Math.max(PH,host.scrollHeight-20),pages=Math.ceil(H/PH),TH=pages*PH,xs=new XMLSerializer();
   let inner='';host.childNodes.forEach(n=>{inner+=xs.serializeToString(n)});host.remove();
   inner=inner.replace(/(^|[}\s;>])body\s*\{/g,'$1.pg{');
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+TH+'"><foreignObject width="'+W+'" height="'+TH+'"><div xmlns="http://www.w3.org/1999/xhtml" class="pg" style="width:'+W+'px;box-sizing:border-box;background:#fff;padding:36px 36px 20px;font:700 15px/1.4 Arial,Helvetica,sans-serif;color:#000">'+inner+'</div></foreignObject></svg>';
   const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('render'));i.src=url});
-  const sc=2,cv=document.createElement('canvas');cv.width=W*sc;cv.height=TH*sc;
-  const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.scale(sc,sc);cx.drawImage(img,0,0);
+  const sc=2;
   const out=[];
   for(let p=0;p<pages;p++){
     const pc=document.createElement('canvas');pc.width=W*sc;pc.height=PH*sc;const c2=pc.getContext('2d');c2.fillStyle='#fff';c2.fillRect(0,0,pc.width,pc.height);
-    c2.drawImage(cv,0,p*PH*sc,W*sc,PH*sc,0,0,W*sc,PH*sc);
+    c2.save();c2.scale(sc,sc);c2.drawImage(img,0,-p*PH);c2.restore();
+    if(pages>1){c2.fillStyle='#000';c2.font='700 '+12*sc+'px Arial,Helvetica,sans-serif';c2.textAlign='center';c2.fillText('Page '+(p+1)+' / '+pages,W*sc/2,(PH-14)*sc)}
     const b64=pc.toDataURL('image/jpeg',0.92).split(',')[1],bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     out.push({jpg:u,w:pc.width,h:pc.height,url:URL.createObjectURL(new Blob([u],{type:'image/jpeg'}))});
   }
@@ -3030,6 +3063,7 @@ h3{font-size:16px;margin:16px 0 5px;border-bottom:3px solid #000;padding-bottom:
 table{width:100%;border-collapse:collapse}
 th,td{border:1.5px solid #000;padding:6px 8px;font-weight:700}
 th{background:#e5e5e5;text-align:center}
+tr,.sum{break-inside:avoid;page-break-inside:avoid}thead{display:table-header-group}h3{break-after:avoid;page-break-after:avoid}td{overflow-wrap:anywhere}
 td.n{text-align:right;white-space:nowrap}td.c{text-align:center;width:36px}
 tr.t td{background:#f0f0f0;font-size:16px}
 .sum{margin-top:16px;border:3px solid #000;padding:8px 12px}
@@ -3040,10 +3074,10 @@ tr.t td{background:#f0f0f0;font-size:16px}
 </style>
 <h1>${E(dcShop())}</h1><h2>DAY CLOSE REPORT</h2><div class="dt">Date: ${fd(d)}</div>
 <h3>DAILY SALE</h3>
-<table><tr><th>#</th><th>ITEM</th><th>METER</th><th>SALE</th><th>PURCHASE</th><th>PROFIT</th></tr>${sr}
+<table><thead><tr><th>#</th><th>ITEM</th><th>METER</th><th>SALE</th><th>PURCHASE</th><th>PROFIT</th></tr></thead>${sr}
 <tr class="t"><td></td><td>TOTAL</td><td class="n">${r2(tM)} m${tP>0?' + '+r2(tP)+' pcs':''}</td><td class="n">${m2(tS)}</td><td class="n">${m2(tU)}</td><td class="n">${m2(tF)}</td></tr></table>
 <h3>EXPENSE</h3>
-<table><tr><th>#</th><th>EXPENSE</th><th>AMOUNT</th></tr>${er}<tr class="t"><td></td><td>TOTAL EXPENSE</td><td class="n">${m2(tE)}</td></tr></table>
+<table><thead><tr><th>#</th><th>EXPENSE</th><th>AMOUNT</th></tr></thead>${er}<tr class="t"><td></td><td>TOTAL EXPENSE</td><td class="n">${m2(tE)}</td></tr></table>
 <div class="sum"><div><span>Total Profit</span><span>${m2(tF)}</span></div><div><span>Total Expense</span><span>${m2(tE)}</span></div><div class="net"><span>NET PROFIT</span><span>${m2(tF-tE)}</span></div>${(()=>{const cf=dcFin(tF-tE,d);return (cf.adj?`${cf.carry!==0?`<div><span>${cf.carry<0?'Previous Loss (carry)':'Previous Balance (not shared)'}</span><span>${m2(cf.carry)}</span></div>`:''}<div class="net"><span>FINAL NET</span><span>${m2(cf.fin)}</span></div>`:'')+(typeof shDone()[d]==='object'?dcShLines(cf,d).map(z=>{const i=z.indexOf(': ');return `<div class="sh"><span>${z.slice(0,i)}</span><span>${z.slice(i+2)}</span></div>`}).join(''):cf.fin<0?`<div class="sh"><span>CARRY FORWARD (next day)</span><span>${m2(cf.fin)}</span></div>`:dcN()>1?`<div class="sh"><span>SHARE (Net Profit ÷ ${dcN()})</span><span>${dcNum(cf.fin)} / ${dcN()} = ${dcNum(cf.fin/dcN())}</span></div>`:'')+(cf.pendS?`<div style="font-size:14px"><span>Credit pending (not added)</span><span>${m2(cf.pendS)}</span></div>`:'')})()}</div>
 ${pay}
 <div class="f">Printed ${fd(today())} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</div>`;
