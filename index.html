@@ -53,7 +53,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V13.1</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V13.2</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -196,6 +196,7 @@ const PCS_RX=/sock/i;
 const unitOf=n=>{const it=itemByName(n);if(it&&(it.unit==='pcs'||it.unit==='m'))return it.unit;return PCS_RX.test(String(n||''))?'pcs':'m'};
 const ulbl=n=>unitOf(n)==='pcs'?'எண்':'m';
 const qtyS=(n,q)=>(Math.round(N(q)*100)/100)+' '+ulbl(n);
+const qtyAsk=n=>(unitOf(n)==='pcs'?'எண்ணிக்கை':'Meter')+' உள்ளிடவும்.';   // எச்சரிக்கையிலும் அந்த Item-ன் அலகு
 const mq=x=>unitOf(x.item)==='pcs'?0:N(x.meter);   // கூட்டுகளில் மீட்டர் Items மட்டும்
 function recentItems(k){const seen=new Set(),o=[];rd(KEY.entries).slice().sort((a,b)=>N(b.id)-N(a.id)).forEach(x=>{const n=x.item;if(n&&!seen.has(n)&&itemByName(n)&&o.length<k){seen.add(n);o.push(itemByName(n).name)}});return o}
 function recentCust(k){const seen=new Set(),o=[];rd(KEY.entries).slice().sort((a,b)=>N(b.id)-N(a.id)).forEach(x=>{const n=nm(x.customer),q=n.toLowerCase();if(x.paidBy==='Credit'&&n&&!seen.has(q)&&o.length<k){seen.add(q);o.push(n)}});return o}
@@ -416,7 +417,7 @@ function vHome(){
   <label>Date</label><input type="date" id="eDate" onchange="bnkUp('e')" value="${ed?ed.date:t}">
   <label>Place</label><input id="ePlace" autocomplete="off" autocapitalize="words" oninput="plInline(event);plHint();plSug()" onfocus="this.select();plSug(true)" onchange="plNorm()" onkeydown="if(event.key==='Enter')plEnter(event)" value="${E(ed?ed.place||'':lastPlace())}"><div id="plSug"></div><div id="plHint"></div>
   ${(pl=>stFieldHtml('e',stInit('e',ed,pl),pl))(ed?ed.place||'':lastPlace())}
-  <label>Item</label><input id="eItem" list="itemL" autocomplete="off" placeholder="Item தேடு / தேர்ந்தெடு" value="${E(ed?ed.item:'')}" onfocus="this.select()" oninput="calc()" onchange="calc()"><datalist id="itemL">${it.map(i=>`<option value="${E(i.name)}" label="${stockOf(i.name)} m">`).join('')}</datalist>${ed?'':chipBox(recentItems(6).map(n=>chip('pickItem(this.dataset.n)',n)).join(''))}
+  <label>Item</label><input id="eItem" list="itemL" autocomplete="off" placeholder="Item தேடு / தேர்ந்தெடு" value="${E(ed?ed.item:'')}" onfocus="this.select()" oninput="calc()" onchange="calc()"><datalist id="itemL">${it.map(i=>`<option value="${E(i.name)}" label="${qtyS(i.name,stockOf(i.name))}">`).join('')}</datalist>${ed?'':chipBox(recentItems(6).map(n=>chip('pickItem(this.dataset.n)',n)).join(''))}
   <small id="eStock"></small>
   <div class="g"><div><label id="eMeterL">Meter</label><input id="eMeter" type="number" inputmode="decimal" step="0.01" oninput="calc()" value="${ed?ed.meter:''}"></div>
   <div><label>Sale ₹</label><input id="eSale" type="number" inputmode="decimal" oninput="calc()" value="${ed?ed.sale:''}"></div></div>
@@ -449,7 +450,7 @@ function saveEntry(){
   const it=itemByName(item);
   if(!it)return alert('பட்டியலில் உள்ள Item-ஐத் தேர்ந்தெடுக்கவும்.');
   item=it.name;
-  if(!(meter>0))return alert('Meter உள்ளிடவும்.');
+  if(!(meter>0))return alert(qtyAsk(item));
   if(!(sale>=0)||$('eSale').value==='')return alert('Sale தொகை உள்ளிடவும்.');
   if(paid==='Credit'&&!cus)return alert('Credit-க்கு Customer பெயர் தேவை.');
   const o0=editId!==null?rd(KEY.entries).find(x=>String(x.id)===editId):null;
@@ -855,14 +856,14 @@ function stockPanel(){
     <div class="g"><div><label>Date</label><input type="date" id="siD" value="${today()}"></div><div><label>காரணம்</label><select id="siR"><option>Purchase</option><option>Return</option><option>Adjustment</option><option>Other</option></select></div></div>
     <label>Purchase ₹ (விருப்பம் — மாற்ற மட்டும்; தற்போது ₹${N(it.rate)})</label><input id="siP" type="number" inputmode="decimal">
     <button onclick="stockInSave()">Save</button> <button class="s" onclick="sIn=null;render()">Cancel</button>
-    <div style="margin-top:12px"><b style="font-size:14px">சமீபத்திய Stock பதிவுகள்</b>${mv.map(m=>`<div class="row"><div>${fd(m.date)}<small>${E(m.type==='Stock Out'?'➖ Stock Out'+(m.note?' • '+m.note:''):'➕ Stock In'+(m.bill?' • Bill '+m.bill:(m.note?' • '+m.note:'')))}</small></div><div>${N(m.meter)} ${unitOf(sIn)==='pcs'?'எண்':'m'} <button class="d" onclick="smDel('${ek(m.id)}')">🗑️</button></div></div>`).join('')||'<small>பதிவுகள் இல்லை</small>'}</div></div>`}
+    <div style="margin-top:12px"><b style="font-size:14px">சமீபத்திய Stock பதிவுகள்</b>${mv.map(m=>`<div class="row"><div>${fd(m.date)}<small>${E(m.type==='Stock Out'?'➖ Stock Out'+(m.note?' • '+m.note:''):'➕ Stock In'+(m.bill?' • Bill '+m.bill:(m.note?' • '+m.note:'')))}</small></div><div>${qtyS(sIn,m.meter)} <button class="d" onclick="smDel('${ek(m.id)}')">🗑️</button></div></div>`).join('')||'<small>பதிவுகள் இல்லை</small>'}</div></div>`}
   if(sOut){const it=its.find(x=>x.name===sOut);if(!it){sOut=null;return ''}
     const mv=rd(KEY.stock).filter(x=>x.item===sOut).sort((a,b)=>String(b.date).localeCompare(String(a.date))||N(b.id)-N(a.id)).slice(0,8);
     return `<div class="card"><b>➖ Stock குறைத்தல் — ${E(sOut)}</b><small>தற்போதைய Stock: ${qtyS(sOut,stockOf(sOut))}</small>
     <label>${unitOf(sOut)==='pcs'?'எண்ணிக்கை':'Meter'}</label><input id="soM" type="number" inputmode="decimal" step="0.01">
     <div class="g"><div><label>Date</label><input type="date" id="soD" value="${today()}"></div><div><label>காரணம்</label><select id="soR"><option>Damage</option><option>Return</option><option>Adjustment</option><option>Other</option></select></div></div>
     <button onclick="stockOutSave()">Save</button> <button class="s" onclick="sOut=null;render()">Cancel</button>
-    <div style="margin-top:12px"><b style="font-size:14px">சமீபத்திய Stock பதிவுகள்</b>${mv.map(m=>`<div class="row"><div>${fd(m.date)}<small>${E(m.type==='Stock Out'?'➖ Stock Out'+(m.note?' • '+m.note:''):'➕ Stock In'+(m.bill?' • Bill '+m.bill:''))}</small></div><div>${N(m.meter)} m <button class="d" onclick="smDel('${ek(m.id)}')">🗑️</button></div></div>`).join('')||'<small>பதிவுகள் இல்லை</small>'}</div></div>`}
+    <div style="margin-top:12px"><b style="font-size:14px">சமீபத்திய Stock பதிவுகள்</b>${mv.map(m=>`<div class="row"><div>${fd(m.date)}<small>${E(m.type==='Stock Out'?'➖ Stock Out'+(m.note?' • '+m.note:''):'➕ Stock In'+(m.bill?' • Bill '+m.bill:''))}</small></div><div>${qtyS(sOut,m.meter)} <button class="d" onclick="smDel('${ek(m.id)}')">🗑️</button></div></div>`).join('')||'<small>பதிவுகள் இல்லை</small>'}</div></div>`}
   return '';
 }
 /* 0 Stock Items மறைந்திருக்கும்; தேவைப்பட்டால் மட்டும் காட்டு (minus Stock எப்போதும் தெரியும்) */
@@ -894,7 +895,7 @@ function iAct(k,idx){
 function itemUpdate(){
   const old=iEdit,nn=nm($('ieN').value),rate=N($('ieR').value),min=N($('ieM').value);
   if(!nn)return alert('Item Name உள்ளிடவும்.');
-  if(!(rate>0))return alert('Purchase / Meter உள்ளிடவும்.');
+  if(!(rate>0))return alert('Purchase விலை உள்ளிடவும்.');
   const a=rd(KEY.items),it=a.find(x=>x.name===old);if(!it)return;
   if(nn!==old&&a.some(x=>x!==it&&x.name.toLowerCase()===nn.toLowerCase()))return alert('இந்த பெயரில் வேறு Item ஏற்கனவே உள்ளது.');
   it.rate=rate;if(min>0)it.min=min;else delete it.min;
@@ -920,7 +921,7 @@ function itemDel(n){
 }
 function stockInSave(){
   const n=sIn,m=N($('siM').value),p=N($('siP').value);
-  if(!(m>0))return alert('Meter / எண்ணிக்கை உள்ளிடவும்.');
+  if(!(m>0))return alert(qtyAsk(n));
   if(!dOk($('siD').value||today()))return;
   const s=rd(KEY.stock);s.unshift({id:Date.now(),date:$('siD').value||today(),item:n,meter:m,type:'Stock In',note:$('siR').value});wr(KEY.stock,s);
   if(p>0){const a=rd(KEY.items),it=a.find(x=>x.name===n);if(it&&it.rate!==p){it.rate=p;wr(KEY.items,a)}}
@@ -943,7 +944,7 @@ function stockZero(n){
 }
 function stockOutSave(){
   const n=sOut,m=N($('soM').value);
-  if(!(m>0))return alert('Meter உள்ளிடவும்.');
+  if(!(m>0))return alert(qtyAsk(n));
   if(!dOk($('soD').value||today()))return;
   const st=stockOf(n);
   if(m>st&&!confirm('Stock '+qtyS(n,st)+' மட்டுமே உள்ளது. '+qtyS(n,m)+' குறைக்கவா? (Stock minus ஆகும்)'))return;
@@ -1353,15 +1354,16 @@ const rgBad=()=>!!(from&&to&&from>to),rgF=()=>rgBad()?to:from,rgT=()=>rgBad()?fr
 const inR=x=>{const f=rgF(),t=rgT();return(!f||x.date>=f)&&(!t||x.date<=t)};
 const rLbl=()=>(rgF()?fd(rgF()):'ஆரம்பம்')+' – '+(rgT()?fd(rgT()):'இன்று வரை');
 function repData(){
-  const g={},T={m:0,s:0,p:0,f:0};
-  sEnt().filter(inR).forEach(x=>{const r=g[x.item]||(g[x.item]={m:0,s:0,p:0,f:0});r.m+=N(x.meter);r.s+=N(x.sale);r.p+=N(x.purchase);r.f+=N(x.profit);T.m+=mq(x);T.s+=N(x.sale);T.p+=N(x.purchase);T.f+=N(x.profit)});
+  const g={},T={m:0,pc:0,s:0,p:0,f:0};
+  sEnt().filter(inR).forEach(x=>{const r=g[x.item]||(g[x.item]={m:0,s:0,p:0,f:0});r.m+=N(x.meter);r.s+=N(x.sale);r.p+=N(x.purchase);r.f+=N(x.profit);T.m+=mq(x);T.pc+=N(x.meter)-mq(x);T.s+=N(x.sale);T.p+=N(x.purchase);T.f+=N(x.profit)});
   [T,...Object.values(g)].forEach(o=>{o.m=Math.round(o.m*100)/100});
   return {g,T,e:rd(KEY.exp).filter(inR).reduce((t,x)=>t+N(x.amount),0)};
 }
 function repShare(){const {g,T,e}=repData();share(['📊 Sale Profit Book',rLbl(),'',...Object.keys(g).sort().map(k=>k+': '+qtyS(k,g[k].m)+' • '+M(g[k].s)+' • Profit '+M(g[k].f)),'','Sale: '+M(T.s),'Purchase: '+M(T.p),'Profit: '+M(T.f),'Expense: '+M(e),'Net Profit: '+M(T.f-e),...(e?['','💸 Expense வாரியாக',...xwLines(rd(KEY.exp).filter(inR))]:[])].join('\n'))}
+const totQ=T=>{const r=v=>Math.round(N(v)*100)/100;return T.pc>0?(T.m>0?r(T.m)+' m + ':'')+r(T.pc)+' எண்':r(T.m)+' m'};
 function repPdf(){
   const {g,T,e}=repData();
-  pdf('Sale Profit Report '+rLbl(),tbl(['Item','Meter','Sale','Purchase','Profit'],Object.keys(g).sort().map(k=>[k,g[k].m,M(g[k].s),M(g[k].p),M(g[k].f)]).concat([['TOTAL',T.m,M(T.s),M(T.p),M(T.f)]]))+'<p>Expense: '+M(e)+' &nbsp; <b>Net Profit: '+M(T.f-e)+'</b></p>'+(e?'<h3 style="margin:16px 0 0">Expense</h3>'+tbl(['Expense','முறை','தொகை'],xwRows(rd(KEY.exp).filter(inR)).concat([['TOTAL','',M(e)]])):''));
+  pdf('Sale Profit Report '+rLbl(),tbl(['Item','Qty','Sale','Purchase','Profit'],Object.keys(g).sort().map(k=>[k,qtyS(k,g[k].m),M(g[k].s),M(g[k].p),M(g[k].f)]).concat([['TOTAL',totQ(T),M(T.s),M(T.p),M(T.f)]]))+'<p>Expense: '+M(e)+' &nbsp; <b>Net Profit: '+M(T.f-e)+'</b></p>'+(e?'<h3 style="margin:16px 0 0">Expense</h3>'+tbl(['Expense','முறை','தொகை'],xwRows(rd(KEY.exp).filter(inR)).concat([['TOTAL','',M(e)]])):''));
 }
 /* Cash-ல் கொடுத்த / வாங்கிய Party பதிவு (குறிப்பே 'Cash' என்றால் இரண்டு முறை வேண்டாம்) */
 const cashT=x=>x.mode==='Cash'&&!pDebt(x)&&!/^cash$/i.test(nm(x.note))?' • 💵 Cash':'';
@@ -2216,7 +2218,7 @@ function voiceSale(){
     if(r.sale)$('eSale').value=r.sale;
     if(r.pay){const p=$('ePay');if(p){p.value=r.pay;p.onchange&&p.onchange()}}
     try{calc()}catch(e){}
-    const bits=[r.item||(r.cands.length?'Item?':''),r.meter?r.meter+' m':'',r.sale?'₹'+r.sale:'',r.pay].filter(Boolean).join(' • ');
+    const bits=[r.item||(r.cands.length?'Item?':''),r.meter?(r.item?qtyS(r.item,r.meter):r.meter+' m'):'',r.sale?'₹'+r.sale:'',r.pay].filter(Boolean).join(' • ');
     $('veS').textContent=bits?('🎤 "'+t+'" → '+bits+(!r.item&&r.cands.length?' (பொருந்தியவை: '+r.cands.join(', ')+' — ஒன்றைத் தேர்ந்தெடுக்கவும்)':'')+'. சரிபார்த்து Save செய்யவும்.'):'⚠️ புரியவில்லை: "'+t+'". மீண்டும் முயற்சிக்கவும்.';
   });
 }
@@ -2635,7 +2637,7 @@ function pbSave(){
   if(!act.length)return alert('சேர்க்க வரிகள் எதுவும் இல்லை.');
   const items=rd(KEY.items),errs=[];
   act.forEach((r,i)=>{
-    if(!(N(r.q)>0))errs.push((i+1)+'. Meter உள்ளிடவும்');
+    if(!(N(r.q)>0))errs.push((i+1)+'. '+(pbUnit(r)==='pcs'?'எண்ணிக்கை':'Meter')+' உள்ளிடவும்');
     if(r.pick==='__new__'){if(!nm(r.name))errs.push((i+1)+'. புதிய Item-க்கு பெயர் தேவை');if(!(N(r.p)>0))errs.push((i+1)+'. புதிய Item-க்கு விலை தேவை')}
   });
   if(errs.length)return alert('சரிசெய்யவும்:\n\n'+errs.join('\n'));
@@ -3310,11 +3312,11 @@ let hMon='';
 const monNow=()=>today().slice(0,7);
 const monLbl=m=>{const p=String(m).split('-');return p.length===2?p[1]+'/'+p[0]:m};
 function monData(m){
-  const g={},T={m:0,s:0,p:0,f:0};
+  const g={},T={m:0,pc:0,s:0,p:0,f:0};
   sEnt().filter(x=>String(x.date||'').startsWith(m)).forEach(x=>{
     const r=g[x.item]||(g[x.item]={m:0,s:0,p:0,f:0});
     r.m+=N(x.meter);r.s+=N(x.sale);r.p+=N(x.purchase);r.f+=N(x.profit);
-    T.m+=mq(x);T.s+=N(x.sale);T.p+=N(x.purchase);T.f+=N(x.profit);
+    T.m+=mq(x);T.pc+=N(x.meter)-mq(x);T.s+=N(x.sale);T.p+=N(x.purchase);T.f+=N(x.profit);
   });
   const e=rd(KEY.exp).filter(x=>String(x.date||'').startsWith(m)).reduce((t,x)=>t+N(x.amount),0);
   const top=Object.keys(g).map(k=>Object.assign({k},g[k])).sort((a,b)=>b.s-a.s);
@@ -3353,7 +3355,7 @@ function monShare(){
 function monPdf(){
   const m=hMon||monNow(),{T,e,top,xtop,ptop}=monData(m);
   if(!top.length){alert('இந்த மாதம் Sale பதிவு இல்லை.');return}
-  pdf('Sale Profit Report '+monLbl(m),tbl(['Item','Meter','Sale','Purchase','Profit'],top.map(x=>[x.k,+x.m.toFixed(2),M(x.s),M(x.p),M(x.f)]).concat([['TOTAL',+T.m.toFixed(2),M(T.s),M(T.p),M(T.f)]]))+'<p>Expense: '+M(e)+' &nbsp; <b>Net Profit: '+M(T.f-e)+'</b></p>'+(xtop.length?'<h3>Top 5 Expense</h3>'+tbl(['Expense','Amount'],xtop.map(x=>[x.k,M(x.a)])):'')+(ptop.length?'<h3>Top 5 Place</h3>'+tbl(['Place','Days','Sale','Profit'],ptop.map(x=>[x.k,x.days,M(x.s),M(x.f)])):''));
+  pdf('Sale Profit Report '+monLbl(m),tbl(['Item','Qty','Sale','Purchase','Profit'],top.map(x=>[x.k,qtyS(x.k,x.m),M(x.s),M(x.p),M(x.f)]).concat([['TOTAL',totQ(T),M(T.s),M(T.p),M(T.f)]]))+'<p>Expense: '+M(e)+' &nbsp; <b>Net Profit: '+M(T.f-e)+'</b></p>'+(xtop.length?'<h3>Top 5 Expense</h3>'+tbl(['Expense','Amount'],xtop.map(x=>[x.k,M(x.a)])):'')+(ptop.length?'<h3>Top 5 Place</h3>'+tbl(['Place','Days','Sale','Profit'],ptop.map(x=>[x.k,x.days,M(x.s),M(x.f)])):''));
 }
 
 /* ---------- POLICE STATION FINDER ---------- */
