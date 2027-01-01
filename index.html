@@ -53,7 +53,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V13.2</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V13.3</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -426,6 +426,7 @@ function vHome(){
   <label>Mobile (விருப்பம்)</label><input id="eMob" type="tel" inputmode="numeric" maxlength="12" placeholder="WhatsApp reminder-க்கு" value="${E(ed&&ed.customer?mobOf(ed.customer):'')}">${chipBox(recentCust(5).map(n=>chip("pickCust(this.dataset.n,'e')",n)).join(''))}<label>📅 பணம் தரும் நாள் (விருப்பம்)</label><input id="eProm" type="date" value="${ed&&ed.customer?promDate(ed.customer):''}"></div>
   <small id="eCalc"></small><button onclick="saveEntry()">${ed?'Update Entry':'Save Entry'}</button>${ed?'<button class="s" onclick="editId=null;render()">Cancel</button>':''}</div>
   ${ed?'':mixHtml(it)}
+  ${ed?'':'<div id="calBox">'+calBoxHtml()+'</div>'}
   ${ed?'':promHomeHtml()}
   ${ed?'':credHomeHtml()}
   ${ed?'':dashHtml(low)}
@@ -1029,7 +1030,7 @@ function vCredit(){
   const open=all.filter(c=>Math.abs(c.due)>0.004).sort(credSort),tot=open.reduce((t,c)=>t+Math.max(c.due,0),0);
   return `<div class="card"><div class="k">மொத்தம் பெற வேண்டியது<b class="red">${M(tot)}</b></div>
   <button class="s" onclick="duesShare()">📤 எல்லா நிலுவை பட்டியல் (WhatsApp)</button></div>
-  ${tot>0?credCalCard():''}
+  <div id="calBox">${calBoxHtml()}</div>${tot>0||credCalOn()?credCalCard():''}
   ${colCard('cl','📒 நிலுவை பட்டியல் ('+open.length+')',`${open.map(c=>{const k=ek(c.name.toLowerCase());return `<div class="row" onclick="cbKey=dk('${k}');render()"><div><b>${E(c.name)}</b><small>கடைசி: ${fd(c.last)}</small></div><b class="${c.due>0?'red':'grn'}">${c.due<0?'<small style="text-align:right">முன்பணம்</small>':''}${dueAmt(c)}</b></div>${c.due>0.004?`<div style="padding-bottom:12px">${credTools(c)}</div>`:''}`}).join('')||'<small>நிலுவை இல்லை ✓</small>'}`)}`;
 }
 function custRemind(key){
@@ -1083,7 +1084,7 @@ function sdOk(v){
 }
 /* பின்னர் Sales date-ஐ மாற்ற */
 function sdEdit(k,d){k=dk(k);const b=sCalc().bills.find(z=>z.k===k&&z.d===d&&z.done);if(b)sdAsk([b],b.sd,v=>{if(sdPut([b],v))render()})}
-function delPay(id){id=dk(id);if(!confirm('Payment delete செய்யவா?'))return;if(!wr(KEY.pay,rd(KEY.pay).filter(p=>String(p.id)!==id)))return;sdClean();render()}
+function delPay(id){id=dk(id);if(!confirm('Payment delete செய்யவா?'))return;if(!wr(KEY.pay,rd(KEY.pay).filter(p=>String(p.id)!==id)))return;sdClean();render();credCalEnsure()}
 function renameCus(old){
   old=dk(old);
   const nn=nm(prompt('புதிய / சரியான பெயர் (ஏற்கனவே உள்ள பெயர் கொடுத்தால் இரண்டும் இணையும்):',old)||'');
@@ -1161,7 +1162,7 @@ function credModal(){
   const a=credDue().sort(credSort),old=$('credModal'),top=old?old.firstElementChild.scrollTop:0;credModalClose();if(!a.length)return;
   const o=document.createElement('div');o.id='credModal';
   o.style.cssText='position:fixed;inset:0;z-index:58;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px';
-  o.innerHTML=`<div role="dialog" aria-label="Credit நினைவூட்டல்" style="background:#fff;border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:86vh;overflow:auto;box-shadow:0 8px 30px #0005"><b style="font-size:17px">💰 வர வேண்டிய பணம் (${a.length})</b><div class="red" style="font-size:24px;font-weight:800;margin:4px 0 10px">${M(a.reduce((t,c)=>t+c.due,0))}</div>${a.map(credRow).join('')}<button style="width:100%" onclick="credModalClose()">சரி, பார்த்தேன்</button></div>`;
+  o.innerHTML=`<div role="dialog" aria-label="Credit நினைவூட்டல்" style="background:#fff;border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:86vh;overflow:auto;box-shadow:0 8px 30px #0005"><b style="font-size:17px">💰 வர வேண்டிய பணம் (${a.length})</b><div class="red" style="font-size:24px;font-weight:800;margin:4px 0 10px">${M(a.reduce((t,c)=>t+c.due,0))}</div>${a.map(credRow).join('')}<button style="width:100%" onclick="credModalClose();credCalEnsure()">சரி, பார்த்தேன்</button></div>`;
   document.body.appendChild(o);o.firstElementChild.scrollTop=top;
 }
 function credSlot(){const h=new Date().getHours(),x=CRED_HRS.filter(v=>h>=v).pop();return x?today()+'-'+x:''}
@@ -1183,31 +1184,101 @@ const credCalPut=o=>sset(CCAL_K,JSON.stringify(o));
 const credCalOn=()=>!!credCal().on;
 const evAt=(d,h,m)=>({dateTime:d+'T'+String(h).padStart(2,'0')+':'+m+':00+05:30',timeZone:'Asia/Kolkata'});
 const credUrl='https://pashameed-art.github.io/SALE-PROFIT-BOOK/';
-async function credCalDrop(id){try{await calApi('DELETE',id);return true}catch(e){remToast('⚠️ Calendar நிகழ்வை நீக்க முடியவில்லை. Calendar app-ல் நீக்கவும்.');return false}}
-let credBusy=false;
-/* ON + பாக்கி உண்டு → தினசரி 11 / 7 நிகழ்வுகள்; பாக்கி இல்லை அல்லது OFF → நீக்கு */
-async function credCalEnsure(){
-  if(credBusy||ckAny())return;const want=credCalOn()&&credDue().length>0,c0=credCal();
-  if(!CRED_HRS.some(h=>want?!c0['h'+h]:c0['h'+h]))return;
-  credBusy=true;
-  try{
-    for(const h of CRED_HRS){
-      const c=credCal(),id=c['h'+h];
-      if(want&&!id){
-        const j=await calApi('POST','',{summary:'💰 Credit பாக்கி வசூல் — Sale Profit Book',description:'யாரிடம் எவ்வளவு என்று App-ல் பார்க்கவும்:\n'+credUrl,start:evAt(today(),h,'00'),end:evAt(today(),h,'15'),recurrence:['RRULE:FREQ=DAILY'],transparency:'transparent',reminders:{useDefault:false,overrides:[{method:'popup',minutes:0}]}});
-        if(!j||!j.id)throw new Error('Calendar பதில் இல்லை');
-        const n=credCal();n['h'+h]=j.id;credCalPut(n);
-      }else if(!want&&id){await calApi('DELETE',id);const n=credCal();delete n['h'+h];credCalPut(n)}
-    }
-    remToast(want?'✅ தினமும் 11 AM, 7 PM Phone Notification வரும்.':'✅ தினசரி Phone Notification நிறுத்தப்பட்டது.');
-  }catch(e){remToast('⚠️ Google Calendar: '+(e.message||e)+'. Credit tab-ல் மீண்டும் முயற்சிக்கவும்.')}
-  credBusy=false;if(tab==='credit')render();
+/* நீக்க முடியாத நிகழ்வுகளை மறக்காதே: வரிசையில் வைத்து, நீங்கும் வரை Home-ல் காட்டு. nf = வேறு Google account-ல் உள்ளது */
+const CDEL_K='spb_cal_del',CACC_K='spb_cal_acct',CCLN_K='spb_cal_clean',CAL_DAYS=10,CAL_MIN=6;
+const calDelL=()=>{try{const a=JSON.parse(localStorage.getItem(CDEL_K)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id):[]}catch(e){return[]}};
+const calDelPut=a=>{if(a.length)sset(CDEL_K,JSON.stringify(a));else localStorage.removeItem(CDEL_K)};
+const calDelRm=id=>calDelPut(calDelL().filter(x=>x.id!==id));
+function calDelQ(id,nf){if(!id)return;const a=calDelL(),o=a.find(x=>x.id===id);if(o){if(nf)o.nf=1}else a.push(nf?{id,nf:1}:{id});calDelPut(a)}
+const calAcct=()=>localStorage.getItem(CACC_K)||'';
+const calAdd=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return ymd(x)};
+async function credCalDrop(id){
+  try{await calApi('DELETE',id);calDelRm(id);return true}
+  catch(e){calDelQ(id,e.nf);remToast('⚠️ Calendar நினைவூட்டல் இன்னும் நீங்கவில்லை. Home-ல் உள்ள 📅 Calendar பகுதியில் தட்டவும்.');calRef();return false}
 }
+let credBusy=false;
+const credCalWant=()=>credCalOn()&&credDue().length>0;
+const credCalNeed=()=>{const c=credCal();return credCalWant()?!!(!c.h19||!c.u||c.h11||c.u<calAdd(today(),CAL_MIN)):!!(c.h11||c.h19)};
+/* ON + பாக்கி உண்டு → நாளுக்கு ஒரு நிகழ்வு (காலை 11, இரவு 7 Notification), அடுத்த 10 நாளுக்கு மட்டும்; App பயன்படுத்தும்போது நீளும்.
+   பாக்கி இல்லை அல்லது OFF → நீக்கு. நீக்க முடியாமல் போனாலும் 10 நாளில் தானாக முடியும். */
+async function credCalEnsure(){
+  if(credBusy||ckAny()||!credCalNeed())return;
+  const want=credCalWant();credBusy=true;
+  try{
+    const c=credCal();
+    if(want){
+      const s=new Date().getHours()>=19?calAdd(today(),1):today(),u=calAdd(today(),CAL_DAYS),fresh=!c.h19;
+      const b={summary:'💰 Credit பாக்கி வசூல் — Sale Profit Book',description:'யாரிடம் எவ்வளவு என்று App-ல் பார்க்கவும்:\n'+credUrl,start:evAt(s,19,'00'),end:evAt(s,19,'15'),recurrence:['RRULE:FREQ=DAILY;UNTIL='+u.replace(/-/g,'')+'T182959Z'],transparency:'transparent',reminders:{useDefault:false,overrides:[{method:'popup',minutes:480},{method:'popup',minutes:0}]}};
+      let j=c.h19?await calApi('PUT',c.h19,b):null;if(!j)j=await calApi('POST','',b);
+      if(!j||!j.id)throw new Error('Calendar பதில் இல்லை');
+      const n=credCal(),o=n.h11;n.h19=j.id;n.u=u;delete n.h11;credCalPut(n);if(o)await credCalDrop(o);
+      if(fresh)remToast('✅ தினமும் காலை 11, இரவு 7 Phone Notification வரும்.');
+    }else{
+      let left=0;
+      for(const h of ['h11','h19']){
+        const id=credCal()[h];if(!id)continue;
+        try{await calApi('DELETE',id)}catch(e){if(!e.nf)throw e;calDelQ(id,1);left++}
+        const n=credCal();delete n[h];delete n.u;credCalPut(n);
+      }
+      remToast(left?'⚠️ Calendar நினைவூட்டல் வேறு Google account-ல் உள்ளது. Home-ல் உள்ள 📅 Calendar பகுதியில் தட்டவும்.':'✅ Calendar நினைவூட்டல் நீக்கப்பட்டது.');
+    }
+  }catch(e){remToast('⚠️ Google Calendar: '+(e.message||e)+'. Home-ல் உள்ள 📅 Calendar பகுதியில் மீண்டும் முயற்சிக்கவும்.')}
+  credBusy=false;if(tab==='credit'&&!cbKey)render();else calRef();
+}
+/* வரிசையில் உள்ளவற்றை நீக்கு; sel = Google account-ஐத் தேர்ந்தெடுக்கக் கேள் */
+async function calFix(sel){
+  if(credBusy)return;credBusy=true;
+  try{
+    if(sel)await gCalToken(true);
+    let d=0,nf=0;
+    for(const x of calDelL()){try{await calApi('DELETE',x.id);calDelRm(x.id);d++}catch(e){if(!e.nf)throw e;calDelQ(x.id,1);nf++}}
+    if(nf)remToast('⚠️ '+nf+' நினைவூட்டல் இந்த account-ல் இல்லை. வேறு Google account தேர்ந்தெடுக்கவும்.');else if(d)remToast('✅ '+d+' பழைய நினைவூட்டல் நீக்கப்பட்டது.');
+  }catch(e){remToast('⚠️ Google Calendar: '+(e.message||e))}
+  if(sel)cTok=null;credBusy=false;await credCalEnsure();calRef();
+}
+function calSkip(){
+  if(!confirm('இந்தப் பழைய நினைவூட்டல்களை App இனி நீக்க முயலாது.\n\nCalendar-ல் இன்னும் தெரிந்தால், அங்கேயே நீக்க வேண்டும். சரியா?'))return;
+  calDelPut([]);calRef();
+}
+/* App மறந்துவிட்ட பழைய Credit நிகழ்வுகளை, தேர்ந்தெடுத்த account-ல் தேடி நீக்கு. App போட்ட தலைப்பு உள்ளவை மட்டும் */
+const calMine=e=>{const s=String(e&&e.summary||'');return s.startsWith('💰 Credit பாக்கி வசூல் — Sale Profit Book')||/^📞 .+ — இன்று பணம் தரும் நாள்$/.test(s)};
+async function calSweep(){
+  if(credBusy)return;credBusy=true;let same=false;
+  try{
+    await gCalToken(true);remToast('🔎 Calendar-ல் தேடுகிறது…');
+    const ev=[];let pt='',nm1='';
+    for(let g=0;g<20;g++){
+      const j=await calApi('GET','',null,'?singleEvents=false&maxResults=2500&timeMin='+encodeURIComponent(new Date().toISOString())+(pt?'&pageToken='+encodeURIComponent(pt):''));
+      if(!j)break;nm1=nm1||j.summary||'';ev.push(...(j.items||[]));pt=j.nextPageToken||'';if(!pt)break;
+    }
+    const own=ev.find(e=>e.organizer&&e.organizer.self&&e.organizer.email),ac=own?own.organizer.email:nm1,c=credCal();
+    same=ev.some(e=>e.id===c.h19||e.id===c.h11);if(same&&own)sset(CACC_K,ac);
+    const keep=new Set(proms().map(x=>x.calId).filter(Boolean));if(credCalWant()&&c.h19)keep.add(c.h19);
+    const hit=ev.filter(e=>e.status!=='cancelled'&&!e.recurringEventId&&calMine(e)&&!keep.has(e.id));
+    if(!hit.length)alert((ac?ac+'\n\n':'')+'இந்த account-ல் பழைய Credit நினைவூட்டல் எதுவும் இல்லை.\n\nCalendar-ல் இன்னும் தெரிந்தால், மீண்டும் 🧹 தட்டி வேறு Google account-ஐத் தேர்ந்தெடுக்கவும்.');
+    else if(confirm((ac?ac+'\n\n':'')+hit.length+' பழைய Credit நினைவூட்டல் உள்ளது:\n\n'+hit.slice(0,6).map(e=>'• '+String(e.summary).slice(0,45)+(e.recurrence?' (தினமும்)':'')).join('\n')+(hit.length>6?'\n… மேலும் '+(hit.length-6):'')+'\n\nஇவற்றை Calendar-லிருந்து நீக்கவா?\n(உங்கள் மற்ற நிகழ்வுகள் எதுவும் மாறாது)')){
+      let d=0;for(const e of hit){await calApi('DELETE',e.id);calDelRm(e.id);d++}
+      localStorage.setItem(CCLN_K,'1');remToast('✅ '+d+' பழைய நினைவூட்டல் நீக்கப்பட்டது. Calendar-ல் மறைய ஒரு நிமிடம் ஆகலாம்.');
+    }
+  }catch(e){remToast('⚠️ Google Calendar: '+(e.message||e))}
+  if(!same)cTok=null;credBusy=false;await credCalEnsure();calRef();
+}
+function calCleanOff(){localStorage.setItem(CCLN_K,'1');calRef()}
+/* Home / Credit: சரி செய்ய வேண்டியது இருந்தால் மட்டும் தெரியும் */
+function calBoxHtml(){
+  const q=calDelL(),nf=q.some(x=>x.nf),c=credCal(),stale=!credCalWant()&&(c.h11||c.h19),legacy=credCalWant()&&(c.h11||(c.h19&&!c.u)),st='margin:8px 0 0;padding:10px 12px;font-size:14px';
+  if(q.length||stale||legacy)return `<div class="card red" role="status"><b>📅 Calendar: பழைய நினைவூட்டல்</b><small>${nf?'இது வேறு Google account-ல் உள்ளது. Calendar-ல் எந்த account-ல் தெரிகிறதோ அதைத் தேர்ந்தெடுக்கவும்.':stale||q.length?'தேவையில்லாத நினைவூட்டல் Calendar-லிருந்து இன்னும் நீங்கவில்லை.':'முடிவு தேதி இல்லாமல் உள்ளது. தட்டினால் 10 நாளுக்கு மட்டும் மாறும்.'}</small>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${nf?`<button style="${st}" onclick="calFix(true)">👤 Account தேர்ந்தெடுத்து நீக்கு</button><button class="s" style="${st}" onclick="calSkip()">✕ விட்டுவிடு</button>`:`<button style="${st}" onclick="calFix()">📅 இப்போது சரி செய்</button>`}</div></div>`;
+  if(localStorage.getItem(CCAL_K)&&!localStorage.getItem(CCLN_K))return `<div class="card"><b>📅 Calendar: பழைய Credit நினைவூட்டல்கள்</b><small>பணம் வந்த பிறகும் Calendar-ல் 💰 Credit என்று தெரிந்தால் இங்கே தட்டி நீக்கவும். அது தெரியும் Google account-ஐத் தேர்ந்தெடுக்கவும்.</small>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button style="${st}" onclick="calSweep()">🧹 Calendar சுத்தம் செய்</button><button class="s" style="${st}" onclick="calCleanOff()">✕ தேவையில்லை</button></div></div>`;
+  return '';
+}
+function calRef(){const b=$('calBox');if(b)b.innerHTML=calBoxHtml()}
 function credCalTog(){if(credBusy)return;const c=credCal();c.on=!c.on;credCalPut(c);render();credCalEnsure()}
 function credCalCard(){
-  const c=credCal(),all=CRED_HRS.every(h=>c['h'+h]),any=CRED_HRS.some(h=>c['h'+h]),bad=c.on?!all:any;
-  return `<div class="card"><b>⏰ தினமும் 11 AM, 7 PM</b><small>பணம் வரும் வரை App-ல் பட்டியல் தானாகக் காட்டும். App மூடியிருந்தாலும் தெரிய Phone Notification-ஐ ON செய்யவும் (Google Calendar).</small>
-  <button class="s" onclick="credCalTog()">📲 Phone Notification: ${c.on?(all?'ON ✅':'ON (சேரவில்லை)'):'OFF'}</button>${bad?' <button class="s" onclick="credCalEnsure()">🔁 மீண்டும் முயற்சி</button>':''}</div>`;
+  const c=credCal(),due=credDue().length>0,ok=!due||!!c.h19;
+  return `<div class="card"><b>⏰ தினமும் காலை 11, இரவு 7</b><small>பணம் வரும் வரை App-ல் பட்டியல் தானாகக் காட்டும். App மூடியிருந்தாலும் தெரிய Phone Notification-ஐ ON செய்யவும் (Google Calendar).</small><small>Calendar-ல் அடுத்த ${CAL_DAYS} நாளுக்கு மட்டும் வரும். பாக்கி இருந்தால் App பயன்படுத்தும்போது நீளும்; எல்லோரும் பணம் தந்ததும் நீங்கும்.${calAcct()?'<br>Account: '+E(calAcct()):''}</small>
+  <button class="s" onclick="credCalTog()">📲 Phone Notification: ${c.on?(ok?'ON ✅':'ON (சேரவில்லை)'):'OFF'}</button>${c.on&&!ok?' <button class="s" onclick="credCalEnsure()">🔁 மீண்டும் முயற்சி</button>':''}${localStorage.getItem(CCAL_K)?' <button class="s" onclick="calSweep()">🧹 Calendar சுத்தம் செய்</button>':''}</div>`;
 }
 async function promCal(k,quiet){
   const key=dk(k),p=proms().find(x=>x.key===key),c=ledger().find(x=>x.name.toLowerCase()===key);if(!p||!c)return;
@@ -2292,17 +2363,18 @@ function remCalUrl(r){
 /* ---- Google Calendar API (தானாக) ---- */
 let cTok=null,cExp=0,cCli=null,cRej=null;
 let cPend=null;
-function gCalToken(){
+function gCalToken(sel){   // sel = account-ஐத் தேர்ந்தெடுக்கக் கேள்
+  if(sel){cTok=null;cPend=null}
   if(cTok&&Date.now()<cExp)return Promise.resolve(cTok);
-  if(!cPend){cPend=gCalTokenNew();const f=()=>{cPend=null};cPend.then(f,f)}   // ஒரே நேரத்தில் இரண்டு அனுமதி கேட்காது
+  if(!cPend){cPend=gCalTokenNew(sel);const f=()=>{cPend=null};cPend.then(f,f)}   // ஒரே நேரத்தில் இரண்டு அனுமதி கேட்காது
   return cPend;
 }
-async function gCalTokenNew(){
+async function gCalTokenNew(sel){
   await gLoad();
   return new Promise((ok,no)=>{
     const cb=r=>{if(r&&r.access_token){cTok=r.access_token;cExp=Date.now()+Math.max(60,(Number(r.expires_in)||3600)-120)*1000;ok(cTok)}else no(new Error('Google authorization முடியவில்லை'+(r&&r.error?' ('+r.error+')':'')))};
     cRej=no;
-    try{if(!cCli)cCli=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:'https://www.googleapis.com/auth/calendar.events',callback:cb,error_callback:e=>{if(cRej)cRej(new Error('Google authorization முடியவில்லை'+(e&&e.type?' ('+e.type+')':'')))}});else cCli.callback=cb;cCli.requestAccessToken({prompt:''})}catch(e){no(e)}
+    try{if(!cCli)cCli=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:'https://www.googleapis.com/auth/calendar.events',callback:cb,error_callback:e=>{if(cRej)cRej(new Error('Google authorization முடியவில்லை'+(e&&e.type?' ('+e.type+')':'')))}});else cCli.callback=cb;cCli.requestAccessToken(sel?{prompt:'select_account'}:{prompt:'',...(calAcct()?{login_hint:calAcct()}:{})})}catch(e){no(e)}
   });
 }
 function calBody(r){
@@ -2317,11 +2389,15 @@ function calBody(r){
   if(r.repeat==='m'||r.repeat==='y')o.recurrence=[remRule(r)];
   return o;
 }
-async function calApi(method,id,body){
+async function calApi(method,id,body,qs){
   const tok=await gCalToken();
-  const url='https://www.googleapis.com/calendar/v3/calendars/primary/events'+(id?'/'+encodeURIComponent(id):'');
+  const url='https://www.googleapis.com/calendar/v3/calendars/primary/events'+(id?'/'+encodeURIComponent(id):'')+(qs||'');
   const r=await fetch(url,{method,headers:Object.assign({Authorization:'Bearer '+tok},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
-  if(r.status===204||r.status===404||r.status===410)return null;
+  if(r.status===204||r.status===410)return null;   // 410 = ஏற்கெனவே நீக்கப்பட்டது
+  if(r.status===404){   // இந்த Google account-ல் அந்த நிகழ்வே இல்லை: நீங்கியதாக எண்ணாதே
+    if(method==='DELETE'){const e=new Error('வேறு Google account-ல் உள்ளது');e.nf=1;throw e}
+    if(id)calDelQ(id,1);return null;
+  }
   const j=await r.json().catch(()=>({}));
   if(!r.ok){
     const m=(j.error&&(j.error.message||''))||('HTTP '+r.status);
@@ -2330,6 +2406,7 @@ async function calApi(method,id,body){
     if(r.status===403)throw new Error('Calendar அனுமதி இல்லை ('+m+')');
     throw new Error(m);
   }
+  if((method==='POST'||method==='PUT')&&j.organizer&&j.organizer.self&&j.organizer.email)sset(CACC_K,j.organizer.email);
   return j;
 }
 function remToast(msg){
@@ -2356,8 +2433,7 @@ async function remCalSync(id,quiet){
 }
 async function remCalDel(calId){
   if(!calId)return;
-  try{await calApi('DELETE',calId);remToast('🗑️ Calendar நிகழ்வும் நீக்கப்பட்டது.')}
-  catch(e){alert('Calendar நிகழ்வை நீக்க முடியவில்லை ('+(e.message||e)+').\nCalendar app-ல் கைமுறையாக நீக்கவும்.')}
+  if(await credCalDrop(calId))remToast('🗑️ Calendar நிகழ்வும் நீக்கப்பட்டது.');
 }
 function remCal(id){remCalSync(id,false)}
 function remPaid(id){
