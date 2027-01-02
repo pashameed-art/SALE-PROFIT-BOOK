@@ -53,7 +53,7 @@ input[type=checkbox]{accent-color:var(--g)}
 a{color:var(--g);font-weight:600;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V13.4</span></span></header>
+<header><div><b>🧵 Sale Profit Book</b><br><small id="hd"></small></div><span style="display:flex;align-items:center;gap:8px"><span id="carBtn" onclick="carxOpen()" title="Car Expense" style="background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🚗</span><span id="bell" onclick="remOpen()" title="Reminders" style="position:relative;background:#ffffff33;border-radius:10px;padding:3px 9px;font-size:16px;cursor:pointer">🔔<span id="bellN" style="display:none;position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:10px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:800;padding:0 4px"></span></span><span class="ver">V13.5</span></span></header>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f766e,#14a398);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
 <div style="font-size:44px">🔒</div><div style="font-size:20px;font-weight:700;margin:6px 0 16px">Sale Profit Book</div>
 <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px" onkeydown="if(event.key==='Enter')unlock()">
@@ -1280,7 +1280,11 @@ function calBoxHtml(){
 /* Sale / Payment இல்லாவிட்டாலும்: கீழே உள்ள tab-ஐத் தட்டும்போது, தேவைப்பட்டால் நாளுக்கு ஒருமுறை நீட்டு / நீக்கு.
    (Google அனுமதிக்கு விரல் தட்டல் தேவை; எழுதும்போது இடையூறு இல்லாமல் tab மாறும்போது மட்டும்) */
 let calTried='';
-function calAuto(){if(calTried===today()||credBusy||editId!==null||navigator.onLine===false||!credCalNeed())return;calTried=today();credCalEnsure()}
+function calAuto(){
+  if(calTried===today()||credBusy||editId!==null||navigator.onLine===false)return;
+  const old=rems().filter(r=>r.calId&&r.calOld&&!r.done);if(!credCalNeed()&&!old.length)return;calTried=today();
+  (async()=>{await credCalEnsure();for(const r of old)if(!await remCalSync(r.id,true,true))break})();
+}
 {const n=$('nav');if(n)n.addEventListener('click',()=>setTimeout(calAuto,0))}
 function calRef(){const b=$('calBox');if(b)b.innerHTML=calBoxHtml()}
 function credCalTog(){if(credBusy)return;const c=credCal();c.on=!c.on;credCalPut(c);render();credCalEnsure()}
@@ -2315,7 +2319,7 @@ const remDays=r=>Math.round((new Date(r.due+'T00:00:00')-new Date(today()+'T00:0
 function remLbl(r){const d=remDays(r);return d<0?(-d)+' நாள் கடந்தது':d===0?'இன்று':d===1?'நாளை':d+' நாளில்'}
 function remRow(r,showBtns){
   const d=remDays(r),late=d<0,soon=d>=0&&d<=(r.before||3);
-  return `<div class="row"><div><b>${E(r.title)}</b><small>${r.amount>0?M(r.amount)+' • ':''}Due: ${fd(r.due)}${r.repeat==='m'?' • 🔁 மாதந்தோறும்':r.repeat==='y'?' • 🔁 ஆண்டுதோறும்':''}</small>${r.note?`<small>📝 ${E(r.note)}</small>`:''}<small class="${late?'red':soon?'red':'grn'}"><b>${remLbl(r)}</b></small></div><div style="display:flex;flex-direction:column;gap:6px;min-width:128px"><button class="s" style="width:100%" onclick="remPaid('${r.id}')">✅ Paid</button><button class="s" style="width:100%;font-size:12px" onclick="remCal('${r.id}')">${r.calId?'📅 Calendar ✔':'📲 Phone Alert'}</button>${showBtns?`<div style="display:flex;gap:6px"><button class="s" style="flex:1;padding:6px 0" onclick="remEditStart('${r.id}')">✏️</button><button class="s" style="flex:1;padding:6px 0" onclick="remDel('${r.id}')">🗑️</button></div>`:''}</div></div>`;
+  return `<div class="row"><div><b>${E(r.title)}</b><small>${r.amount>0?M(r.amount)+' • ':''}Due: ${fd(r.due)}${r.repeat==='m'?' • 🔁 மாதந்தோறும்':r.repeat==='y'?' • 🔁 ஆண்டுதோறும்':''}</small>${r.note?`<small>📝 ${E(r.note)}</small>`:''}<small class="${late?'red':soon?'red':'grn'}"><b>${remLbl(r)}</b></small>${r.calId&&r.calOld?'<small class="red">⚠️ Calendar-ல் இன்னும் பழைய தேதி / தொகை</small>':''}</div><div style="display:flex;flex-direction:column;gap:6px;min-width:128px"><button class="s" style="width:100%" onclick="remPaid('${r.id}')">✅ Paid</button><button class="s" style="width:100%;font-size:12px" onclick="remCal('${r.id}')">${r.calId?(r.calOld?'🔁 Calendar மாற்று':'📅 Calendar ✔'):'📲 Phone Alert'}</button>${showBtns?`<div style="display:flex;gap:6px"><button class="s" style="flex:1;padding:6px 0" onclick="remEditStart('${r.id}')">✏️</button><button class="s" style="flex:1;padding:6px 0" onclick="remDel('${r.id}')">🗑️</button></div>`:''}</div></div>`;
 }
 const remActive=()=>rems().filter(r=>!r.done).sort((a,b)=>String(a.due).localeCompare(String(b.due)));
 function remAlertHtml(){
@@ -2333,7 +2337,7 @@ function remBody(){
   <label>திரும்ப வருமா?</label><select id="rRp"><option value=""${sel(ed&&ed.repeat||'','')}>ஒருமுறை மட்டும்</option><option value="m"${sel(ed&&ed.repeat,'m')}>🔁 மாதந்தோறும்</option><option value="y"${sel(ed&&ed.repeat,'y')}>🔁 ஆண்டுதோறும்</option></select>
   <label>எத்தனை நாள் முன்பு நினைவூட்டவும்?</label><select id="rBf"><option value="1"${sel(String(ed&&ed.before||3),'1')}>1 நாள்</option><option value="3"${sel(String(ed&&ed.before||3),'3')}>3 நாள்</option><option value="7"${sel(String(ed&&ed.before||3),'7')}>7 நாள்</option><option value="15"${sel(String(ed&&ed.before||3),'15')}>15 நாள்</option></select>
   <label>குறிப்பு (விருப்பம்)</label><input id="rNt" value="${E(ed&&ed.note||'')}" placeholder="Consumer No ...">
-  <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="rCal" style="width:auto"${localStorage.getItem('spb_rem_cal')==='0'?'':' checked'}> 📲 Google Calendar-ல் தானாக சேர் (Phone Notification)</label>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="rCal" style="width:auto"${(ed&&ed.calId)||localStorage.getItem('spb_rem_cal')!=='0'?' checked':''}> 📲 Google Calendar-ல் தானாக சேர் (Phone Notification)</label>
   <button onclick="remSave()">${ed?'Update':'➕ Reminder சேர்'}</button>${ed?'<button class="s" onclick="remEd=null;OP.rem=true;render()">Cancel</button>':''}
   <div style="margin-top:12px">${act.length?act.map(r=>remRow(r,true)).join(''):'<small>நினைவூட்டல் எதுவும் இல்லை.</small>'}</div>
   <small>App திறக்கும்போது Home-ல் 🔔 காட்டும். 📅 Calendar ✔ உள்ளவற்றுக்கு, App மூடியிருந்தாலும் phone-ல் Google Calendar notification வரும் (Due-க்கு முன்பும், Due நாள் காலை 9:00 மணிக்கும்).</small>`;
@@ -2344,15 +2348,16 @@ function remSave(){
   if(!title||!due){alert('Title மற்றும் Due Date உள்ளிடவும்.');return}
   const rec={title,amount:N($('rAm').value),due,repeat:$('rRp').value,before:+$('rBf').value||3,note:nm($('rNt').value),done:false};
   let a=rems();
-  if(remEd!==null)a=a.map(x=>String(x.id)===String(remEd)?Object.assign({},x,rec,{dom:x.due===due?remDom(x):+due.slice(8,10)}):x);else a.unshift(Object.assign({id:'r'+Date.now()+Math.random().toString(36).slice(2,6)},rec));
+  if(remEd!==null)a=a.map(x=>String(x.id)===String(remEd)?Object.assign({},x,rec,{dom:x.due===due?remDom(x):+due.slice(8,10)},x.calId?{calOld:1}:{}):x);else a.unshift(Object.assign({id:'r'+Date.now()+Math.random().toString(36).slice(2,6)},rec));
   // 90 நாளுக்கு மேல் முடிந்தவை நீக்கு
   const lim=ymd(new Date(Date.now()-90*864e5));a=a.filter(x=>!(x.done&&String(x.doneAt||'')<lim));
   if(!wr(REMK,a))return;
   const wantCal=!!($('rCal')&&$('rCal').checked);
-  try{localStorage.setItem('spb_rem_cal',wantCal?'1':'0')}catch(e){}
+  if(remEd===null)try{localStorage.setItem('spb_rem_cal',wantCal?'1':'0')}catch(e){}   // புதிய Reminder-க்கான விருப்பம் மட்டும்
   const saved=remEd!==null?a.find(x=>String(x.id)===String(remEd)):a[0];
   remEd=null;OP.rem=true;render();
   if(wantCal&&saved)remCalSync(saved.id,false);
+  else if(saved&&saved.calId){wr(REMK,rems().map(v=>String(v.id)===String(saved.id)?Object.assign({},v,{calId:'',calOld:0}):v));render();remCalDel(saved.calId)}   // tick எடுத்தால் Calendar-லிருந்தும் நீக்கு
 }
 function remEditStart(id){remEd=id;OP.rem=true;render()}
 function remDel(id){
@@ -2364,7 +2369,7 @@ function remDel(id){
 }
 function remCalUrl(r){
   const p=n=>String(n).padStart(2,'0'),ds=String(r.due).replace(/-/g,'');
-  const text=encodeURIComponent('🔔 '+r.title+(r.amount>0?' ₹'+r.amount:'')+' — Due '+fd(r.due));
+  const text=encodeURIComponent('🔔 '+r.title+(r.amount>0?' ₹'+r.amount:'')+(r.repeat==='m'||r.repeat==='y'?'':' — Due '+fd(r.due)));   // திரும்ப வருவதற்கு ஒரே தேதியைத் தலைப்பில் வைக்கக் கூடாது
   const det=encodeURIComponent(['Sale Profit Book நினைவூட்டல்',r.amount>0?'தொகை: ₹'+r.amount:'',r.note||''].filter(Boolean).join('\n'));
   const rec=r.repeat==='m'||r.repeat==='y'?'&recur='+encodeURIComponent(remRule(r)):'';
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+text+'&dates='+ds+'T090000/'+ds+'T093000&ctz=Asia%2FKolkata&details='+det+rec;
@@ -2425,18 +2430,19 @@ function remToast(msg){
   b.textContent=msg;document.body.appendChild(b);setTimeout(()=>{const e=document.getElementById('rtBar');if(e&&e===b)e.remove()},6000);
 }
 /* Calendar-ல் உருவாக்கு / புதுப்பி */
-async function remCalSync(id,quiet){
+async function remCalSync(id,quiet,moved){
   const a=rems(),r=a.find(v=>String(v.id)===String(id));if(!r)return false;
   try{
     remToast('📲 Google Calendar-ல் சேர்க்கிறது…');
     const j=r.calId?await calApi('PUT',r.calId,calBody(r)):await calApi('POST','',calBody(r));
-    if(j&&j.id){wr(REMK,rems().map(v=>String(v.id)===String(id)?Object.assign({},v,{calId:j.id}):v))}
-    else if(r.calId){/* Calendar-ல் நீக்கப்பட்டிருந்தால் புதிதாக உருவாக்கு */const j2=await calApi('POST','',calBody(r));if(j2&&j2.id)wr(REMK,rems().map(v=>String(v.id)===String(id)?Object.assign({},v,{calId:j2.id}):v))}
-    remToast('✅ Calendar-ல் சேர்க்கப்பட்டது. Notification: '+((r.before||3)+' நாள் முன் • 1 நாள் முன் • Due நாள் 9:00 மணி'));
+    if(j&&j.id){wr(REMK,rems().map(v=>String(v.id)===String(id)?Object.assign({},v,{calId:j.id,calOld:0}):v))}
+    else if(r.calId){/* Calendar-ல் நீக்கப்பட்டிருந்தால் புதிதாக உருவாக்கு */const j2=await calApi('POST','',calBody(r));if(j2&&j2.id)wr(REMK,rems().map(v=>String(v.id)===String(id)?Object.assign({},v,{calId:j2.id,calOld:0}):v))}
+    remToast(moved?'✅ Calendar-லும் அடுத்த தேதிக்கு மாறியது: '+fd(r.due):'✅ Calendar-ல் சேர்க்கப்பட்டது. Notification: '+((r.before||3)+' நாள் முன் • 1 நாள் முன் • Due நாள் 9:00 மணி'));
     render();return true;
   }catch(e){
     const bar=document.getElementById('rtBar');if(bar)bar.remove();
     if(!quiet&&confirm('தானியங்கி Calendar முறை வேலை செய்யவில்லை:\n'+(e.message||e)+'\n\nCalendar-ஐ கைமுறையாகத் திறக்கவா?\n(OK = திற, Cancel = வேண்டாம்)'))window.open(remCalUrl(r),'_blank');
+    if(quiet){remToast('⚠️ Calendar இன்னும் மாறவில்லை. 🔔 Reminders-ல் "🔁 Calendar மாற்று" தட்டவும்.');if(tab==='home'&&editId===null)render()}
     return false;
   }
 }
@@ -2452,11 +2458,12 @@ function remPaid(id){
   }
   const n=a.map(v=>{
     if(String(v.id)!==String(id))return v;
-    if(v.repeat==='m'||v.repeat==='y')return Object.assign({},v,{due:dtAdd(v.due,1,v.repeat,remDom(v)),dom:remDom(v)});   // அடுத்த தேதிக்கு நகரும்
+    if(v.repeat==='m'||v.repeat==='y')return Object.assign({},v,{due:dtAdd(v.due,1,v.repeat,remDom(v)),dom:remDom(v)},v.calId?{calOld:1}:{});   // அடுத்த தேதிக்கு நகரும்
     return Object.assign({},v,{done:true,doneAt:today()});
   });
   if(!wr(REMK,n))return;
   OP.rem=true;render();
+  if(x.calId&&(x.repeat==='m'||x.repeat==='y'))remCalSync(id,true,true);   // கட்டிய மாதத்தின் நினைவூட்டல் Calendar-ல் வரக் கூடாது
   if(x.calId&&x.repeat!=='m'&&x.repeat!=='y'){remCalDel(x.calId);wr(REMK,rems().map(v=>String(v.id)===String(id)?Object.assign({},v,{calId:''}):v))}
 }
 
